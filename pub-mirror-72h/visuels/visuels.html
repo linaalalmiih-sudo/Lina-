@@ -21,6 +21,7 @@ const V1 = {
   10: { pos: 'haut', l: [['Une noisette.', 'titre'], ['72h* de tenue.', 'titreI'], ['Sur cheveux essorés, des longueurs aux pointes', 'sous']], note: 1 },
 };
 const LAV = [['AVANT', 270, 60], ['APRÈS ✨', 810, 60]];
+const TUBE = { 1: [930, 1235, 430, .06], 2: [930, 1225, 380, .05], 3: [125, 1240, 330, -.06], 6: [920, 1230, 420, .05], 8: [935, 1230, 420, .06] };
 const V2 = {
   1: { pos: 'bas', etiq: [['LE MATIN, SANS', 540, 50], ['LE MATIN, AVEC ✨', 540, 690]], l: [['Mirror 72H · jusqu\'à 72h* sans frisottis', 'sous']], note: 1, illus: 1 },
   2: { pos: 'bas', etiq: [['JOUR 1', 180, 50], ['JOUR 2', 540, 50], ['JOUR 3 ✨', 900, 50]], l: [['Lissés lundi.', 'titre'], ['Lisses mercredi.*', 'titreI'], ['Mirror 72H · jusqu\'à 72h* de tenue', 'sous']], note: 1, illus: 1 },
@@ -33,7 +34,7 @@ const V2 = {
 };
 const q = new URLSearchParams(location.search), n = +q.get('v'), serie = +(q.get('s') || 1), V = serie === 2 ? V2 : V1;
 const c = document.getElementById('c').getContext('2d');
-const img = new Image(), logo = new Image();
+const img = new Image(), logo = new Image(), tube = new Image(); tube.src = 'tube-detoure.png';
 img.src = (serie === 2 ? 'brut2/v' : 'brut/v') + String(n).padStart(2, '0') + '.png'; logo.src = '../video/assets/logo-fr.png';
 function wrap(t, maxW) { const w = t.split(' '), out = []; let cur = ''; for (const m of w) { const s = cur ? cur + ' ' + m : m; if (c.measureText(s).width > maxW && cur) { out.push(cur); cur = m; } else cur = s; } out.push(cur); return out; }
 const ST = {
@@ -52,10 +53,12 @@ function dessine() {
     g.addColorStop(0, 'rgba(25,12,7,.78)'); g.addColorStop(.55, 'rgba(25,12,7,.35)'); g.addColorStop(1, 'rgba(25,12,7,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
   }
+  if (serie === 2 && TUBE[n]) { const [x, yb, h, r] = TUBE[n], w = h * tube.width / tube.height;
+    c.save(); c.translate(x, yb); c.rotate(r); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 18; c.drawImage(tube, -w / 2, -h, w, h); c.restore(); }
   // hauteur totale du bloc texte
   const blocs = d.l.map(([t, k]) => { const st = ST[k]; c.font = st.f; c.letterSpacing = (st.ls || 0) + 'px'; return { st, lines: wrap(t, k === 'story' ? 980 : st.bg ? 860 : 940) }; });
   const total = blocs.reduce((a, b) => a + b.lines.length * b.st.lh, 0);
-  let y = d.pos === 'haut' ? (d.story ? 150 : 110) : H - 150 - total - (d.note ? 20 : 0);
+  let y = d.pos === 'haut' ? (d.story ? 150 : 110) : H - (serie === 2 ? 190 : 150) - total - (d.note ? 20 : 0);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const { st, lines } of blocs) for (const l of lines) {
     c.font = st.f; c.letterSpacing = (st.ls || 0) + 'px'; const cy = y + st.lh / 2;
@@ -75,14 +78,19 @@ function dessine() {
     c.font = '500 26px Montserrat'; c.letterSpacing = '2px'; c.fillStyle = 'rgba(70,45,15,.85)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('01/50', 2, 1);
     c.restore();
   }
+  if (serie === 2) { // bouton d'appel à l'action
+    c.font = '800 30px Montserrat'; c.letterSpacing = '3px'; const t = 'JE LE VEUX  ·  GLOSSBYK.COM', w = c.measureText(t).width + 70, by = H - 118;
+    c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; c.fillStyle = OR; c.beginPath(); c.roundRect(540 - w / 2, by - 34, w, 68, 34); c.fill(); c.shadowBlur = 0;
+    c.fillStyle = CHOC; c.fillText(t, 540, by + 2);
+  }
   // signature
   c.letterSpacing = '6px'; c.font = '600 24px Montserrat'; c.fillStyle = OR;
-  const sy = d.pos === 'haut' || d.story ? H - 60 : H - 92;
+  const sy = serie === 2 ? H - 62 : (d.pos === 'haut' || d.story ? H - 60 : H - 92);
   if (d.pos === 'haut' || d.story) { const g = c.createLinearGradient(0, H, 0, H - 200); g.addColorStop(0, 'rgba(25,12,7,.6)'); g.addColorStop(1, 'rgba(25,12,7,0)'); c.fillStyle = g; c.fillRect(0, H - 200, W, 200); c.fillStyle = OR; }
-  c.fillText('GLOSSBYK.COM', 540, sy);
+  if (serie !== 2) c.fillText('GLOSSBYK.COM', 540, sy);
   c.letterSpacing = '0px'; c.font = '500 19px Montserrat'; c.fillStyle = 'rgba(244,234,216,.85)';
   const notes = []; if (d.note) notes.push(NOTE); if (d.illus) notes.push('Visuel avant/après à titre illustratif.');
   if (notes.length) c.fillText(notes.join('  '), 540, sy + 34);
 }
-window.pret = Promise.all([new Promise(r => img.onload = r), new Promise(r => logo.onload = r), document.fonts.load('500 40px "Playfair Display"'), document.fonts.load('italic 500 40px "Playfair Display"'), document.fonts.load('800 40px Montserrat'), document.fonts.load('600 30px Montserrat'), document.fonts.load('700 46px Montserrat'), document.fonts.load('500 19px Montserrat'), document.fonts.load('600 24px Montserrat')]).then(dessine);
+window.pret = Promise.all([new Promise(r => img.onload = r), new Promise(r => logo.onload = r), new Promise(r => tube.onload = r), document.fonts.load('500 40px "Playfair Display"'), document.fonts.load('italic 500 40px "Playfair Display"'), document.fonts.load('800 40px Montserrat'), document.fonts.load('600 30px Montserrat'), document.fonts.load('700 46px Montserrat'), document.fonts.load('500 19px Montserrat'), document.fonts.load('600 24px Montserrat')]).then(dessine);
 </script></body></html>
