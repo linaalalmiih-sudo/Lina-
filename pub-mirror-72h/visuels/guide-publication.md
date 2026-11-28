@@ -23,3 +23,23 @@ Commence par 07 (il présente le duo), et garde 09 (la rareté) pour le moment o
 Pour les publicités Meta, teste d'abord **02, 05 et 09** : ce sont les plus orientés conversion.
 
 Le visuel 02 est un avant/après généré par IA : la mention « Visuel avant/après à titre illustratif » doit rester visible.
+
+---
+
+# Série 2 : Mirror 72H, avant/après et preuves (`final2/`)
+
+Chaque visuel répond à une objection qui bloque l'achat.
+
+| # | Visuel | Objection levée | Légende conseillée |
+|---|---|---|---|
+| 01 | Selfie le matin, sans / avec | « Est-ce que ça change vraiment quelque chose ? » | Le matin sans… le matin avec. Tu choisis lequel ? 👇 |
+| 02 | Jour 1 / Jour 2 / Jour 3 | « Ça tient combien de temps ? » | Lissés lundi, toujours lisses mercredi*. C'est ça, le voile anti-météo. |
+| 03 | Boucles avant / après | « Et sur mes cheveux bouclés ? » | Bouclées, tu n'es pas oubliée 🤎 Définies, sans frisottis. |
+| 04 | Mèche sans / avec | « Je veux voir la différence » | La différence se voit à l'œil nu. Zoome. 🔍 |
+| 05 | Brushing au séchoir | « Et la chaleur ? » | Séchoir, lisseur : protégés jusqu'à 230°C. |
+| 06 | Vapeur et humidité | « Et en salle de bain, au hammam, en vacances ? » | Vapeur, humidité… toujours lisse. |
+| 07 | Ingrédients | « C'est quoi dedans ? » | Amla, biotine, protéines de riz, pépins de raisin. Vegan. 🌿 |
+| 08 | Un côté sans, un côté avec | Curiosité, et ça fait commenter | Devine quel côté a Mirror 72H 😉 Réponse en commentaire. |
+
+Pour la publicité, teste d'abord **01, 02 et 08** : avant/après clair, preuve de tenue, et un visuel qui pousse à commenter.
+Les visuels 01, 02, 03, 04 et 08 sont générés par IA : garde la mention « Visuel avant/après à titre illustratif » (déjà incluse).

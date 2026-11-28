@@ -8,7 +8,7 @@
 const W = 1080, H = 1350, OR = '#d8b46a', CREME = '#f4ead8', CHOC = '#2c170f';
 const NOTE = '*Selon le type de cheveux, le coiffage et la météo.';
 // position : 'haut' ou 'bas' ; lignes : [texte, style]
-const V = {
+const V1 = {
   1: { pos: 'haut', l: [['Ton brushing mérite', 'titre'], ['plus qu\'une journée.', 'titreI'], ['Mirror 72H · anti-frisottis jusqu\'à 72h*', 'sous']], note: 1 },
   2: { pos: 'bas', split: 1, l: [['Même pluie.', 'titre'], ['Pas le même brushing.', 'titreI'], ['Mirror 72H · le voile anti-météo', 'sous']], note: 1, illus: 1 },
   3: { pos: 'haut', l: [['Brillance glacée.', 'titre'], ['Parfum mangue. 🥭', 'titreI'], ['Le Duo Iconic · Glaze & Gaze + Mirror 72H', 'sous']] },
@@ -20,10 +20,21 @@ const V = {
   9: { pos: 'haut', l: [['50 duos.', 'titre'], ['Pas un de plus.', 'titreI'], ['Précommande ouverte sur glossbyk.com', 'sous']] },
   10: { pos: 'haut', l: [['Une noisette.', 'titre'], ['72h* de tenue.', 'titreI'], ['Sur cheveux essorés, des longueurs aux pointes', 'sous']], note: 1 },
 };
-const q = new URLSearchParams(location.search), n = +q.get('v');
+const LAV = [['AVANT', 270, 60], ['APRÈS ✨', 810, 60]];
+const V2 = {
+  1: { pos: 'bas', etiq: [['LE MATIN, SANS', 540, 50], ['LE MATIN, AVEC ✨', 540, 690]], l: [['Mirror 72H · jusqu\'à 72h* sans frisottis', 'sous']], note: 1, illus: 1 },
+  2: { pos: 'bas', etiq: [['JOUR 1', 180, 50], ['JOUR 2', 540, 50], ['JOUR 3 ✨', 900, 50]], l: [['Lissés lundi.', 'titre'], ['Lisses mercredi.*', 'titreI'], ['Mirror 72H · jusqu\'à 72h* de tenue', 'sous']], note: 1, illus: 1 },
+  3: { pos: 'bas', etiq: LAV, l: [['Bouclés aussi.', 'titre'], ['Définies, sans frisottis.', 'titreI'], ['Mirror 72H s\'adapte à tous les types de cheveux', 'sous']], illus: 1 },
+  4: { pos: 'haut', etiq: [['SANS', 300, 330], ['AVEC ✨', 780, 330]], l: [['La différence', 'titre'], ['se voit à l\'œil nu.', 'titreI']], illus: 1 },
+  5: { pos: 'haut', l: [['Jusqu\'à 230°C.', 'titre'], ['Protégés.', 'titreI'], ['Protection thermique · Mirror 72H', 'sous']] },
+  6: { pos: 'haut', l: [['Vapeur. Humidité.', 'titre'], ['Toujours lisse.', 'titreI'], ['Le voile anti-météo · jusqu\'à 72h*', 'sous']], note: 1 },
+  7: { pos: 'haut', l: [['Amla. Biotine. Riz.', 'titre'], ['Pépins de raisin.', 'titreI'], ['Micro-perles d\'amla & biotine · protéines de riz · vegan', 'sous']] },
+  8: { pos: 'bas', l: [['Un côté sans.', 'titre'], ['Un côté avec.', 'titreI'], ['Devine lequel a Mirror 72H 😉', 'sous']], illus: 1 },
+};
+const q = new URLSearchParams(location.search), n = +q.get('v'), serie = +(q.get('s') || 1), V = serie === 2 ? V2 : V1;
 const c = document.getElementById('c').getContext('2d');
 const img = new Image(), logo = new Image();
-img.src = 'brut/v' + String(n).padStart(2, '0') + '.png'; logo.src = '../video/assets/logo-fr.png';
+img.src = (serie === 2 ? 'brut2/v' : 'brut/v') + String(n).padStart(2, '0') + '.png'; logo.src = '../video/assets/logo-fr.png';
 function wrap(t, maxW) { const w = t.split(' '), out = []; let cur = ''; for (const m of w) { const s = cur ? cur + ' ' + m : m; if (c.measureText(s).width > maxW && cur) { out.push(cur); cur = m; } else cur = s; } out.push(cur); return out; }
 const ST = {
   titre: { f: '500 86px "Playfair Display", "Noto Color Emoji"', col: '#fff', lh: 96 },
@@ -56,7 +67,8 @@ function dessine() {
     c.font = '800 34px Montserrat'; c.letterSpacing = '4px';
     [['AVANT', 270, 'rgba(20,10,6,.8)', '#fff'], ['APRÈS ✨', 810, OR, CHOC]].forEach(([t, x, bg, col]) => { const w = c.measureText(t).width + 56; c.fillStyle = bg; c.beginPath(); c.roundRect(x - w / 2, 60, w, 62, 31); c.fill(); c.fillStyle = col; c.fillText(t, x, 93); });
   }
-  if (n === 9) {
+  if (d.etiq) { c.font = '800 32px Montserrat, "Noto Color Emoji"'; c.letterSpacing = '4px'; d.etiq.forEach(([t, x, y], i) => { const fin = i === d.etiq.length - 1, w = c.measureText(t).width + 52; c.fillStyle = fin ? OR : 'rgba(20,10,6,.8)'; c.beginPath(); c.roundRect(x - w / 2, y, w, 60, 30); c.fill(); c.fillStyle = fin ? CHOC : '#fff'; c.fillText(t, x, y + 32); }); }
+  if (serie === 1 && n === 9) {
     const col = c.createLinearGradient(0, -17, 0, 17); col.addColorStop(0, '#e2bd78'); col.addColorStop(1, '#c49a55');
     c.save(); c.translate(700, 1121); c.rotate(-0.13);
     c.fillStyle = col; c.beginPath(); c.roundRect(-46, -17, 96, 34, 4); c.fill();
