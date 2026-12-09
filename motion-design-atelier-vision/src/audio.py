@@ -241,9 +241,111 @@ def v2():
     return master(b)
 
 
+# ---------- funk brésilien (style baile funk / phonk BR), boucle sans coupure ----------
+def cowbell(f=587, d=.22):
+    t = tt(d)
+    sq = lambda fr: np.sign(np.sin(2 * np.pi * fr * t))
+    s = filt(sq(f) + sq(f * 1.48), 'bandpass', [f * .8, f * 4])
+    return s * (np.exp(-t * 18) * .8 + np.exp(-t * 6) * .2)
+
+
+def b808(f, d):
+    t = tt(d)
+    ff = f * (1 + .6 * np.exp(-t * 40))
+    s = np.sin(2 * np.pi * np.cumsum(ff) / SR)
+    s = np.tanh(s * 2.2) * np.exp(-t * 2.5) * np.minimum(1, t / .003)
+    return s
+
+
+def tom(f=190, d=.25):
+    t = tt(d)
+    ff = f * (1 + .5 * np.exp(-t * 30))
+    return (np.sin(2 * np.pi * np.cumsum(ff) / SR) + .3 * filt(rng.standard_normal(len(t)), 'bandpass', [300, 2000])) * np.exp(-t * 14)
+
+
+def apito(d=.9):
+    """sifflet de samba (deux tons rapides)"""
+    t = tt(d)
+    f = np.where((t * 9) % 1 < .5, 2650, 2350)
+    s = np.sin(2 * np.pi * np.cumsum(f * (1 + .01 * np.sin(2 * np.pi * 30 * t))) / SR)
+    s += .15 * filt(rng.standard_normal(len(t)), 'bandpass', [2000, 4000])
+    return s * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .05)
+
+
+def shaker(d=.07):
+    t = tt(d)
+    return filt(rng.standard_normal(len(t)), 'bandpass', [5000, 11000]) * np.minimum(1, t / .01) * np.exp(-t * 50)
+
+
+def v3():
+    BPM = 128
+    beat = 60 / BPM
+    bar = 4 * beat
+    st = beat / 4
+    N = 12
+    D = N * bar  # 22.5 s
+    b = track(D + 3)
+    roots = [45, 45, 41, 43]  # La, La, Fa, Sol (graves)
+    kick_steps = [0, 3, 7, 10]
+    tamb = [2, 6, 9, 11, 14, 15]
+    mel_a = [(0, 0), (3, 3), (6, 0), (8, 7), (10, 5), (12, 3), (14, 0)]
+    mel_b = [(0, 12), (2, 10), (3, 7), (6, 7), (8, 5), (10, 3), (11, 5), (14, 7)]
+    for k in range(N):
+        t0 = k * bar
+        root = roots[k % 4]
+        for s_ in range(16):
+            t = t0 + s_ * st
+            add(b, shaker(), t, .10 if s_ % 2 else .05, .35)
+            if s_ in kick_steps or (k % 2 == 1 and s_ == 14):
+                add(b, kick(.3, 170, 50), t, .75)
+                nxt = min([x for x in kick_steps + [16] if x > s_]) - s_
+                add(b, b808(440 * 2 ** ((root - 69) / 12) / 2, nxt * st * .98), t, .55)
+            if s_ in (4, 12):
+                add(b, clap(), t, .55, -.05)
+            if s_ in tamb:
+                add(b, tom(210 if s_ % 3 else 160), t, .28, -.4 if s_ % 2 else .4)
+            if s_ % 4 == 2:
+                add(b, hat(), t, .12, .2)
+        mel = mel_a if k % 2 == 0 else mel_b
+        base = 440 * 2 ** ((root + 24 - 69) / 12)
+        for s_, n in mel:
+            add(b, cowbell(base * 2 ** (n / 12)), t0 + s_ * st, .22, .25 if s_ % 4 else -.25)
+        if k % 4 == 0:
+            add(b, apito(.75), t0 + 2 * beat, .07, -.5)
+    # accents synchronisés à l'image (sans jamais couper la musique)
+    T = lambda br, bt=0: br * bar + bt * beat
+    add(b, ding(880, 1.5), T(0, .5), .14)
+    add(b, whoosh(.5), T(1, 0) - .2, .15)
+    add(b, whoosh(.45), T(2, .8) - .1, .12)
+    for c in (T(2, 3), T(4, 2.5), T(6, 3.3)):
+        add(b, click(1500, .05), c, .45)
+    add(b, whoosh(.9), T(3) - .3, .3)
+    add(b, boom(1.0), T(3), .45)
+    add(b, whoosh(.5), T(5) - .2, .2)
+    add(b, boom(.8), T(5, 1.9), .4)  # le produit tombe
+    for i in range(27):
+        add(b, click(2100 + rng.integers(0, 700), .03), T(6, .7) + i * (T(6, 2.4) - T(6, .7)) / 27, .1)
+    for i in range(3):
+        add(b, ding(1046 * 2 ** (i * 4 / 12), .7), T(7, 2.2 + i * .5), .12)
+    add(b, ding(1568, 1.8), T(8, 1.0), .2)
+    add(b, ding(2093, 1.8), T(8, 1.05), .1)
+    add(b, riser(1.2), T(8, 1.5), .2)
+    add(b, clap(.4), T(9), .4)
+    add(b, apito(1.0), T(9), .08, .5)
+    for i in range(26):
+        add(b, click(2300, .025), T(9, .4) + i * (T(9, 2.6) - T(9, .4)) / 26, .08)
+    add(b, ding(1318, .9), T(10, .5), .15)
+    # boucle : la fin déborde au début → enchaînement continu
+    tail = b[int(D * SR):].copy()
+    b = b[:int(D * SR)]
+    b[:len(tail)] += tail
+    b = np.tanh(b * 1.3)
+    return b / (np.max(np.abs(b)) + 1e-9) * .89
+
+
 if __name__ == '__main__':
     which, out = sys.argv[1], sys.argv[2]
-    data = (v1() if which == 'v1' else v2())
+    data = {'v1': v1, 'v2': v2, 'v3': v3}[which]()
     pcm = (np.clip(data, -1, 1) * 32767).astype('<i2')
     with wave.open(out, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())

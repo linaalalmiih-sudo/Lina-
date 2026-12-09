@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Atelier Vision — « Créer une campagne » (motion design écran)</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script>
+  // ?mode=screen → 1920×1080 (à lancer en plein écran sur l'ordi et filmer)
+  // par défaut    → 1080×1920 vertical avec l'ordinateur dessiné
+  window.MODE = new URLSearchParams(location.search).get('mode') === 'screen' ? 'screen' : 'vertical';
+  if (window.MODE === 'screen') { window.CANVAS_W = 1920; window.CANVAS_H = 1080; }
+</script></head>
+<body><canvas id="c"></canvas>
+<script src="lib.js"></script>
+<script>
+// Musique à 128 BPM : 12 mesures = 22,5 s pile, la vidéo boucle sur la mesure.
+const BPM = 128, B = 60 / BPM, BAR = 4 * B;
+window.DURATION = 12 * BAR; // 22.5 s
+const T = (bar, beat = 0) => bar * BAR + beat * B;
+const GOLD = '#d8b46a', WINE = '#7a1420', INK = '#1d1114', PAPER = '#f6f2ee';
+const SW = 1440, SH = 810; // résolution logique de l'écran (UI plus grande)
+
+// pulsation sur chaque temps (0→1 juste après le temps)
+const beatPulse = t => Math.exp(-((t % B) / B) * 6);
+
+// ---------- écran 1920×1080 dessiné dans un canvas hors champ ----------
+const scr = document.createElement('canvas'); scr.width = SW; scr.height = SH;
+const sctx = scr.getContext('2d');
+
+function goldGrad(y0, y1) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#f7e4ad'); g.addColorStop(.5, '#d6ab55'); g.addColorStop(1, '#9c7630'); return g; }
+function logoIcon(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, 70, 0, 7); ctx.fillStyle = WINE; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 60, 0, 7); ctx.strokeStyle = 'rgba(216,180,106,.7)'; ctx.lineWidth = 2.5; ctx.stroke();
+  text('AV', 0, 4, { font: '900 62px Playfair Display', color: goldGrad(-30, 30) });
+  ctx.restore();
+}
+function glass(x, y, w, h, r = 28, glowA = .55) {
+  rr(x, y, w, h, r); ctx.fillStyle = 'rgba(26,12,16,.94)';
+  ctx.shadowColor = `rgba(190,35,55,${glowA})`; ctx.shadowBlur = 120; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(216,180,106,.35)'; ctx.stroke();
+}
+function darkBg(t, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d0608'; ctx.fillRect(0, 0, W, H);
+  const p = .75 + .25 * beatPulse(t);
+  const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 900); g.addColorStop(0, `rgba(122,20,32,${.55 * p})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function itemIcon(i, x, y, c) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  if (i === 0) { rr(-16, -11, 32, 22, 4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(6, 0); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); }
+  if (i === 1) { ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, r = k % 2 ? 5 : 15; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+  if (i === 2) { rr(-16, -12, 32, 24, 4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-16, -5); ctx.lineTo(16, -5); ctx.stroke(); }
+  if (i === 3) { rr(-9, -15, 18, 30, 4); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 9, 2, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function tube(x, y, s, rot) { // gloss (produit générique)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const g = ctx.createLinearGradient(-40, 0, 40, 0); g.addColorStop(0, '#1a1a1c'); g.addColorStop(.35, '#4a4a50'); g.addColorStop(.5, '#2a2a2e'); g.addColorStop(1, '#0e0e10');
+  ctx.beginPath(); ctx.moveTo(-42, -110); ctx.lineTo(42, -110); ctx.lineTo(34, 95); ctx.lineTo(-34, 95); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+  rr(-30, 95, 60, 45, 6); ctx.fillStyle = goldGrad(95, 140); ctx.fill();
+  text('GLOSS', 0, -40, { font: '700 20px Inter', color: GOLD, spacing: 5 });
+  text('MIRROR', 0, -10, { font: '900 22px Playfair Display', color: '#eee' });
+  ctx.restore();
+}
+
+// curseur : images clés [temps, x, y]
+// positions relatives au centre de l'écran
+const CUR = [[T(2, 1.4), 540, 360], [T(2, 2.8), 30, 20], [T(3, 0.6), 30, 20], [T(4, 0), 340, 220], [T(4, 2.2), -40, -150], [T(4, 3), -40, -150],
+  [T(6, 2.6), 290, 260], [T(6, 3.3), 315, 115], [T(7, 0), 315, 115]];
+const CLICKS = [T(2, 3), T(4, 2.5), T(6, 3.3)];
+function cursorAt(t) {
+  if (t < CUR[0][0] || t > CUR[CUR.length - 1][0]) return null;
+  if (t > T(3, .6) && t < T(4, 0)) return null;
+  if (t > T(4, 3) && t < T(6, 2.6)) return null;
+  for (let i = 0; i < CUR.length - 1; i++) {
+    const [ta, xa, ya] = CUR[i], [tb, xb, yb] = CUR[i + 1];
+    if (t >= ta && t <= tb) { const k = E.inOutCubic(prog(t, ta, tb)); return [W / 2 + lerp(xa, xb, k), H / 2 + lerp(ya, yb, k)]; }
+  }
+  return null;
+}
+
+function drawScreen(t) {
+  const pulse = beatPulse(t);
+  // fond clair / sombre
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  const dark = t >= T(3) && t < T(9);
+  // --- S0-S2 : logo puis bouton « Créer » ---
+  if (t < T(3, 1.2)) {
+    const kpop = E.outElastic(prog(t, T(0, .5), T(0, 2.2)));
+    const slide = E.inOutCubic(prog(t, T(1, 0), T(1, 1)));
+    const out = E.inCubic(prog(t, T(2, 0), T(2, .9)));
+    ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(0, -out * 80);
+    const word = 'Atelier Vision', font = '900 96px Playfair Display', ww = measure(word, font);
+    const ix = W / 2 - slide * (ww / 2 + 40);
+    logoIcon(ix, H / 2, kpop * (1 + .05 * pulse * (t < T(2) ? 1 : 0)));
+    const kw = E.outCubic(prog(t, T(1, .5), T(1, 2.5)));
+    if (kw > 0) {
+      const x0 = ix + 100; ctx.save(); ctx.beginPath(); ctx.rect(x0 - 10, H / 2 - 80, (ww + 20) * kw, 160); ctx.clip();
+      text(word, x0, H / 2 + 6, { font, color: INK, align: 'left' }); ctx.restore();
+    }
+    ctx.restore();
+    // bouton
+    const kb = E.outBack(prog(t, T(2, .8), T(2, 1.6)));
+    if (kb > 0 && t < T(3)) {
+      const press = clamp(1 - Math.abs(t - T(2, 3)) / .08);
+      ctx.save(); ctx.translate(W / 2, H / 2); const s = kb * (1 - press * .06); ctx.scale(s, s);
+      rr(-250, -58, 500, 116, 58); ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(122,20,32,.18)'; ctx.shadowBlur = 40; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(122,20,32,.18)'; ctx.lineWidth = 2; ctx.stroke();
+      text('+  Créer une campagne', 0, 3, { font: '700 42px Inter', color: WINE });
+      ctx.restore();
+    }
+  }
+  // --- S3 : le bouton s'ouvre en écran sombre ---
+  if (t >= T(3) && t < T(3, 1.4)) {
+    const k = E.inOutCubic(prog(t, T(3), T(3, 1.3)));
+    const w = lerp(500, W + 60, k), h = lerp(116, H + 60, k);
+    ctx.save(); rr(W / 2 - w / 2, H / 2 - h / 2, w, h, lerp(58, 0, k)); ctx.clip(); darkBg(t, 1); ctx.restore();
+  }
+  if (t >= T(3, 1.3) && t < T(9)) darkBg(t, 1);
+  // --- S3-S4 : menu ---
+  const items = ['Campagne pub IA', 'Motion design', 'Site clé en main', 'Contenu TikTok & Reels'];
+  if (t >= T(3, 1.2) && t < T(5, .2)) {
+    const kin = E.outBack(prog(t, T(3, 1.4), T(3, 2.4))), kout = E.inCubic(prog(t, T(4, 3), T(5, .2)));
+    ctx.save(); ctx.globalAlpha = prog(t, T(3, 1.4), T(3, 2)) * (1 - kout);
+    ctx.translate(W / 2, H / 2); const s = lerp(.7, 1, kin) * (1 - .3 * kout); ctx.scale(s, s); ctx.rotate((1 - kin) * -.06); ctx.translate(-W / 2, -H / 2);
+    const x0 = W / 2 - 330, y0 = H / 2 - 230;
+    glass(x0, y0, 660, 460);
+    items.forEach((it, i) => {
+      const y = y0 + 72 + i * 105;
+      const hover = i === 0 ? clamp(prog(t, T(4, 1.8), T(4, 2.2))) : 0;
+      const sel = t > T(4, 2.5) && i === 0;
+      if (hover > 0) { rr(x0 + 24, y - 42, 612, 84, 18); ctx.fillStyle = sel ? 'rgba(216,180,106,.3)' : `rgba(122,20,32,${.6 * hover})`; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x0 + 80, y, 30, 0, 7); ctx.fillStyle = 'rgba(216,180,106,.16)'; ctx.fill();
+      itemIcon(i, x0 + 80, y, GOLD);
+      const ki = E.outCubic(prog(t, T(3, 1.8 + i * .25), T(3, 2.6 + i * .25)));
+      text(it, x0 + 135 + (1 - ki) * 30, y + 2, { font: '600 36px Inter', color: '#f3e7d3', align: 'left', alpha: ki });
+    });
+    ctx.restore();
+  }
+  // --- S5 : ajouter le produit ---
+  if (t >= T(5) && t < T(6, .4)) {
+    const kin = E.outBack(prog(t, T(5), T(5, .9))), kout = E.inCubic(prog(t, T(5, 3.5), T(6, .4)));
+    ctx.save(); ctx.globalAlpha = prog(t, T(5), T(5, .4)) * (1 - kout);
+    ctx.translate(W / 2, H / 2); ctx.scale(lerp(.6, 1, kin) * (1 + .15 * kout), lerp(.6, 1, kin) * (1 + .15 * kout)); ctx.translate(-W / 2, -H / 2);
+    glass(W / 2 - 260, H / 2 - 260, 520, 520);
+    const added = t > T(5, 2.5);
+    rr(W / 2 - 210, H / 2 - 210, 420, 330, 22); ctx.setLineDash([14, 10]); ctx.strokeStyle = 'rgba(216,180,106,.45)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+    const kt = prog(t, T(5, 1), T(5, 2));
+    if (kt > 0) tube(W / 2, lerp(H / 2 - 500, H / 2 - 50, E.outBack(kt)), .95, lerp(.6, -.12, E.outCubic(kt)));
+    else { ctx.save(); ctx.translate(W / 2, H / 2 - 60); ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(0, -30); ctx.moveTo(-22, -8); ctx.lineTo(0, -30); ctx.lineTo(22, -8); ctx.stroke(); ctx.restore(); }
+    text(added ? 'Produit ajouté' : 'Ajoute ton produit', W / 2 - (added ? 20 : 0), H / 2 + 185, { font: '700 36px Inter', color: '#f3e7d3' });
+    if (added) { ctx.beginPath(); ctx.arc(W / 2 + 155, H / 2 + 185, 20, 0, 7); ctx.fillStyle = '#28c840'; ctx.fill(); check(W / 2 + 155, H / 2 + 187, 20, prog(t, T(5, 2.5), T(5, 3)), '#fff', 4); }
+    ctx.restore();
+  }
+  // --- S6 : créer la campagne (brief tapé + Publier) ---
+  if (t >= T(6) && t < T(7, .1)) {
+    const kin = E.outBack(prog(t, T(6), T(6, .8)));
+    ctx.save(); ctx.globalAlpha = prog(t, T(6), T(6, .4));
+    ctx.translate(W / 2, H / 2); ctx.scale(lerp(.7, 1, kin), lerp(.7, 1, kin)); ctx.translate(-W / 2, -H / 2);
+    const x0 = W / 2 - 480, y0 = H / 2 - 190;
+    glass(x0, y0, 960, 380);
+    text('Créer une campagne', x0 + 50, y0 + 70, { font: '800 44px Inter', color: '#f3e7d3', align: 'left' });
+    rr(x0 + 50, y0 + 120, 860, 100, 20); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(216,180,106,.4)'; ctx.lineWidth = 2; ctx.stroke();
+    const brief = 'Mirror 72H · lancement luxe', n = Math.floor(brief.length * prog(t, T(6, .7), T(6, 2.4)));
+    text(n ? brief.slice(0, n) + (Math.floor(t * 4) % 2 ? '|' : '') : 'Décris ta campagne…', x0 + 85, y0 + 172, { font: '500 38px Inter', color: '#f3e7d3', align: 'left', alpha: n ? 1 : .4 });
+    text('Annuler', x0 + 620, y0 + 300, { font: '600 34px Inter', color: '#f3e7d3', alpha: .55 });
+    const press = clamp(1 - Math.abs(t - T(6, 3.3)) / .08);
+    ctx.save(); ctx.translate(x0 + 800, y0 + 300); ctx.scale(1 - press * .08, 1 - press * .08);
+    rr(-100, -40, 200, 80, 40); ctx.fillStyle = goldGrad(-40, 40); ctx.fill();
+    text('Publier', 0, 2, { font: '800 34px Inter', color: '#2a0d12' }); ctx.restore();
+    ctx.restore();
+  }
+  // --- S7 : campagne en cours ---
+  if (t >= T(7) && t < T(8, 1.2)) {
+    const kin = E.outBack(prog(t, T(7), T(7, .8))), kout = E.inCubic(prog(t, T(8, 0), T(8, 1)));
+    const glow = .5 + .5 * pulse;
+    ctx.save(); ctx.globalAlpha = prog(t, T(7), T(7, .3)) * (1 - kout);
+    ctx.translate(W / 2, H / 2); const s = lerp(.8, 1, kin) * (1 - .7 * kout); ctx.scale(s, s); ctx.translate(-W / 2, -H / 2);
+    const x0 = W / 2 - 360, y0 = H / 2 - 190;
+    glass(x0, y0, 720, 380, 28, .5 + .4 * glow);
+    text('Campagne en cours', x0 + 45, y0 + 62, { font: '800 38px Inter', color: '#f3e7d3', align: 'left' });
+    ctx.save(); ctx.translate(x0 + 670, y0 + 60); ctx.strokeStyle = 'rgba(243,231,211,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(12, 12); ctx.moveTo(12, -12); ctx.lineTo(-12, 12); ctx.stroke(); ctx.restore();
+    ['TikTok', 'Reels', 'Site web'].forEach((lab, i) => {
+      const y = y0 + 150 + i * 80, kb = E.inOutCubic(prog(t, T(7, .5 + i * .5), T(7, 2.2 + i * .5)));
+      rr(x0 + 45, y - 22, 44, 44, 10); ctx.fillStyle = 'rgba(216,180,106,.2)'; ctx.fill(); itemIcon(i === 2 ? 2 : 3, x0 + 67, y, GOLD);
+      text(lab, x0 + 110, y, { font: '600 30px Inter', color: '#f3e7d3', align: 'left' });
+      rr(x0 + 280, y - 7, 330, 14, 7); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill();
+      if (kb > 0) { rr(x0 + 280, y - 7, 330 * kb, 14, 7); ctx.fillStyle = GOLD; ctx.shadowColor = GOLD; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0; }
+      if (kb >= 1) { ctx.beginPath(); ctx.arc(x0 + 650, y, 16, 0, 7); ctx.fillStyle = '#28c840'; ctx.fill(); check(x0 + 650, y + 1, 16, 1, '#fff', 3.5); }
+    });
+    ctx.restore();
+  }
+  // --- S8 : publiée ! ---
+  if (t >= T(8, .8) && t < T(9)) {
+    const k = E.outElastic(prog(t, T(8, .8), T(8, 2.2)));
+    const r = 120 * k * (1 + .06 * pulse);
+    ctx.save();
+    const g = ctx.createRadialGradient(W / 2, H / 2 - 40, 0, W / 2, H / 2 - 40, 420); g.addColorStop(0, `rgba(216,180,106,${.35 + .25 * pulse})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.beginPath(); ctx.arc(W / 2, H / 2 - 40, r, 0, 7); ctx.fillStyle = goldGrad(H / 2 - 160, H / 2 + 80); ctx.shadowColor = GOLD; ctx.shadowBlur = 70; ctx.fill(); ctx.shadowBlur = 0;
+    check(W / 2, H / 2 - 32, 100 * k, prog(t, T(8, 1.2), T(8, 1.8)), '#2a0d12', 14);
+    text('Publiée !', W / 2, H / 2 + 170, { font: 'italic 900 70px Playfair Display', color: '#f3e7d3', alpha: E.outCubic(prog(t, T(8, 1.8), T(8, 2.4))) });
+    // cœurs qui s'envolent
+    const r0 = rng(21);
+    for (let i = 0; i < 14; i++) {
+      const st = T(8, 1.8) + r0() * .9, kk = prog(t, st, st + 1.2), ang = -Math.PI / 2 + (r0() - .5) * 2.4, dist = 220 + r0() * 260;
+      if (kk <= 0 || kk >= 1) { r0(); continue; }
+      const x = W / 2 + Math.cos(ang) * dist * E.outCubic(kk), y = H / 2 - 40 + Math.sin(ang) * dist * E.outCubic(kk), sz = 16 + r0() * 14;
+      ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 1 - kk; ctx.fillStyle = i % 3 ? '#ff4d6d' : GOLD; ctx.scale(sz / 20, sz / 20);
+      ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-20, -8, -10, -22, 0, -10); ctx.bezierCurveTo(10, -22, 20, -8, 0, 6); ctx.fill(); ctx.restore();
+    }
+    ctx.restore();
+  }
+  // --- S9-S11 : retour au blanc, phrase de marque, appel à l'action ---
+  if (t >= T(9)) {
+    const tag = 'Ta marque. En mode studio.';
+    const n = Math.floor(tag.length * prog(t, T(9, .4), T(9, 2.6)));
+    const up = E.inOutCubic(prog(t, T(10), T(10, 1)));
+    const fadeAll = E.inCubic(prog(t, T(11, 2.4), T(11, 3.6)));
+    ctx.save(); ctx.globalAlpha = 1 - fadeAll;
+    text(tag.slice(0, n) + (t < T(10) && Math.floor(t * 4) % 2 ? '|' : ''), W / 2, lerp(H / 2, H / 2 - 250, up), { font: '500 64px Inter', color: '#55474a' });
+    const kl = E.outBack(prog(t, T(10, .5), T(10, 1.5)));
+    if (kl > 0) {
+      ctx.save(); ctx.translate(W / 2, H / 2 - 30); ctx.scale(kl, kl);
+      logoIcon(-300, 0, .9 * (1 + .05 * pulse));
+      text('Atelier Vision', -215, 6, { font: '900 88px Playfair Display', color: INK, align: 'left' });
+      ctx.restore();
+    }
+    const kc = E.outBack(prog(t, T(10, 1.5), T(10, 2.5)));
+    if (kc > 0) {
+      ctx.save(); ctx.translate(W / 2, H / 2 + 150); ctx.scale(kc * (1 + .04 * pulse), kc * (1 + .04 * pulse));
+      rr(-380, -55, 760, 110, 55); ctx.fillStyle = WINE; ctx.shadowColor = 'rgba(122,20,32,.35)'; ctx.shadowBlur = 40; ctx.fill(); ctx.shadowBlur = 0;
+      text('Envoie « JE VEUX » en DM', 0, 3, { font: '800 44px Inter', color: '#fff' });
+      ctx.restore();
+      text('@glossbyklab', W / 2, H / 2 + 270, { font: '600 36px Inter', color: '#8a7a7d', alpha: kc });
+    }
+    ctx.restore();
+  }
+  // curseur
+  const c = cursorAt(t);
+  if (c) {
+    const press = Math.max(...CLICKS.map(cl => clamp(1 - Math.abs(t - cl) / .08)));
+    CLICKS.forEach(cl => ripple(c[0], c[1], prog(t, cl, cl + .45), dark ? '216,180,106' : '122,20,32'));
+    cursor(c[0], c[1], press);
+  }
+}
+
+// ---------- mise en scène verticale : ordinateur filmé ----------
+const VW = 1080, VH = 1920;
+const avg = document.createElement('canvas'); avg.width = avg.height = 1; const actx = avg.getContext('2d', { willReadFrequently: true });
+function keyboard(light) {
+  // plateau en légère perspective
+  const top = 1268, bot = 1920, wt = 1040, wb = 1320;
+  ctx.beginPath(); ctx.moveTo(VW / 2 - wt / 2, top); ctx.lineTo(VW / 2 + wt / 2, top); ctx.lineTo(VW / 2 + wb / 2, bot); ctx.lineTo(VW / 2 - wb / 2, bot); ctx.closePath();
+  const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#3a3a3e'); g.addColorStop(1, '#1b1b1d'); ctx.fillStyle = g; ctx.fill();
+  const rows = 6;
+  for (let r = 0; r < rows; r++) {
+    const y = top + 30 + r * 58 * (1 + r * .03), kh = 44 * (1 + r * .04), kw0 = (wt - 90 + r * 28) / 14;
+    for (let k = 0; k < 14; k++) {
+      const x = VW / 2 - (wt - 90 + r * 28) / 2 + k * kw0;
+      rr(x + 3, y, kw0 - 6, kh, 6); ctx.fillStyle = '#0c0c0d'; ctx.fill();
+    }
+  }
+  rr(VW / 2 - 260, 1700, 520, 260, 18); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 2; ctx.stroke();
+  // lumière de l'écran sur le clavier
+  const lg = ctx.createRadialGradient(VW / 2, top, 0, VW / 2, top, 700);
+  lg.addColorStop(0, `rgba(${light.r},${light.g},${light.b},${.35 * light.l})`); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, top, VW, bot - top);
+}
+function caption() {
+  const lines = ['POV : ta pub en motion design', 'sans payer une agence'];
+  ctx.save(); ctx.font = '700 46px Inter';
+  const wmax = Math.max(...lines.map(l => ctx.measureText(l).width)) + 56;
+  rr(VW / 2 - wmax / 2, 410, wmax, 150, 16); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+  lines.forEach((l, i) => text(l, VW / 2, 455 + i * 60, { font: '700 46px Inter', color: '#111' }));
+}
+
+window.renderFrame = function (t) {
+  // 1) écran hors champ
+  const mainCtx = ctx, OW = W, OH = H; ctx = sctx; W = SW; H = SH;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; drawScreen(t);
+  ctx = mainCtx; W = OW; H = OH;
+  if (window.MODE === 'screen') { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(scr, 0, 0, W, H); return; }
+  W = VW; H = VH;
+  actx.drawImage(scr, 0, 0, 1, 1); const d = actx.getImageData(0, 0, 1, 1).data;
+  const light = { r: d[0], g: d[1], b: d[2], l: (d[0] + d[1] + d[2]) / 765 * .9 + .1 };
+  // 2) pièce + ordinateur, légère caméra à la main
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  const room = ctx.createLinearGradient(0, 0, 0, VH); room.addColorStop(0, '#3b3530'); room.addColorStop(.5, '#1d1a18'); room.addColorStop(1, '#0b0a09');
+  ctx.fillStyle = room; ctx.fillRect(0, 0, VW, VH);
+  const wl = ctx.createRadialGradient(VW / 2, 940, 0, VW / 2, 940, 900); wl.addColorStop(0, `rgba(${d[0]},${d[1]},${d[2]},${.28 * light.l})`); wl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = wl; ctx.fillRect(0, 0, VW, VH);
+  ctx.save();
+  const sx = 4 * Math.sin(t * 1.3) + 2 * Math.sin(t * 3.1), sy = 3 * Math.cos(t * 1.1) + 1.5 * Math.sin(t * 2.7);
+  ctx.translate(VW / 2 + sx, 960 + sy); ctx.rotate(.004 * Math.sin(t * .9)); ctx.translate(-VW / 2, -960);
+  keyboard(light);
+  // écran + cadre
+  const sx0 = 30, sy0 = 650, swd = 1020, sht = swd * 9 / 16;
+  rr(sx0 - 22, sy0 - 26, swd + 44, sht + 52, 26); ctx.fillStyle = '#0a0a0b'; ctx.fill(); ctx.strokeStyle = '#4a4a50'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(VW / 2, sy0 - 13, 4, 0, 7); ctx.fillStyle = '#222'; ctx.fill();
+  ctx.save(); ctx.shadowColor = `rgba(${d[0]},${d[1]},${d[2]},.6)`; ctx.shadowBlur = 60;
+  ctx.drawImage(scr, sx0, sy0, swd, sht); ctx.restore();
+  // reflet léger sur la dalle
+  const rf = ctx.createLinearGradient(sx0, sy0, sx0 + swd, sy0 + sht); rf.addColorStop(0, 'rgba(255,255,255,.06)'); rf.addColorStop(.4, 'rgba(255,255,255,0)'); rf.addColorStop(1, 'rgba(255,255,255,.03)');
+  ctx.fillStyle = rf; ctx.fillRect(sx0, sy0, swd, sht);
+  rr(sx0 - 40, sy0 + sht + 26, swd + 80, 16, 8); ctx.fillStyle = '#5a5a60'; ctx.fill();
+  ctx.restore();
+  caption();
+  vignette(.5); grain(t, .06);
+};
+
+loadFonts([
+  ['Inter', 'Inter-Medium.otf', '500'], ['Inter', 'Inter-SemiBold.otf', '600'], ['Inter', 'Inter-Bold.otf', '700'], ['Inter', 'Inter-ExtraBold.otf', '800'],
+  ['Playfair Display', 'playfair-display-latin-900-normal.woff2', '900'], ['Playfair Display', 'playfair-display-latin-900-italic.woff2', '900', 'italic'],
+]).then(() => { canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; window.READY = true; startPreview(); });
+</script></body></html>

@@ -6,6 +6,8 @@ Deux vidéos verticales **1080×1920, 30 i/s, avec son**, prêtes pour TikTok et
 |---|---|---|
 | `exports/atelier-vision-services.mp4` | 18 s | Présente tes services et pousse le « JE VEUX » en DM |
 | `exports/coca-spec-stop-sur-ton-prenom.mp4` | 17 s | Campagne **concept** pour Coca-Cola, faite pour générer des commentaires |
+| `exports/atelier-vision-ecran-funk-vertical.mp4` | 22,5 s | Motion design « écran d'ordi » (Créer une campagne → Publiée !) sur une musique façon funk brésilien qui ne s'arrête jamais |
+| `exports/atelier-vision-ecran-funk-16x9.mp4` | 22,5 s | La même animation en 16:9 : lance-la en plein écran sur ton ordi et filme l'écran avec ton téléphone |
 
 La musique et les bruitages sont synthétisés de zéro : aucun son n'est sous droits. Tu peux aussi remplacer la bande-son par un son tendance directement dans TikTok (voir plus bas).
 
@@ -67,6 +69,16 @@ Le texte de la canette est écrit dans une police manuscrite générique : ce n'
 
 ---
 
+## 3. Vidéo « écran » sur une musique façon funk brésilien
+- 128 BPM, rythme de funk brésilien (808, claps, tambours, cowbell et sifflet). La musique **ne coupe jamais**.
+- Elle dure exactement 12 mesures (22,5 s). Quand TikTok relance la vidéo en boucle, le rythme continue **sans coupure**.
+- Chaque étape de l'animation tombe sur le temps de la musique.
+
+**Légende proposée :**
+> POV : ta pub en motion design… sans payer une agence 🤫
+> Envoie « JE VEUX » en DM 👇
+> #motiondesign #pubIA #marketingdigital #entrepreneur #branding #funkbrasileiro
+
 ## Modifier les vidéos
 Les sources se trouvent dans `src/`. Ce sont des animations en HTML et canvas : ouvre un fichier `.html` dans Chrome pour voir l'aperçu en boucle.
 
@@ -74,5 +86,7 @@ Les sources se trouvent dans `src/`. Ce sont des animations en HTML et canvas : 
 cd src
 python3 audio.py v1 v1.wav && node render.js video1-services.html ../exports/atelier-vision-services.mp4 v1.wav
 python3 audio.py v2 v2.wav && node render.js video2-coca-spec.html ../exports/coca-spec-stop-sur-ton-prenom.mp4 v2.wav
+python3 audio.py v3 v3.wav && node render.js video3-ecran-campagne.html ../exports/atelier-vision-ecran-funk-vertical.mp4 v3.wav
+node render.js "video3-ecran-campagne.html?mode=screen" ../exports/atelier-vision-ecran-funk-16x9.mp4 v3.wav
 ```
 Tu peux changer les textes, les prénoms (tableau `NAMES`) ou les couleurs en haut de chaque fichier.

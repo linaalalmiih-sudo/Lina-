@@ -1,9 +1,9 @@
 // Petite boîte à outils d'animation partagée par les deux vidéos.
 // Chaque vidéo définit window.DURATION et window.renderFrame(t) (t en secondes).
-const W = 1080, H = 1920, FPS = 30;
+let W = window.CANVAS_W || 1080, H = window.CANVAS_H || 1920; const FPS = 30;
 const canvas = document.getElementById('c');
 canvas.width = W; canvas.height = H;
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext("2d");
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, k) => a + (b - a) * k;

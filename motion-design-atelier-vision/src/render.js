@@ -8,7 +8,7 @@ const path = require('path');
 (async () => {
   const [html, out, extra, dir] = process.argv.slice(2);
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1920 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => { window.__EXPORT__ = true; });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   await page.goto('file://' + path.resolve(__dirname, html));
