@@ -277,12 +277,11 @@ def shaker(d=.07):
     return filt(rng.standard_normal(len(t)), 'bandpass', [5000, 11000]) * np.minimum(1, t / .01) * np.exp(-t * 50)
 
 
-def v3():
+def funk_bed(N):
     BPM = 128
     beat = 60 / BPM
     bar = 4 * beat
     st = beat / 4
-    N = 12
     D = N * bar  # 22.5 s
     b = track(D + 3)
     roots = [45, 45, 41, 43]  # La, La, Fa, Sol (graves)
@@ -312,6 +311,11 @@ def v3():
             add(b, cowbell(base * 2 ** (n / 12)), t0 + s_ * st, .22, .25 if s_ % 4 else -.25)
         if k % 4 == 0:
             add(b, apito(.75), t0 + 2 * beat, .07, -.5)
+    return b, D, bar, beat
+
+
+def v3():
+    b, D, bar, beat = funk_bed(12)
     # accents synchronisés à l'image (sans jamais couper la musique)
     T = lambda br, bt=0: br * bar + bt * beat
     add(b, ding(880, 1.5), T(0, .5), .14)
@@ -343,9 +347,63 @@ def v3():
     return b / (np.max(np.abs(b)) + 1e-9) * .89
 
 
+def load_wav(path):
+    with wave.open(path) as w:
+        sr, ch = w.getframerate(), w.getnchannels()
+        x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float) / 32768
+    x = x.reshape(-1, ch).mean(axis=1)
+    n = int(len(x) * SR / sr)
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+
+
+def v4(voice_path='voix-off-elodie.wav', vo=0.3):
+    b, D, bar, beat = funk_bed(15)
+    b *= .55
+    voice = load_wav(voice_path)
+    voice = voice / (np.max(np.abs(voice)) + 1e-9)
+    # ducking : la musique baisse sous la voix
+    env = np.zeros(len(b))
+    i0 = int(vo * SR)
+    lv = np.abs(voice)
+    k = int(.05 * SR)
+    sm = np.convolve(lv, np.ones(k) / k, 'same')
+    env[i0:i0 + len(sm)] = np.clip(sm[: len(b) - i0] * 12, 0, 1)
+    env = np.convolve(env, np.ones(int(.25 * SR)) / int(.25 * SR), 'same')
+    b *= (1 - .55 * env)[:, None]
+    o = lambda x: x + vo  # temps voix → temps vidéo
+    for at in (4.6, 9.8, 15.32, 17.6, 19.7, 22.78):
+        add(b, whoosh(.45), o(at) - .3, .25)
+    add(b, ding(660, .8), o(1.88), .12)
+    for at in (4.68, 7.86, 8.6, 9.26):
+        add(b, click(900, .06), o(at), .35); add(b, ding(1320, .4), o(at), .08)
+    add(b, boom(1.0), o(6.92), .35)
+    add(b, riser(1.8), o(10.6), .18)
+    add(b, click(1800, .04), o(12.66), .5)  # déclencheur photo
+    add(b, boom(1.4), o(12.66), .5)
+    add(b, boom(1.0), o(14.2), .55); add(b, clap(), o(14.2), .4)
+    add(b, whoosh(1.4), o(15.38), .2)
+    add(b, boom(.8), o(16.84), .55); add(b, clap(.3), o(16.84), .4)
+    add(b, click(1500, .05), o(18.94), .45)
+    add(b, ding(1568, 1.0), o(18.98), .15); add(b, ding(2093, 1.0), o(19.02), .1)
+    for at in (19.78, 20.36, 21.18):
+        add(b, whoosh(.3), o(at), .2)
+    add(b, boom(1.5), o(22.28), .5); add(b, apito(.6), o(22.3), .05)
+    for kk in range(7):
+        add(b, click(2200, .03), o(22.82) + kk * .075, .12)
+    add(b, click(1400, .05), o(23.45), .35); add(b, ding(1318, .7), o(23.5), .12); add(b, ding(988, .7), o(24.18), .12)
+    add(b, whoosh(.6), o(25.3), .3); add(b, boom(1.2), o(25.5), .4)
+    vv = np.zeros(len(b)); vv[i0:i0 + len(voice)] = voice[: len(b) - i0]
+    b += vv[:, None] * .9
+    tail = b[int(D * SR):].copy()
+    b = b[:int(D * SR)]
+    b[:len(tail)] += tail * .5
+    b = np.tanh(b * 1.1)
+    return b / (np.max(np.abs(b)) + 1e-9) * .9
+
+
 if __name__ == '__main__':
     which, out = sys.argv[1], sys.argv[2]
-    data = {'v1': v1, 'v2': v2, 'v3': v3}[which]()
+    data = {'v1': v1, 'v2': v2, 'v3': v3, 'v4': v4}[which]()
     pcm = (np.clip(data, -1, 1) * 32767).astype('<i2')
     with wave.open(out, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())

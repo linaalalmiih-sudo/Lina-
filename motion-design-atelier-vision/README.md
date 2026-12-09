@@ -7,6 +7,7 @@ Deux vidéos verticales **1080×1920, 30 i/s, avec son**, prêtes pour TikTok et
 | `exports/atelier-vision-services.mp4` | 18 s | Présente tes services et pousse le « JE VEUX » en DM |
 | `exports/coca-spec-stop-sur-ton-prenom.mp4` | 17 s | Campagne **concept** pour Coca-Cola, faite pour générer des commentaires |
 | `exports/atelier-vision-ecran-funk-vertical.mp4` | 22,5 s | Motion design « écran d'ordi » (Créer une campagne → Publiée !) sur une musique façon funk brésilien qui ne s'arrête jamais |
+| `exports/atelier-vision-story-voix-ia.mp4` | 28 s | Story façon appli photo (jaune vif, stickers, sous-titres karaoké) avec **voix off IA** sur le branding et les campagnes. Texte et prompt dans `PROMPT-VOIX-OFF.md` |
 | `exports/atelier-vision-ecran-funk-16x9.mp4` | 22,5 s | La même animation en 16:9 : lance-la en plein écran sur ton ordi et filme l'écran avec ton téléphone |
 
 La musique et les bruitages sont synthétisés de zéro : aucun son n'est sous droits. Tu peux aussi remplacer la bande-son par un son tendance directement dans TikTok (voir plus bas).
