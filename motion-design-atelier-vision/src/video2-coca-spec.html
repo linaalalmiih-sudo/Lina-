@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Concept spec — « Stop sur ton prénom »</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:1080px;height:1920px}</style></head>
+<body><canvas id="c"></canvas>
+<script src="lib.js"></script>
+<script>
+// Concept publicitaire SPEC (non officiel, non commandé par la marque) — pièce de portfolio Atelier Vision.
+window.DURATION = 17;
+const RED = '#e4001b', DARK = '#7d0010', WHITE = '#ffffff';
+
+// ----- programme de la roulette de prénoms -----
+const NAMES = ['LINA', 'INÈS', 'ADAM', 'SARAH', 'RAYAN', 'EMMA', 'NOUR', 'HUGO', 'YASMINE', 'LUCAS', 'JADE', 'MEHDI', 'CHLOÉ', 'NOAH', 'KENZA', 'THÉO',
+  'MANON', 'ILYES', 'LÉA', 'SAMI', 'CAMILLE', 'ENZO', 'AMIRA', 'JULES', 'SOFIA', 'YANIS', 'MAËLYS', 'GABRIEL', 'AYA', 'NATHAN', 'IMANE', 'LOUIS',
+  'ZOÉ', 'BILAL', 'CLARA', 'AXEL', 'ASSIA', 'KYLIAN', 'ROSE', 'MALIK', 'ALICE', 'SACHA', 'LOUNA', 'TOM', 'ANNA', 'MOHAMED', 'INAYA', 'NOÉ', 'MAYA', 'ELIAS'];
+const SWITCH = []; // [temps, prénom]
+(function () {
+  let t = 4.3, i = 0;
+  while (t < 9.6) { SWITCH.push([t, NAMES[i++ % NAMES.length]]); t += .1; }
+  let d = .12; while (t < 10.9) { SWITCH.push([t, NAMES[i++ % NAMES.length]]); t += d; d *= 1.32; }
+  SWITCH.push([11.0, 'TOI']);
+})();
+window.EVENTS = { ticks: SWITCH.map(s => s[0]) };
+function nameAt(t) { let n = 'LINA', at = 0; for (const [s, nm] of SWITCH) if (t >= s) { n = nm; at = s; } return [n, at]; }
+
+// ----- canette -----
+const drops = (() => { const r = rng(11); return Array.from({ length: 46 }, () => ({ x: r() * 2 - 1, y: r() * 2 - 1, s: 3 + r() * 9, l: r() })); })();
+function can(cx, cy, s, rot, name, punch = 0) {
+  const w = 370, h = 770, ry = 42;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s, s);
+  // ombre
+  ctx.save(); ctx.globalAlpha *= .45; ctx.beginPath(); ctx.ellipse(0, h / 2 + 30, w * .6, 40, 0, 0, 7); ctx.fillStyle = '#000'; ctx.filter = 'blur(24px)'; ctx.fill(); ctx.restore();
+  const body = () => { ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 + ry); ctx.lineTo(-w / 2, h / 2 - ry); ctx.ellipse(0, h / 2 - ry, w / 2, ry, 0, Math.PI, 0, true); ctx.lineTo(w / 2, -h / 2 + ry); ctx.ellipse(0, -h / 2 + ry, w / 2, ry, 0, 0, Math.PI, true); ctx.closePath(); };
+  body();
+  const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+  g.addColorStop(0, '#5c000b'); g.addColorStop(.18, '#c4001a'); g.addColorStop(.42, '#ff1f35'); g.addColorStop(.7, '#d6001c'); g.addColorStop(1, '#4a0008');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); body(); ctx.clip();
+  // bandes métal haut / bas
+  const metal = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+  metal.addColorStop(0, '#5d5d62'); metal.addColorStop(.3, '#e9e9ee'); metal.addColorStop(.45, '#ffffff'); metal.addColorStop(.75, '#a9a9b0'); metal.addColorStop(1, '#3d3d42');
+  ctx.fillStyle = metal; ctx.fillRect(-w / 2, -h / 2, w, ry + 46); ctx.fillRect(-w / 2, h / 2 - ry - 22, w, ry + 22);
+  // marque (texte manuscrit générique)
+  text('Coca-Cola', 0, -175, { font: '400 92px Pacifico', color: WHITE });
+  // ruban blanc
+  ctx.beginPath(); ctx.moveTo(-w / 2 - 10, -40); ctx.bezierCurveTo(-80, 40, 80, -110, w / 2 + 10, -50);
+  ctx.lineTo(w / 2 + 10, -26); ctx.bezierCurveTo(80, -80, -80, 66, -w / 2 - 10, -14); ctx.closePath(); ctx.fillStyle = WHITE; ctx.fill();
+  // prénom
+  text('LE COCA DE', 0, 60, { font: '800 30px Inter', color: WHITE, spacing: 7, alpha: .92 });
+  let fs = 190; while (measure(name, `400 ${fs}px Bebas Neue`, 2) > w * .86) fs -= 4;
+  ctx.save(); ctx.translate(0, 175); const p = 1 + .12 * punch; ctx.scale(p, p);
+  text(name, 0, 0, { font: `400 ${fs}px Bebas Neue`, color: WHITE, spacing: 2 });
+  ctx.restore();
+  // reflets
+  const hl = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+  hl.addColorStop(0, 'rgba(0,0,0,.45)'); hl.addColorStop(.2, 'rgba(255,255,255,0)'); hl.addColorStop(.3, 'rgba(255,255,255,.38)'); hl.addColorStop(.36, 'rgba(255,255,255,0)'); hl.addColorStop(.8, 'rgba(0,0,0,0)'); hl.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = hl; ctx.fillRect(-w / 2, -h / 2, w, h);
+  // condensation
+  drops.forEach(d => {
+    const x = d.x * w * .46, y = d.y * h * .4;
+    ctx.beginPath(); ctx.ellipse(x, y, d.s * .7, d.s, 0, 0, 7); ctx.fillStyle = `rgba(255,255,255,${.12 + .18 * d.l})`; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - d.s * .2, y - d.s * .35, d.s * .25, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill();
+  });
+  ctx.restore();
+  // couvercle
+  ctx.beginPath(); ctx.ellipse(0, -h / 2 + ry, w / 2, ry, 0, 0, 7); ctx.fillStyle = metal; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -h / 2 + ry + 2, w / 2 - 18, ry - 8, 0, 0, 7); ctx.fillStyle = '#b9b9c0'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-20, -h / 2 + ry + 4, 70, 16, 0, 0, 7); ctx.fillStyle = '#8c8c93'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(50, -h / 2 + ry, 40, 12, 0, 0, 7); ctx.strokeStyle = '#7a7a80'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.restore();
+}
+
+// ----- décor -----
+const bubbles = (() => { const r = rng(5); return Array.from({ length: 60 }, () => ({ x: r() * W, y: r() * H, r: 4 + r() * 16, v: 80 + r() * 220, p: r() * 6 })); })();
+function redBg(t, a = 1) {
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createRadialGradient(W / 2, 900, 50, W / 2, 900, 1300); g.addColorStop(0, '#ff2a3d'); g.addColorStop(.55, RED); g.addColorStop(1, '#6e000d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // rayons
+  ctx.translate(W / 2, 900); ctx.rotate(t * .15);
+  for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-110, -1800); ctx.lineTo(110, -1800); ctx.closePath(); ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.04)'; ctx.fill(); }
+  ctx.restore();
+}
+function fizz(t, a = 1) {
+  bubbles.forEach(b => {
+    const y = (b.y - t * b.v + H * 20) % (H + 100) - 50, x = b.x + 14 * Math.sin(t * 3 + b.p);
+    ctx.beginPath(); ctx.arc(x, y, b.r, 0, 7); ctx.strokeStyle = `rgba(255,255,255,${.35 * a})`; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x - b.r * .35, y - b.r * .35, b.r * .2, 0, 7); ctx.fillStyle = `rgba(255,255,255,${.5 * a})`; ctx.fill();
+  });
+}
+function pauseIcon(x, y, s, color) { ctx.fillStyle = color; rr(x - 22 * s, y - 30 * s, 15 * s, 60 * s, 4 * s); ctx.fill(); rr(x + 7 * s, y - 30 * s, 15 * s, 60 * s, 4 * s); ctx.fill(); }
+function pill(x, y, w, h, fill) { rr(x - w / 2, y - h / 2, w, h, h / 2); ctx.fillStyle = fill; ctx.fill(); }
+
+// ----- SCÈNE 1 : accroche -----
+function scene1(t) {
+  if (t > 2.9) return;
+  ctx.fillStyle = '#0b0002'; ctx.fillRect(0, 0, W, H);
+  const gl = ctx.createRadialGradient(W / 2, 960, 0, W / 2, 960, 900); gl.addColorStop(0, `rgba(228,0,27,${.35 + .1 * Math.sin(t * 8)})`); gl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  fizz(t, .5);
+  const out = E.inCubic(prog(t, 2.45, 2.75));
+  ctx.save(); ctx.globalAlpha = 1 - out;
+  const k = prog(t, .05, .3), s = lerp(2.2, 1, E.inCubic(k));
+  if (k > 0) { ctx.save(); ctx.translate(W / 2, 760); ctx.scale(s, s); text('NE SCROLLE', 0, -85, { font: '400 190px Bebas Neue', color: WHITE, alpha: k }); text('PAS.', 0, 85, { font: '400 190px Bebas Neue', color: RED, alpha: k, shadow: 'rgba(228,0,27,.8)', blur: 40 }); ctx.restore(); }
+  wordsUp(['Ton', 'prénom', 'va', 'passer…'], W / 2, 1030, t, .7, { font: '800 66px Inter', color: WHITE, stagger: .07 });
+  const kp = E.outBack(prog(t, 1.35, 1.75));
+  if (kp > 0) {
+    ctx.save(); ctx.translate(W / 2, 1200); ctx.scale(kp, kp);
+    pill(0, 0, 700, 130, RED); pauseIcon(-250, 0, 1, WHITE);
+    text('METS PAUSE DESSUS', 45, 6, { font: '400 72px Bebas Neue', color: WHITE, spacing: 2 });
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ----- SCÈNES 2-4 : vague + canette + roulette -----
+function main(t) {
+  if (t < 2.55) return;
+  // vague rouge qui monte
+  const kw = E.inOutCubic(prog(t, 2.55, 3.25));
+  if (kw < 1) {
+    ctx.save(); const top = lerp(H + 120, -150, kw);
+    ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, top + 50 * Math.sin(x / 120 + t * 9)); ctx.lineTo(W, H); ctx.closePath(); ctx.clip();
+    redBg(t); ctx.restore();
+  } else redBg(t);
+  fizz(t, .8);
+  const [name, at] = nameAt(t);
+  const punch = t >= 4.3 ? Math.max(0, 1 - (t - at) / .08) : 0;
+  // canette
+  const kc = prog(t, 3.0, 3.75);
+  const land = t > 10.98 ? E.outElastic(prog(t, 11.0, 11.9)) : 1;
+  let cy = lerp(-700, 960, E.outBack(kc)), rot = lerp(-.5, -.08, E.outCubic(kc)) + .02 * Math.sin(t * 2.2);
+  let s = 1 + (t > 10.98 ? .18 * (1 - land) + .06 : 0);
+  // fin : la canette remonte et rétrécit
+  const ke = E.inOutCubic(prog(t, 13.3, 14.0));
+  s = lerp(s, .62, ke); cy = lerp(cy + 12 * Math.sin(t * 2.6), 640, ke); rot = lerp(rot, -.06, ke);
+  if (kc > 0) can(W / 2, cy, s, rot, name, punch + (t > 10.98 ? 1 - prog(t, 11.0, 11.3) : 0));
+  // impact « TOI »
+  const kf = 1 - prog(t, 11.0, 11.35); if (t >= 11.0 && kf > 0) { ctx.fillStyle = `rgba(255,255,255,${.85 * kf})`; ctx.fillRect(0, 0, W, H); }
+  if (t > 11 && t < 12.2) { const k = prog(t, 11, 12.2); ctx.save(); ctx.beginPath(); ctx.arc(W / 2, 960, 200 + 1200 * E.outCubic(k), 0, 7); ctx.strokeStyle = `rgba(255,255,255,${.6 * (1 - k)})`; ctx.lineWidth = 14; ctx.stroke(); ctx.restore(); }
+
+  // textes pendant la roulette
+  const a1 = env(t, 3.6, 11.0, .3, .15);
+  if (a1 > 0) {
+    ctx.save(); ctx.globalAlpha = a1;
+    text('À QUI TU DOIS UN COCA ?', W / 2, 300, { font: '400 92px Bebas Neue', color: WHITE, spacing: 2, shadow: 'rgba(0,0,0,.35)', blur: 20 });
+    const pulse = 1 + .06 * Math.sin(t * 10);
+    ctx.save(); ctx.translate(W / 2, 1450); ctx.scale(pulse, pulse); pill(0, 0, 560, 110, WHITE); pauseIcon(-205, 0, .8, RED);
+    text('METS PAUSE !', 40, 5, { font: '400 70px Bebas Neue', color: RED, spacing: 2 }); ctx.restore();
+    // compteur de prénoms
+    const idx = SWITCH.findIndex(s => s[0] > t); const n = idx < 0 ? SWITCH.length : idx;
+    text(`prénom n°${n}`, W / 2, 395, { font: '600 34px Inter', color: WHITE, alpha: .75 });
+    ctx.restore();
+  }
+  // après l'arrêt sur « TOI »
+  const a2 = env(t, 11.35, 13.35, .3, .3);
+  if (a2 > 0) {
+    ctx.save(); ctx.globalAlpha = a2;
+    wordsUp(['Oui,', 'TOI.'], W / 2, 300, t, 11.35, { font: '400 130px Bebas Neue', color: WHITE, gap: 28 });
+    wordsUp(['La', 'personne', 'à', 'qui', 'tu', 'penses'], W / 2, 1420, t, 11.7, { font: '800 52px Inter', color: WHITE, stagger: .05 });
+    wordsUp(['→', 'tague-la', 'en', 'com.'], W / 2, 1500, t, 11.95, { font: '800 52px Inter', color: WHITE, stagger: .05 });
+    ctx.restore();
+  }
+}
+
+// ----- SCÈNE 5 : carte de fin -----
+function endCard(t) {
+  const u = t - 13.4; if (u < 0) return;
+  wordsUp(['STOP', 'SUR', 'TON'], W / 2, 1080, u, .45, { font: '400 150px Bebas Neue', color: WHITE, gap: 30 });
+  wordsUp(['PRÉNOM.'], W / 2, 1220, u, .6, { font: '400 150px Bebas Neue', color: WHITE });
+  // faux champ de commentaire (instruction, pas de faux avis)
+  const kb = E.outBack(prog(u, 1.0, 1.4));
+  if (kb > 0) {
+    ctx.save(); ctx.translate(W / 2, 1380); ctx.scale(kb, kb);
+    rr(-410, -55, 820, 110, 55); ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
+    const msg = 'Inès, tu me dois un Coca', n = Math.floor(msg.length * prog(u, 1.4, 2.4));
+    text(n ? msg.slice(0, n) + (u < 2.6 && Math.floor(u * 4) % 2 ? '|' : '') : 'Ajouter un commentaire…', -370, 3, { font: '600 38px Inter', color: n ? '#1a1a1a' : '#8a8a8a', align: 'left' });
+    ctx.beginPath(); ctx.arc(355, 0, 36, 0, 7); ctx.fillStyle = RED; ctx.fill();
+    ctx.save(); ctx.translate(355, 0); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.moveTo(-13, -13); ctx.lineTo(16, 0); ctx.lineTo(-13, 13); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.restore();
+  }
+  text('Commente le prénom sur lequel tu es tombé·e', W / 2, 1490, { font: '700 36px Inter', color: WHITE, alpha: E.outCubic(prog(u, 1.6, 2.0)) });
+  text('CONCEPT SPEC NON OFFICIEL · RÉALISÉ PAR ATELIER VISION · @GLOSSBYKLAB', W / 2, 290, { font: '700 21px Inter', color: WHITE, spacing: 2, alpha: .8 * prog(u, .2, .6) });
+}
+
+window.renderFrame = function (t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
+  // léger tremblement à l'impact
+  let sx = 0, sy = 0; if (t > 11 && t < 11.35) { const a = (1 - (t - 11) / .35) * 22; sx = Math.sin(t * 160) * a; sy = Math.cos(t * 130) * a; }
+  ctx.translate(sx, sy);
+  ctx.fillStyle = '#000'; ctx.fillRect(-40, -40, W + 80, H + 80);
+  scene1(t); main(t); endCard(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  vignette(.45); grain(t, .05);
+  const fi = 1 - prog(t, 0, .12); if (fi > 0) { ctx.fillStyle = `rgba(0,0,0,${fi})`; ctx.fillRect(0, 0, W, H); }
+};
+
+loadFonts([
+  ['Inter', 'Inter-SemiBold.otf', '600'], ['Inter', 'Inter-Bold.otf', '700'], ['Inter', 'Inter-ExtraBold.otf', '800'],
+  ['Bebas Neue', 'bebas-neue-latin-400-normal.woff2', '400'], ['Pacifico', 'pacifico-latin-400-normal.woff2', '400'],
+]).then(() => { window.READY = true; startPreview(); });
+</script></body></html>

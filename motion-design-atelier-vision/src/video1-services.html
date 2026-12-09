@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Atelier Vision — Services (motion design)</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:1080px;height:1920px}</style></head>
+<body><canvas id="c"></canvas>
+<script src="lib.js"></script>
+<script>
+window.DURATION = 18;
+const GOLD = '#d8b46a', CREAM = '#f3e7d3', WINE = '#7a1420', DEEP = '#0a0607';
+const goldGrad = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#f7e4ad'); g.addColorStop(.5, '#d6ab55'); g.addColorStop(1, '#9c7630'); return g; };
+
+// poussière dorée
+const dust = (() => { const r = rng(3); return Array.from({ length: 70 }, () => ({ x: r() * W, y: r() * H, s: .5 + r() * 2.2, v: 20 + r() * 50, p: r() * 6 })); })();
+
+function background(t) {
+  ctx.fillStyle = DEEP; ctx.fillRect(0, 0, W, H);
+  const blob = (x, y, r, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+  blob(320 + 120 * Math.sin(t * .4), 560 + 90 * Math.cos(t * .33), 820, 'rgba(122,20,32,.55)');
+  blob(800 + 90 * Math.cos(t * .27), 1450 + 110 * Math.sin(t * .37), 760, 'rgba(92,14,24,.5)');
+  dust.forEach(d => {
+    const y = (d.y - t * d.v + H * 10) % H, a = .25 + .25 * Math.sin(t * 2 + d.p);
+    ctx.fillStyle = `rgba(216,180,106,${a})`; ctx.beginPath(); ctx.arc(d.x + 8 * Math.sin(t + d.p), y, d.s, 0, 7); ctx.fill();
+  });
+}
+function flash(t, at) {
+  const k = 1 - Math.abs((t - at) / .22); if (k <= 0) return;
+  const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * .7);
+  g.addColorStop(0, `rgba(247,228,173,${.45 * k})`); g.addColorStop(1, 'rgba(247,228,173,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function signature(t) {
+  const a = env(t, 3.3, 18.5, .6, .1) * .85;
+  text('ATELIER VISION', W / 2, 330, { font: '600 36px Cormorant Garamond', color: GOLD, spacing: 12, alpha: a });
+  ctx.save(); ctx.globalAlpha = a * .6; ctx.fillStyle = GOLD; ctx.fillRect(W / 2 - 40, 362, 80, 2); ctx.restore();
+}
+
+// ---------- SCÈNE 1 : logo ----------
+function scene1(t) {
+  if (t > 3.5) return;
+  const out = E.inCubic(prog(t, 3.0, 3.45));
+  ctx.save(); ctx.globalAlpha = 1 - out;
+  ctx.translate(W / 2, 900); ctx.scale(1 + out * .2, 1 + out * .2); ctx.translate(-W / 2, -900);
+  const cx = W / 2, cy = 760;
+  // cercle doré qui se dessine
+  const kc = E.inOutCubic(prog(t, .15, 1.2));
+  ctx.beginPath(); ctx.arc(cx, cy, 175, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * kc);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 160, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * kc);
+  ctx.strokeStyle = 'rgba(216,180,106,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // monogramme
+  const km = prog(t, .55, 1.15), s = .5 + .5 * E.outBack(km);
+  ctx.save(); ctx.translate(cx, cy + 8); ctx.scale(s, s); ctx.globalAlpha *= E.outCubic(km);
+  text('AV', 0, 0, { font: '900 170px Playfair Display', color: goldGrad(-90, 90), shadow: 'rgba(216,180,106,.45)', blur: 40 });
+  // reflet qui traverse
+  const sw = prog(t, 2.05, 2.75);
+  if (sw > 0 && sw < 1) {
+    ctx.save(); ctx.beginPath(); const bx = -260 + 520 * sw; ctx.moveTo(bx, -120); ctx.lineTo(bx + 60, -120); ctx.lineTo(bx - 20, 120); ctx.lineTo(bx - 80, 120); ctx.clip();
+    text('AV', 0, 0, { font: '900 170px Playfair Display', color: '#fffbe9' }); ctx.restore();
+  }
+  ctx.restore();
+  // ATELIER VISION lettre par lettre
+  const word = 'ATELIER VISION', font = '600 96px Cormorant Garamond';
+  const sp = lerp(40, 14, E.outCubic(prog(t, 1.2, 2.4)));
+  const total = measure(word, font, sp); let x = cx - total / 2;
+  [...word].forEach((ch, i) => {
+    const k = E.outCubic(prog(t, 1.25 + i * .045, 1.75 + i * .045));
+    const w = measure(ch, font, sp);
+    text(ch, x, 1060 + (1 - k) * 30, { font, color: CREAM, align: 'left', alpha: k, spacing: sp });
+    x += w;
+  });
+  // lignes + STUDIO
+  const kl = E.outExpo(prog(t, 1.9, 2.6));
+  ctx.fillStyle = GOLD; ctx.fillRect(cx - 150 - 160 * kl, 1150, 160 * kl, 2); ctx.fillRect(cx + 150, 1150, 160 * kl, 2);
+  text('STUDIO', cx, 1151, { font: '600 30px Inter', color: GOLD, spacing: 18, alpha: kl });
+  text('Campagnes IA · Motion design · Sites web', cx, 1250, { font: '500 32px Inter', color: CREAM, alpha: .7 * E.outCubic(prog(t, 2.3, 2.8)) });
+  ctx.restore();
+}
+
+// ---------- SCÈNE 2 : accroche ----------
+function scene2(t) {
+  const u = t - 3.25; if (u < 0 || u > 3.5) return;
+  const out = E.inCubic(prog(u, 3.05, 3.4));
+  let sx = 0, sy = 0;
+  if (u > 1.75 && u < 2.15) { const a = (1 - (u - 1.75) / .4) * 18; sx = Math.sin(u * 140) * a; sy = Math.cos(u * 120) * a; }
+  ctx.save(); ctx.translate(sx, sy - out * 120); ctx.globalAlpha = 1 - out;
+  wordsUp(['Des', 'pubs', 'qui', 'ont'], W / 2, 680, u, .05, { font: '800 92px Inter', color: CREAM });
+  wordsUp(["l'air", 'tournées'], W / 2, 800, u, .3, { font: '800 92px Inter', color: CREAM });
+  wordsUp(['en', 'studio.'], W / 2, 960, u, .55, { font: 'italic 900 150px Playfair Display', color: GOLD, gap: 34 });
+  // tampon
+  const ks = prog(u, 1.55, 1.8);
+  if (ks > 0) {
+    const s = lerp(2.4, 1, E.inCubic(ks));
+    ctx.save(); ctx.translate(W / 2, 1210); ctx.rotate(-.07); ctx.scale(s, s); ctx.globalAlpha *= ks;
+    rr(-400, -92, 800, 184, 18); ctx.fillStyle = WINE; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.fill();
+    ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = GOLD; rr(-384, -76, 768, 152, 12); ctx.stroke();
+    text('SANS LE BUDGET STUDIO', 0, 6, { font: '400 92px Bebas Neue', color: CREAM, spacing: 3 });
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- SCÈNE 3 : interface « Nouvelle campagne » ----------
+const rows = ['Concept créatif', 'Visuels IA qualité studio', 'Motion design & montage', 'Prêt pour TikTok & Reels'];
+function scene3(t) {
+  const u = t - 6.5; if (u < 0 || u > 4.3) return;
+  const x0 = 110, y0 = 540, w = 860, h = 800;
+  const kin = E.outBack(prog(u, 0, .55)), kout = E.inCubic(prog(u, 3.25, 3.6));
+  ctx.save();
+  ctx.globalAlpha = clamp(prog(u, 0, .35)) * (1 - kout);
+  const s = lerp(.82, 1, kin) * (1 - .12 * kout);
+  ctx.translate(W / 2, y0 + h / 2); ctx.scale(s, s); ctx.translate(-W / 2, -(y0 + h / 2));
+  // carte
+  rr(x0, y0, w, h, 40); ctx.fillStyle = 'rgba(28,12,16,.88)'; ctx.shadowColor = 'rgba(160,30,45,.55)'; ctx.shadowBlur = 90; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(216,180,106,.35)'; ctx.stroke();
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x0 + 50 + i * 34, y0 + 52, 10, 0, 7); ctx.fill(); });
+  text('Nouvelle campagne', x0 + 50, y0 + 125, { font: '800 50px Inter', color: CREAM, align: 'left' });
+  text('Atelier Vision Studio', x0 + 50, y0 + 175, { font: '500 28px Inter', color: GOLD, align: 'left', alpha: .85 });
+  // champ brief (frappe)
+  rr(x0 + 50, y0 + 220, w - 100, 100, 22); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.stroke();
+  text('BRIEF', x0 + 80, y0 + 248, { font: '700 20px Inter', color: GOLD, align: 'left', spacing: 4 });
+  const brief = 'Lancement produit · rendu luxe';
+  const n = Math.floor(brief.length * prog(u, .5, 1.25));
+  text(brief.slice(0, n) + ((Math.floor(u * 3) % 2 && u < 1.6) ? '|' : ''), x0 + 80, y0 + 288, { font: '600 34px Inter', color: CREAM, align: 'left' });
+  // bouton
+  const press = clamp(1 - Math.abs(u - 1.62) / .1), done = u > 1.65;
+  const bx = x0 + 50, by = y0 + 350, bw = w - 100, bh = 96;
+  ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(1 - press * .04, 1 - press * .04);
+  rr(-bw / 2, -bh / 2, bw, bh, 48);
+  const bg = ctx.createLinearGradient(-bw / 2, 0, bw / 2, 0); bg.addColorStop(0, '#f2d58f'); bg.addColorStop(1, '#b8893c');
+  ctx.fillStyle = done ? 'rgba(216,180,106,.18)' : bg; ctx.fill();
+  text(done ? 'Génération en cours…' : 'Générer la campagne', 0, 2, { font: '800 36px Inter', color: done ? GOLD : '#2a0d12' });
+  ctx.restore();
+  // lignes de progression
+  rows.forEach((label, i) => {
+    const st = 1.85 + i * .38, ka = E.outCubic(prog(u, st, st + .3)), kb = E.inOutCubic(prog(u, st + .1, st + .55)), kc = prog(u, st + .55, st + .8);
+    const ry = y0 + 520 + i * 68;
+    ctx.save(); ctx.globalAlpha *= ka; ctx.translate(0, (1 - ka) * 20);
+    text(label, x0 + 50, ry, { font: '600 30px Inter', color: CREAM, align: 'left' });
+    rr(x0 + 470, ry - 6, 250, 12, 6); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill();
+    if (kb > 0) { rr(x0 + 470, ry - 6, 250 * kb, 12, 6); ctx.fillStyle = GOLD; ctx.shadowColor = GOLD; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0; }
+    if (kc > 0) { const cs = E.outBack(kc); ctx.beginPath(); ctx.arc(x0 + 770, ry, 22 * cs, 0, 7); ctx.fillStyle = '#28c840'; ctx.fill(); check(x0 + 770, ry + 2, 22, kc, '#fff', 5); }
+    ctx.restore();
+  });
+  ctx.restore();
+  // curseur
+  if (u > .7 && u < 2.0) {
+    const k = E.inOutCubic(prog(u, .8, 1.5));
+    const cx = lerp(880, 560, k), cy = lerp(1480, y0 + 395, k);
+    ctx.save(); ctx.globalAlpha = 1 - prog(u, 1.8, 2.0); ripple(cx, cy, prog(u, 1.6, 2.0)); cursor(cx, cy, press); ctx.restore();
+  }
+  // « Campagne prête »
+  const kr = prog(u, 3.5, 4.0), krOut = E.inCubic(prog(u, 3.95, 4.25));
+  if (kr > 0) {
+    ctx.save(); ctx.globalAlpha = (1 - krOut);
+    const r = 130 * E.outBack(kr);
+    ctx.beginPath(); ctx.arc(W / 2, 880, r, 0, 7); ctx.fillStyle = goldGrad(750, 1010); ctx.shadowColor = GOLD; ctx.shadowBlur = 60; ctx.fill(); ctx.shadowBlur = 0;
+    check(W / 2, 888, 110, prog(u, 3.65, 3.95), '#2a0d12', 16);
+    text('Campagne prête.', W / 2, 1120, { font: 'italic 900 84px Playfair Display', color: CREAM, alpha: E.outCubic(prog(u, 3.7, 3.95)) });
+    ctx.restore();
+  }
+}
+
+// ---------- SCÈNE 4 : services ----------
+const services = [
+  ['01', 'Campagnes pub IA', "Des visuels qui font « studio »"],
+  ['02', 'Motion design', 'Ta marque prend vie'],
+  ['03', 'Sites clé en main', 'Prêt à vendre, sans prise de tête'],
+  ['04', 'Contenus TikTok & Reels', "Pensés pour l'algorithme"],
+];
+function icon(i, x, y, c) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+  if (i === 0) { rr(-30, -18, 60, 40, 6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(10, 2); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-30, -26); ctx.lineTo(30, -32); ctx.stroke(); }
+  if (i === 1) { ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, r = k % 2 ? 10 : 30; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+  if (i === 2) { rr(-32, -24, 64, 48, 6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-32, -10); ctx.lineTo(32, -10); ctx.stroke(); [-24, -16, -8].forEach(d => { ctx.beginPath(); ctx.arc(d, -17, 2.5, 0, 7); ctx.fill(); }); }
+  if (i === 3) { rr(-18, -32, 36, 64, 8); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-5, -8); ctx.lineTo(9, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function scene4(t) {
+  const u = t - 10.75; if (u < 0 || u > 4.1) return;
+  const tOut = E.inCubic(prog(u, 3.75, 4.05));
+  ctx.save(); ctx.globalAlpha = 1 - tOut;
+  wordsUp(['Ce', 'que', 'je', 'crée', 'pour', 'toi'], W / 2, 480, u, 0, { font: 'italic 900 78px Playfair Display', color: CREAM, colors: [CREAM, CREAM, CREAM, CREAM, GOLD, GOLD], gap: 22, stagger: .06 });
+  ctx.restore();
+  services.forEach(([num, title, sub], i) => {
+    const st = .35 + i * .18;
+    const kin = E.outExpo(prog(u, st, st + .7)), kout = E.inExpo(prog(u, 3.6 + i * .06, 4.0 + i * .06));
+    const x = 90 + (1 - kin) * 1100 - kout * 1200, y = 590 + i * 215, w = 900, h = 185;
+    const hl = env(u, 1.75 + i * .45, 2.35 + i * .45, .15, .25);
+    ctx.save();
+    rr(x, y, w, h, 30);
+    ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fill();
+    if (hl > 0) { const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, `rgba(122,20,32,${.95 * hl})`); g.addColorStop(1, `rgba(60,10,16,${.6 * hl})`); ctx.fillStyle = g; ctx.fill(); }
+    ctx.lineWidth = 2; ctx.strokeStyle = `rgba(216,180,106,${.25 + .6 * hl})`; ctx.stroke();
+    text(num, x + 50, y + h / 2 + 6, { font: '400 92px Bebas Neue', color: GOLD, align: 'left' });
+    ctx.beginPath(); ctx.arc(x + 225, y + h / 2, 52, 0, 7); ctx.fillStyle = hl > .3 ? GOLD : 'rgba(216,180,106,.14)'; ctx.fill();
+    icon(i, x + 225, y + h / 2, hl > .3 ? '#2a0d12' : GOLD);
+    text(title, x + 310, y + h / 2 - 22, { font: '800 44px Inter', color: CREAM, align: 'left' });
+    text(sub, x + 310, y + h / 2 + 30, { font: '500 29px Inter', color: CREAM, align: 'left', alpha: .65 });
+    ctx.restore();
+  });
+}
+
+// ---------- SCÈNE 5 : appel à l'action DM ----------
+function scene5(t) {
+  const u = t - 14.75; if (u < 0) return;
+  const x0 = 130, y0 = 520, w = 820, h = 560;
+  const kin = E.outBack(prog(u, 0, .5));
+  ctx.save(); ctx.globalAlpha = prog(u, 0, .3);
+  ctx.translate(W / 2, y0 + h / 2); ctx.scale(lerp(.85, 1, kin), lerp(.85, 1, kin)); ctx.translate(-W / 2, -(y0 + h / 2));
+  rr(x0, y0, w, h, 40); ctx.fillStyle = 'rgba(20,10,12,.92)'; ctx.shadowColor = 'rgba(160,30,45,.5)'; ctx.shadowBlur = 80; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(216,180,106,.3)'; ctx.stroke();
+  // en-tête
+  ctx.beginPath(); ctx.arc(x0 + 80, y0 + 75, 38, 0, 7); ctx.fillStyle = '#4a0b13'; ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
+  text('AV', x0 + 80, y0 + 78, { font: '900 34px Playfair Display', color: GOLD });
+  text('Atelier Vision', x0 + 138, y0 + 60, { font: '800 36px Inter', color: CREAM, align: 'left' });
+  text('@glossbyklab', x0 + 138, y0 + 100, { font: '500 26px Inter', color: CREAM, align: 'left', alpha: .55 });
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x0, y0 + 140, w, 2);
+  // bulle envoyée
+  const kb = prog(u, 1.25, 1.6);
+  if (kb > 0) {
+    const bw = 300, bx = x0 + w - 40 - bw, by = lerp(y0 + 440, y0 + 180, E.outCubic(kb));
+    ctx.save(); ctx.translate(bx + bw, by + 40); ctx.scale(E.outBack(kb), E.outBack(kb)); ctx.translate(-(bx + bw), -(by + 40));
+    rr(bx, by, bw, 84, 42); ctx.fillStyle = goldGrad(by, by + 84); ctx.fill();
+    text('JE VEUX', bx + bw / 2, by + 44, { font: '800 38px Inter', color: '#2a0d12', spacing: 2 });
+    ctx.restore();
+    text('Vu', x0 + w - 50, y0 + 290, { font: '500 22px Inter', color: CREAM, align: 'right', alpha: .5 * prog(u, 1.8, 2.0) });
+  }
+  // réponse
+  const kd = prog(u, 1.95, 2.2), kr = prog(u, 2.55, 2.85);
+  if (kd > 0 && kr === 0) {
+    rr(x0 + 40, y0 + 320, 130, 70, 35); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill();
+    [0, 1, 2].forEach(i => { ctx.beginPath(); ctx.arc(x0 + 75 + i * 30, y0 + 355 - 6 * Math.max(0, Math.sin(u * 12 - i)), 8, 0, 7); ctx.fillStyle = `rgba(243,231,211,${.5 * kd})`; ctx.fill(); });
+  }
+  if (kr > 0) {
+    ctx.save(); ctx.globalAlpha *= kr; ctx.translate(0, (1 - E.outBack(kr)) * 20);
+    rr(x0 + 40, y0 + 320, 560, 84, 42); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill();
+    text('On lance ta campagne.', x0 + 75, y0 + 363, { font: '600 34px Inter', color: CREAM, align: 'left' });
+    ctx.restore();
+  }
+  // champ de saisie
+  rr(x0 + 40, y0 + h - 110, w - 160, 76, 38); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+  const msg = 'JE VEUX', n = u < 1.25 ? Math.floor(msg.length * prog(u, .45, 1.0)) : 0;
+  text(n ? msg.slice(0, n) : (u < 1.25 ? 'Message…' : 'Message…'), x0 + 80, y0 + h - 70, { font: '600 32px Inter', color: CREAM, align: 'left', alpha: n ? 1 : .35 });
+  const press = clamp(1 - Math.abs(u - 1.18) / .08);
+  ctx.beginPath(); ctx.arc(x0 + w - 78, y0 + h - 72, 38 * (1 - press * .15), 0, 7); ctx.fillStyle = n ? GOLD : 'rgba(216,180,106,.35)'; ctx.fill();
+  ctx.save(); ctx.translate(x0 + w - 78, y0 + h - 72); ctx.fillStyle = '#2a0d12'; ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(18, 0); ctx.lineTo(-14, 14); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+  ripple(x0 + w - 78, y0 + h - 72, prog(u, 1.18, 1.6), '216,180,106');
+  ctx.restore();
+  // grand texte
+  const k1 = prog(u, .6, 1.0);
+  wordsUp(['ENVOIE', '« JE VEUX »'], W / 2, 1230, u, .6, { font: '400 128px Bebas Neue', color: CREAM, colors: [CREAM, GOLD], gap: 30 });
+  wordsUp(['EN', 'DM'], W / 2, 1350, u, .8, { font: '400 128px Bebas Neue', color: CREAM, gap: 30 });
+  // flèche qui pulse
+  const ka = prog(u, 1.4, 1.8);
+  if (ka > 0) {
+    const bob = Math.sin(u * 6) * 14;
+    ctx.save(); ctx.globalAlpha = ka; ctx.translate(W / 2, 1470 + bob); ctx.strokeStyle = GOLD; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 30); ctx.moveTo(-26, 6); ctx.lineTo(0, 32); ctx.lineTo(26, 6); ctx.stroke(); ctx.restore();
+  }
+}
+
+window.renderFrame = function (t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  background(t);
+  scene1(t); scene2(t); scene3(t); scene4(t); scene5(t);
+  signature(t);
+  [3.3, 6.5, 10.75, 14.75].forEach(a => flash(t, a));
+  vignette(.6); grain(t, .07);
+  // fondu d'ouverture
+  const fi = 1 - prog(t, 0, .25); if (fi > 0) { ctx.fillStyle = `rgba(0,0,0,${fi})`; ctx.fillRect(0, 0, W, H); }
+};
+
+loadFonts([
+  ['Inter', 'Inter-Medium.otf', '500'], ['Inter', 'Inter-SemiBold.otf', '600'], ['Inter', 'Inter-Bold.otf', '700'], ['Inter', 'Inter-ExtraBold.otf', '800'],
+  ['Playfair Display', 'playfair-display-latin-900-normal.woff2', '900'], ['Playfair Display', 'playfair-display-latin-900-italic.woff2', '900', 'italic'],
+  ['Cormorant Garamond', 'cormorant-garamond-latin-600-normal.woff2', '600'],
+  ['Bebas Neue', 'bebas-neue-latin-400-normal.woff2', '400'],
+]).then(() => { window.READY = true; startPreview(); });
+</script></body></html>
