@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #121212; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: 'Montserrat', sans-serif; color: #fff; background: #121212; }
+      .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #viz { z-index: 6; pointer-events: none; }
+      .wipe { z-index: 2; clip-path: circle(0% at 50% 50%); }
+      .kin { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -4px; line-height: .92; z-index: 10; }
+      .kin .w { display: inline-block; }
+      .green { color: #1DB954; }
+      #s1a { top: 330px; font-size: 150px; }
+      #s1b { top: 600px; font-size: 150px; }
+      #s2 { top: 250px; font-size: 230px; letter-spacing: -10px; }
+      #s2b { top: 470px; font-size: 230px; letter-spacing: -10px; }
+      #s2c { top: 780px; font-size: 64px; letter-spacing: 6px; font-weight: 700; }
+      #play { position: absolute; z-index: 11; left: 1600px; top: 760px; width: 120px; height: 120px; border-radius: 50%; background: #1DB954; }
+      #play::after { content: ''; position: absolute; left: 47px; top: 36px; border-left: 38px solid #121212; border-top: 24px solid transparent; border-bottom: 24px solid transparent; }
+      /* carrousel 3D */
+      #stage { z-index: 4; perspective: 1500px; perspective-origin: 50% 45%; }
+      #ring { position: absolute; left: 780px; top: 300px; width: 360px; height: 360px; transform-style: preserve-3d; }
+      .cover { position: absolute; left: 0; top: 0; width: 360px; height: 360px; border-radius: 10px; overflow: hidden; backface-visibility: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.55); }
+      .cover .t { position: absolute; left: 22px; bottom: 20px; font-weight: 800; font-size: 30px; letter-spacing: -1px; line-height: 1; }
+      .cover .s { position: absolute; left: 22px; top: 20px; font-weight: 600; font-size: 14px; letter-spacing: 3px; opacity: .85; }
+      .lyric { position: absolute; left: 120px; font-weight: 800; font-size: 120px; letter-spacing: -5px; z-index: 10; }
+      #l1 { top: 760px; } #l2 { top: 760px; } #l3 { top: 760px; }
+      /* moods */
+      .mood { position: absolute; left: 0; right: 0; top: 360px; text-align: center; font-weight: 800; font-size: 260px; letter-spacing: -12px; z-index: 10; }
+      .moodTag { position: absolute; left: 0; right: 0; top: 680px; text-align: center; font-weight: 700; font-size: 34px; letter-spacing: 12px; z-index: 10; opacity: .9; }
+      /* carte lecture */
+      #card { position: absolute; z-index: 5; left: 560px; top: 90px; width: 800px; height: 900px; border-radius: 28px; background: linear-gradient(180deg, #3a1d47 0%, #1a1020 70%); box-shadow: 0 50px 120px rgba(0,0,0,.6); }
+      #art { position: absolute; left: 70px; top: 60px; width: 660px; height: 500px; border-radius: 14px; overflow: hidden; }
+      #ttl { position: absolute; left: 70px; top: 590px; font-weight: 800; font-size: 54px; letter-spacing: -2px; }
+      #art2 { position: absolute; left: 70px; top: 660px; font-weight: 600; font-size: 28px; color: #b3b3b3; }
+      #heart { position: absolute; right: 70px; top: 600px; width: 56px; height: 56px; }
+      #bar { position: absolute; left: 70px; top: 800px; width: 660px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; }
+      #fill { width: 100%; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+      #t0 { position: absolute; left: 70px; top: 824px; font-weight: 600; font-size: 24px; color: #b3b3b3; }
+      #t1 { position: absolute; right: 70px; top: 824px; font-weight: 600; font-size: 24px; color: #b3b3b3; }
+      /* final */
+      #dot { position: absolute; z-index: 7; left: 910px; top: 490px; width: 100px; height: 100px; border-radius: 50%; background: #1DB954; }
+      #brand { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-weight: 800; font-size: 200px; letter-spacing: -8px; z-index: 12; }
+      #tag { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-weight: 700; font-size: 52px; letter-spacing: -1px; z-index: 12; }
+      #disc { position: absolute; left: 0; right: 0; bottom: 50px; text-align: center; font-weight: 600; font-size: 28px; letter-spacing: 3px; color: rgba(255,255,255,.6); z-index: 12; }
+      #grain { z-index: 20; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+      <!-- fonds de couleur des moods (révélés en cercle depuis le centre) -->
+      <div id="wF" class="full wipe clip" data-start="12" data-duration="5" style="background:#2D46B9" data-track-index="1"></div>
+      <div id="wW" class="full wipe clip" data-start="12" data-duration="5" style="background:#E8571E" data-track-index="1"></div>
+      <div id="wC" class="full wipe clip" data-start="12" data-duration="5" style="background:#8D67AB" data-track-index="1"></div>
+      <div id="wN" class="full wipe clip" data-start="12" data-duration="5" style="background:#B8237E" data-track-index="1"></div>
+
+      <canvas id="viz" class="full clip" width="1920" height="1080" data-start="0" data-duration="25" data-track-index="2"></canvas>
+
+      <!-- 1. le silence -->
+      <div id="s1a" class="kin clip" data-start="0.5" data-duration="2.6" data-track-index="3" data-layout-allow-occlusion>Le silence,</div>
+      <div id="s1b" class="kin green clip" data-start="1.5" data-duration="1.6" data-track-index="4" data-layout-allow-occlusion>c'est fini.</div>
+      <!-- 2. des millions de titres -->
+      <div id="s2" class="kin clip" data-start="3" data-duration="4.1" data-track-index="3" data-layout-allow-occlusion><span class="w">DES</span> <span class="w">MILLIONS</span></div>
+      <div id="s2b" class="kin green clip" data-start="3" data-duration="4.1" data-track-index="4" data-layout-allow-occlusion><span class="w">DE</span> <span class="w">TITRES.</span></div>
+      <div id="s2c" class="kin clip" data-start="5" data-duration="2.1" data-track-index="5">À UN SEUL GESTE.</div>
+      <div id="play" class="clip" data-start="5" data-duration="2.1" data-track-index="6"></div>
+      <!-- 3. carrousel 3D -->
+      <div id="stage" class="full clip" data-layout-ignore data-start="7" data-duration="5.1" data-track-index="7"><div id="ring"></div></div>
+      <div id="l1" class="lyric clip" data-start="7.5" data-duration="1.5" data-track-index="8" data-layout-allow-occlusion>Ta musique.</div>
+      <div id="l2" class="lyric green clip" data-start="9" data-duration="1.5" data-track-index="8" data-layout-allow-occlusion>Tes moods.</div>
+      <div id="l3" class="lyric clip" data-start="10.5" data-duration="1.6" data-track-index="8" data-layout-allow-occlusion>Ton moment.</div>
+      <!-- 4. moods -->
+      <div id="m0" class="mood clip" data-start="12" data-duration="1.25" data-track-index="9" data-layout-allow-occlusion>Focus</div>
+      <div id="m1" class="mood clip" data-start="13.25" data-duration="1.25" data-track-index="9" data-layout-allow-occlusion>Workout</div>
+      <div id="m2" class="mood clip" data-start="14.5" data-duration="1.25" data-track-index="9" data-layout-allow-occlusion>Chill</div>
+      <div id="m3" class="mood clip" data-start="15.75" data-duration="1.25" data-track-index="9" data-layout-allow-occlusion>Night drive</div>
+      <div id="mt" class="moodTag clip" data-start="12" data-duration="5" data-track-index="10">UNE PLAYLIST POUR CHAQUE INSTANT</div>
+      <!-- 5. lecture en cours -->
+      <div id="card" class="clip" data-start="17" data-duration="4.6" data-track-index="11">
+        <div id="art"></div>
+        <div id="ttl">Night Drive</div>
+        <div id="art2">Original Mix · Concept</div>
+        <svg id="heart" viewBox="0 0 24 24"><path id="hp" d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2.1 0 3.6 1.2 5.5 3.2C13.9 6.2 15.4 5 17.5 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z" fill="none" stroke="#b3b3b3" stroke-width="1.6"/></svg>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="t0">1:12</div>
+        <div id="t1">3:48</div>
+      </div>
+      <!-- 6. final -->
+      <div id="dot" class="clip" data-start="21" data-duration="4" data-track-index="12"></div>
+      <div id="brand" class="clip" data-start="21.9" data-duration="3.1" data-track-index="13" data-layout-allow-occlusion>Spotify</div>
+      <div id="tag" class="clip" data-start="22.5" data-duration="2.5" data-track-index="14">Écoute ce que tu aimes.</div>
+      <div id="disc" class="clip" data-start="23.1" data-duration="1.9" data-track-index="15">CONCEPT MOTION DESIGN · NON AFFILIÉ À SPOTIFY</div>
+
+      <div id="grain" class="full clip" data-start="0" data-duration="25" data-track-index="16"></div>
+      <audio id="music" class="clip" src="assets/audio/musique.wav" data-start="0" data-duration="25" data-track-index="20" data-volume="1"></audio>
+    </div>
+    <script>
+      const B = 0.5; // 120 BPM
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+      // ---------- pochettes originales (générées en code)
+      const pal = [['#ff4632', '#ffcd2a'], ['#1DB954', '#0b3d2a'], ['#8D67AB', '#f59bff'], ['#2D46B9', '#9cf0e1'], ['#f037a5', '#ff9a3c'], ['#e8115b', '#1e3264'], ['#509bf5', '#fff2a8'], ['#27856a', '#c7f464'],
+        ['#ba5d07', '#ffd1a1'], ['#1e3264', '#f037a5'], ['#e1118c', '#ffe5f4'], ['#056952', '#ff6437']];
+      const names = ['Golden Hour', 'Deep Focus', 'Velvet', 'Blue Lines', 'Sunset Tape', 'Midnight', 'Daydream', 'Green Room', 'Amber', 'Neon Rain', 'Pink Noise', 'Weekend'];
+      const ring = document.getElementById('ring');
+      const coverHTML = (i) => {
+        const [a, b] = pal[i];
+        const k = i % 4;
+        const shape = k === 0 ? `radial-gradient(circle at ${30 + hash(i) * 40}% ${30 + hash(i + 9) * 40}%, ${b} 0 22%, transparent 23%)`
+          : k === 1 ? `repeating-linear-gradient(${Math.round(hash(i) * 180)}deg, ${b} 0 14px, transparent 14px 40px)`
+          : k === 2 ? `conic-gradient(from ${Math.round(hash(i) * 360)}deg at 60% 40%, ${b}, transparent 30%, ${b} 55%, transparent 80%)`
+          : `radial-gradient(circle at 50% 120%, ${b} 0 40%, transparent 41%), radial-gradient(circle at 50% 120%, transparent 0 52%, ${b} 53% 56%, transparent 57%)`;
+        return `<div class="cover" data-layout-ignore style="background:${shape}, linear-gradient(135deg, ${a}, ${a} 40%, #121212 140%); transform: rotateY(${i * 30}deg) translateZ(720px)"><div class="s">PLAYLIST</div><div class="t">${names[i]}</div></div>`;
+      };
+      ring.innerHTML = pal.map((_, i) => coverHTML(i)).join('');
+      document.getElementById('art').innerHTML = coverHTML(9).replace('class="cover"', 'class="cover" style="position:absolute;inset:0;width:100%;height:100%;transform:none;border-radius:0"').replace(/style="background:[^"]*; transform: [^"]*"/, '') ;
+      document.querySelector('#art .cover').style.background = `repeating-linear-gradient(160deg, #f037a5 0 18px, transparent 18px 52px), radial-gradient(circle at 70% 30%, #ff9a3c 0 18%, transparent 19%), linear-gradient(135deg, #1e3264, #121212)`;
+
+      // ---------- visualiseur (dessiné à chaque image depuis le temps de la timeline)
+      const cv = document.getElementById('viz'), g = cv.getContext('2d');
+      const beatEnv = (t, k = 7) => Math.exp(-((t % B) + 1e6) % B * k);
+      const spec = (i, t, n) => {
+        const x = i / n;
+        return clamp(0.25 + 0.75 * Math.abs(Math.sin(i * 0.37 + t * 3.1) * Math.cos(i * 0.13 - t * 1.7)) * (1 - 0.5 * x) + 0.2 * hash(i + Math.floor(t / B) * 13));
+      };
+      function bars(t, { n = 48, y = 540, maxH = 420, w = 1700, alpha = 1, color = '#1DB954', sym = true, gap = 0.45 } = {}) {
+        const bw = w / n; const x0 = 960 - w / 2; const e = 0.55 + 0.45 * beatEnv(t);
+        g.fillStyle = color; g.globalAlpha = alpha;
+        for (let i = 0; i < n; i++) {
+          const h = Math.max(6, spec(i, t, n) * maxH * e);
+          const x = x0 + i * bw + bw * gap / 2, ww = bw * (1 - gap);
+          if (sym) g.fillRect(x, y - h / 2, ww, h); else g.fillRect(x, y - h, ww, h);
+        }
+        g.globalAlpha = 1;
+      }
+      function draw(t) {
+        g.clearRect(0, 0, 1920, 1080);
+        g.shadowBlur = 0;
+        if (t < 3.05) {                                   // 1. le point vert devient une onde
+          const grow = ease((t - 0.9) / 1.4);
+          g.strokeStyle = '#1DB954'; g.fillStyle = '#1DB954'; g.shadowColor = 'rgba(29,185,84,.7)'; g.shadowBlur = 30;
+          if (grow <= 0) { const r = 14 + 10 * beatEnv(t, 9) * clamp(t / 0.3); g.beginPath(); g.arc(960, 520, r, 0, Math.PI * 2); g.fill(); }
+          else {
+            const w = 30 + grow * 1600, amp = 10 + grow * 70 * (0.4 + 0.6 * beatEnv(t, 6));
+            g.lineWidth = 7; g.beginPath();
+            for (let x = -w / 2; x <= w / 2; x += 6) {
+              const k = 1 - Math.pow(Math.abs(x) / (w / 2), 2);
+              const y = 520 + amp * k * Math.sin(x * 0.02 + t * 9) * Math.cos(x * 0.006 - t * 3);
+              x === -w / 2 ? g.moveTo(960 + x, y) : g.lineTo(960 + x, y);
+            }
+            g.stroke();
+          }
+          g.globalAlpha = 1 - clamp((t - 2.75) / 0.3);
+        } else if (t < 7.05) {                            // 2. égaliseur plein écran
+          const k = ease((t - 3) / 0.5) * (1 - clamp((t - 6.75) / 0.3));
+          bars(t, { n: 56, y: 540, maxH: 980 * k, w: 1920, alpha: 0.12, gap: 0.3, color: '#ffffff' });
+        } else if (t < 12) {                              // 3. sol d'égaliseur sous le carrousel
+          const k = ease((t - 7) / 0.6) * (1 - clamp((t - 11.7) / 0.3));
+          bars(t, { n: 80, y: 1080, maxH: 260 * k, w: 1920, alpha: 0.35, sym: false });
+        } else if (t < 17.05) {                           // 4. une forme par mood
+          const m = Math.floor((t - 12) / 1.25), u = (t - 12) % 1.25;
+          g.fillStyle = '#fff'; g.strokeStyle = '#fff';
+          if (m === 0) {                                  // Focus : lignes lentes et fines
+            g.globalAlpha = .35; g.lineWidth = 3;
+            for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= 1920; x += 10) { const y = 860 + k * 26 + 18 * Math.sin(x * 0.006 + t * 1.6 + k); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+          } else if (m === 1) {                           // Workout : barres hautes et nerveuses
+            bars(t * 1.6, { n: 40, y: 1080, maxH: 520, w: 1920, alpha: .3, sym: false, color: '#fff', gap: .2 });
+          } else if (m === 2) {                           // Chill : bulles qui montent
+            g.globalAlpha = .25;
+            for (let i = 0; i < 40; i++) { const x = hash(i) * 1920, y = 1080 - ((hash(i + 3) * 1200 + u * 220 * (0.5 + hash(i + 7))) % 1200); g.beginPath(); g.arc(x, y, 10 + hash(i + 5) * 40, 0, Math.PI * 2); g.fill(); }
+          } else {                                        // Night drive : spectre circulaire
+            g.globalAlpha = .4; g.lineWidth = 6; const n = 90;
+            for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, h = 40 + spec(i, t, n) * 160 * (0.6 + 0.4 * beatEnv(t)); g.beginPath(); g.moveTo(960 + Math.cos(a) * 430, 540 + Math.sin(a) * 430); g.lineTo(960 + Math.cos(a) * (430 + h), 540 + Math.sin(a) * (430 + h)); g.stroke(); }
+          }
+          g.globalAlpha = 1;
+        } else if (t < 21.2) {                            // 5. onde de lecture sous la carte
+          const k = ease((t - 17.3) / 0.5) * (1 - clamp((t - 20.9) / 0.3));
+          bars(t, { n: 70, y: 1000, maxH: 90 * k, w: 1400, alpha: 0.5 * k });
+        } else {                                          // 6. ondes qui rayonnent du cercle
+          g.strokeStyle = '#1DB954';
+          for (let j = 0; j < 6; j++) {
+            const p = ((t - 21.2) / (B * 2) + j / 6) % 1, r = 60 + p * 900;
+            g.globalAlpha = (1 - p) * 0.5 * clamp((t - 21.2) / 0.4) * (1 - clamp((t - 24.3) / 0.6)); g.lineWidth = 4 * (1 - p) + 1;
+            g.beginPath(); g.arc(960, 540, r, 0, Math.PI * 2); g.stroke();
+          }
+          g.globalAlpha = 1;
+        }
+      }
+
+      // ---------- timeline
+      const tl = gsap.timeline({ paused: true });
+      const E = 'power4.out', P = { val: 0 };
+      tl.to(P, { val: 1, duration: 25, ease: 'none', onUpdate: () => draw(tl.time()) }, 0);
+
+      // 1
+      tl.fromTo('#s1a', { opacity: 0, y: 60, scale: 1.08, filter: 'blur(14px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: .6, ease: E }, 0.5);
+      tl.fromTo('#s1b', { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)' }, 1.5);
+      tl.to(['#s1a', '#s1b'], { y: -40, opacity: 0, filter: 'blur(12px)', duration: .3, ease: 'power2.in' }, 2.75);
+      // 2 : mots qui claquent sur le temps
+      tl.fromTo('#s2 .w', { yPercent: 110, opacity: 0, rotate: 6 }, { yPercent: 0, opacity: 1, rotate: 0, duration: .45, ease: E, stagger: B }, 3.0);
+      tl.fromTo('#s2b .w', { yPercent: 110, opacity: 0, rotate: -6 }, { yPercent: 0, opacity: 1, rotate: 0, duration: .45, ease: E, stagger: B }, 4.0);
+      tl.to(['#s2', '#s2b'], { scale: 0.62, y: -150, duration: .6, ease: 'power3.inOut' }, 5.0);
+      tl.fromTo('#s2c', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: E }, 5.3);
+      tl.fromTo('#play', { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: .55, ease: 'back.out(2.2)' }, 5.0);
+      tl.to('#play', { scale: 0.88, duration: .08, yoyo: true, repeat: 1 }, 6.0);
+      tl.to('#play', { scale: 26, x: -640, y: -280, duration: .55, ease: 'power3.in' }, 6.5);
+      tl.to(['#s2', '#s2b', '#s2c'], { opacity: 0, duration: .3 }, 6.7);
+      tl.to('#play', { opacity: 0, duration: .1 }, 6.98);
+      // 3 : carrousel 3D, la caméra le traverse
+      tl.fromTo('#ring', { rotateY: 40, z: -1600, rotateX: 8 }, { rotateY: -10, z: 0, rotateX: 4, duration: 1.4, ease: 'power3.out' }, 7.0);
+      tl.to('#ring', { rotateY: -170, rotateX: -4, duration: 3.6, ease: 'none' }, 8.4);
+      tl.to('#ring', { z: 1500, duration: .7, ease: 'power3.in' }, 11.4);
+      tl.to('#stage', { opacity: 0, duration: .25 }, 11.85);
+      [['#l1', 7.5], ['#l2', 9.0], ['#l3', 10.5]].forEach(([id, at], i) => {
+        tl.fromTo(id, { opacity: 0, xPercent: -8, filter: 'blur(10px)' }, { opacity: 1, xPercent: 0, filter: 'blur(0px)', duration: .45, ease: E }, at);
+        tl.to(id, { opacity: 0, xPercent: 6, filter: 'blur(8px)', duration: .3, ease: 'power2.in' }, at + (i === 2 ? 1.3 : 1.2));
+      });
+      // 4 : moods, révélés en cercle sur le temps fort
+      ['#wF', '#wW', '#wC', '#wN'].forEach((id, i) => {
+        tl.fromTo(id, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: .5, ease: 'power3.out' }, 12 + i * 1.25);
+      });
+      ['#m0', '#m1', '#m2', '#m3'].forEach((id, i) => {
+        const at = 12 + i * 1.25;
+        tl.fromTo(id, { opacity: 0, scale: 1.35, scaleX: 1.6 }, { opacity: 1, scale: 1, scaleX: 1, duration: .45, ease: E }, at + .05);
+        tl.to(id, { opacity: 0, scale: .9, duration: .2, ease: 'power2.in' }, at + 1.05);
+      });
+      tl.fromTo('#mt', { opacity: 0, y: 20 }, { opacity: .9, y: 0, duration: .5, ease: E }, 12.3);
+      tl.to('#mt', { opacity: 0, duration: .25 }, 16.75);
+      tl.to(['#wF', '#wW', '#wC', '#wN'], { opacity: 0, duration: .3 }, 16.85);
+      // 5 : carte « lecture en cours »
+      tl.fromTo('#card', { y: 900, rotateX: 30, transformPerspective: 1600, opacity: 0 }, { y: 0, rotateX: 0, opacity: 1, duration: .8, ease: 'power3.out' }, 17.0);
+      tl.fromTo('#art', { scale: 1.15 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 17.0);
+      tl.fromTo('#fill', { scaleX: 0.3 }, { scaleX: 0.62, duration: 3.6, ease: 'none' }, 17.2);
+      const clock = { s: 72 };
+      tl.to(clock, { s: 75, duration: 3.6, ease: 'none', onUpdate: () => { const s = Math.floor(clock.s); document.getElementById('t0').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); } }, 17.2);
+      tl.to('#hp', { attr: { fill: '#1DB954', stroke: '#1DB954' }, duration: .01 }, 19.0);
+      tl.fromTo('#heart', { scale: 1 }, { scale: 1.5, duration: .15, yoyo: true, repeat: 1, ease: 'power2.out' }, 19.0);
+      tl.to('#card', { scale: 0.12, borderRadius: '400px', duration: .6, ease: 'power3.in' }, 20.8);
+      tl.to('#card', { opacity: 0, duration: .2 }, 21.25);
+      // 6 : final
+      tl.fromTo('#dot', { scale: 0 }, { scale: 1, duration: .35, ease: 'back.out(3)' }, 21.0);
+      tl.to('#dot', { scale: 1.12, duration: .05, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 21.45);
+      tl.to('#dot', { y: -260, scale: .7, duration: .5, ease: 'power3.inOut' }, 21.6);
+      tl.fromTo('#brand', { opacity: 0, y: 60, scaleX: 1.4, filter: 'blur(12px)' }, { opacity: 1, y: 0, scaleX: 1, filter: 'blur(0px)', duration: .8, ease: E }, 21.9);
+      tl.fromTo('#tag', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6, ease: E }, 22.5);
+      tl.fromTo('#disc', { opacity: 0 }, { opacity: 1, duration: .5 }, 23.1);
+      tl.to(['#brand', '#tag', '#dot', '#disc'], { opacity: 0, duration: .5, ease: 'power1.in' }, 24.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
