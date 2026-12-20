@@ -1,5 +1,6 @@
 import { Composition } from "remotion";
 import { TitleCard } from "./TitleCard";
+import { GlossAd } from "./pub/GlossAd";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -11,6 +12,14 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="GlossMicroclimat"
+        component={GlossAd}
+        durationInFrames={735}
+        fps={30}
+        width={1920}
+        height={1080}
       />
     </>
   );

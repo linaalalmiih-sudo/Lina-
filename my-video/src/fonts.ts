@@ -7,13 +7,10 @@ loadFont({
   weight: "500",
   style: "italic",
 });
-loadFont({
-  family: "Montserrat",
-  url: staticFile("fonts/Montserrat-400-normal.woff2"),
-  weight: "400",
-});
-loadFont({
-  family: "Montserrat",
-  url: staticFile("fonts/Montserrat-600-normal.woff2"),
-  weight: "600",
-});
+for (const w of ["400", "600", "700", "800"]) {
+  loadFont({
+    family: "Montserrat",
+    url: staticFile(`fonts/Montserrat-${w}-normal.woff2`),
+    weight: w,
+  });
+}
