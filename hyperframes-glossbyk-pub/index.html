@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three/build/three.module.min.js", "three/addons/": "./assets/lib/three/jsm/" } }
+    </script>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.three = new Promise((res) => { window.__threeResolve = res; });
+    </script>
+    <style>
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 500 600; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-italic.woff2'); font-style: italic; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d0704; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: 'Montserrat', sans-serif; }
+      .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform-origin: 50% 50%; }
+      #gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; }
+      /* voile pour la lisibilité + grain + barres cinéma */
+      #veil { position: absolute; inset: 0; z-index: 8; pointer-events: none;
+        background: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0,0,0,0) 40%, rgba(8,4,2,.55) 100%),
+                    linear-gradient(180deg, rgba(8,4,2,.25) 0%, rgba(8,4,2,0) 22%, rgba(8,4,2,0) 55%, rgba(8,4,2,.62) 100%); }
+      #flare { position: absolute; inset: -20%; z-index: 9; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+        background: radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,214,150,.95), rgba(225,160,80,.35) 45%, rgba(0,0,0,0) 72%); }
+      .t { position: absolute; left: 0; right: 0; z-index: 12; text-align: center; color: #F3E6D3; }
+      .l1 { font-family: 'Bodoni', serif; font-weight: 400; font-size: 66px; letter-spacing: 7px; line-height: 1.18; text-transform: uppercase; }
+      .l1 .c, .gold .c { display: inline-block; white-space: pre;
+        background: linear-gradient(100deg, #E9D6B8 0%, #F6EBDA 38%, #FFF8E8 47%, #E1B76A 52%, #F3E6D3 60%, #E9D6B8 100%);
+        background-size: 400% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .gold .c { background: linear-gradient(100deg, #B98153 0%, #E1B76A 35%, #FFF1CF 47%, #E1B76A 58%, #B98153 100%); background-size: 400% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; }
+      .rule { width: 170px; height: 1.5px; margin: 26px auto 22px; background: linear-gradient(90deg, rgba(225,183,106,0), #E1B76A 30%, #FFF1CF 50%, #E1B76A 70%, rgba(225,183,106,0)); transform-origin: 50% 50%; }
+      .l2 { font-weight: 500; font-size: 28px; letter-spacing: 8px; color: #E1B76A; text-transform: uppercase; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+      .low { top: 700px; }
+      .mid { top: 430px; }
+      .high { top: 140px; }
+      .hud { position: absolute; z-index: 12; top: 64px; font-weight: 500; font-size: 28px; letter-spacing: 6px; color: rgba(243,230,211,.85); }
+      .hud b { font-family: 'Bodoni', serif; font-weight: 400; font-size: 56px; letter-spacing: 2px; color: #F3E6D3; display: block; margin-top: 6px; }
+      #hudL { left: 90px; }
+      #hudR { right: 90px; text-align: right; }
+      #types .swap { display: inline-block; min-width: 10px; }
+      #brand { font-weight: 500; font-size: 44px; letter-spacing: 16px; }
+      #url { font-weight: 600; font-size: 28px; letter-spacing: 10px; color: rgba(243,230,211,.9); }
+      .pk { position: absolute; z-index: 12; left: 170px; width: 900px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="44" data-width="1920" data-height="1080">
+      <!-- 1. le problème : sur une femme (pas d'« après » sur elle) -->
+      <video id="v0" class="shot clip" src="assets/video/v00.mp4" muted playsinline data-start="0" data-duration="5.0" data-track-index="1"></video>
+      <video id="v1" class="shot clip" src="assets/video/v01.mp4" muted playsinline data-start="4.6" data-duration="3.8" data-track-index="2"></video>
+      <!-- 2. la solution : mèches, fibres, produit -->
+      <video id="v2" class="shot clip" src="assets/video/v02.mp4" muted playsinline data-start="8.0" data-duration="3.8" data-track-index="1"></video>
+      <video id="v3" class="shot clip" src="assets/video/v03.mp4" muted playsinline data-start="11.4" data-duration="3.8" data-track-index="2"></video>
+      <video id="v4" class="shot clip" src="assets/video/v04.mp4" muted playsinline data-start="14.8" data-duration="3.8" data-track-index="1"></video>
+      <video id="v5" class="shot clip" src="assets/video/v05.mp4" muted playsinline data-start="18.2" data-duration="3.8" data-track-index="2"></video>
+      <video id="v6" class="shot clip" src="assets/video/v06.mp4" muted playsinline data-start="21.6" data-duration="3.8" data-track-index="1"></video>
+      <!-- 3. tous les types de cheveux -->
+      <video id="v7" class="shot clip" src="assets/video/v07.mp4" muted playsinline data-start="28.6" data-duration="1.75" data-media-start="0.6" data-track-index="2"></video>
+      <video id="v8" class="shot clip" src="assets/video/v08.mp4" muted playsinline data-start="30.15" data-duration="1.6" data-media-start="0.8" data-track-index="1"></video>
+      <video id="v9" class="shot clip" src="assets/video/v09.mp4" muted playsinline data-start="31.55" data-duration="1.6" data-media-start="0.8" data-track-index="2"></video>
+      <video id="v10" class="shot clip" src="assets/video/v10.mp4" muted playsinline data-start="32.95" data-duration="1.65" data-media-start="0.6" data-track-index="1"></video>
+      <video id="v11" class="shot clip" src="assets/video/v11.mp4" muted playsinline data-start="34.2" data-duration="3.95" data-track-index="2"></video>
+      <!-- 230 °C en 3D (25,0 → 29,0) puis packshot 3D (37,8 → 44,0) -->
+      <canvas id="gl" class="clip" width="1920" height="1080" data-start="25.0" data-duration="19.0" data-track-index="3"></canvas>
+
+      <div id="veil" class="clip" data-start="0" data-duration="44" data-track-index="4"></div>
+      <div id="flare" class="clip" data-start="0" data-duration="44" data-track-index="5"></div>
+
+      <!-- textes -->
+      <div id="hudL" class="hud clip" data-start="0.3" data-duration="7.9" data-track-index="6">HUMIDITÉ<b id="hum">48 %</b></div>
+      <div id="hudR" class="hud clip" data-start="0.3" data-duration="7.9" data-track-index="7">APRÈS LE BRUSHING<b id="clock">+ 00:00</b></div>
+      <div id="tA" class="t low clip" data-layout-allow-occlusion data-start="0.5" data-duration="2.2" data-track-index="8"><div class="l1">1 heure de brushing.</div></div>
+      <div id="tB" class="t low clip" data-layout-allow-occlusion data-start="2.7" data-duration="2.2" data-track-index="9"><div class="l1">Ruinée en 5 minutes.</div></div>
+      <div id="tC" class="t low clip" data-layout-allow-occlusion data-start="5.0" data-duration="3.1" data-track-index="8"><div class="l1">Frisottis. Volume. Gonflement.</div><div class="rule"></div><div class="l2">L'humidité gagne toujours… ou presque</div></div>
+      <div id="t1" class="t low clip" data-layout-allow-occlusion data-start="8.3" data-duration="3.2" data-track-index="9"><div class="l1">Une coiffure disciplinée,<br>peu importe la météo</div></div>
+      <div id="t2" class="t low clip" data-layout-allow-occlusion data-start="11.7" data-duration="3.2" data-track-index="8"><div class="l1">Bouclier capillaire anti-humidité</div><div class="rule"></div><div class="l2">Protection contre les frisottis</div></div>
+      <div id="t3" class="t low clip" data-layout-allow-occlusion data-start="15.1" data-duration="3.2" data-track-index="9"><div class="l1">Anti-frisottis</div><div class="rule"></div><div class="l2">Une chevelure disciplinée et soyeuse</div></div>
+      <div id="t4" class="t low clip" data-layout-allow-occlusion data-start="18.5" data-duration="3.2" data-track-index="8"><div class="l1">Anti-humidité</div><div class="rule"></div><div class="l2">Une coiffure maîtrisée, même par temps humide</div></div>
+      <div id="t5" class="t high clip" data-layout-allow-occlusion data-start="22.6" data-duration="6.1" data-track-index="9"><div class="l1">Protection thermique</div><div class="rule"></div><div class="l2">jusqu'à</div></div>
+      <div id="types" class="t clip" style="top:800px" data-layout-allow-occlusion data-start="28.8" data-duration="5.6" data-track-index="8"><div class="l2" style="margin-bottom:14px">Pour les cheveux</div><div class="l1"><span class="swap" id="sw0">bouclés</span><span class="swap" id="sw1">crépus</span><span class="swap" id="sw2">ondulés</span><span class="swap" id="sw3">et lisses</span></div></div>
+      <div id="t7" class="t low clip" data-layout-allow-occlusion data-start="34.6" data-duration="3.4" data-track-index="9"><div class="l1"><span class="w" id="w0">Discipline.</span> <span class="w" id="w1">Brillance.</span> <span class="w" id="w2">Protection.</span></div></div>
+      <div id="p1" class="pk clip" data-layout-allow-occlusion data-start="39.4" data-duration="4.6" data-track-index="8" style="top:300px"><div class="gold" id="brand">GLOSS BY K</div><div class="l2" style="margin-top:14px; color:#F3E6D3; letter-spacing:12px">Mirror 72H</div></div>
+      <div id="p2" class="pk clip" data-layout-allow-occlusion data-start="40.2" data-duration="3.8" data-track-index="9" style="top:500px"><div class="l1" style="font-size:52px">Une coiffure parfaite,<br>peu importe la météo.</div></div>
+      <div id="p3" class="pk clip" data-layout-allow-occlusion data-start="41.2" data-duration="2.8" data-track-index="10" style="top:760px"><div class="rule" style="margin-top:0"></div><div id="url">GLOSSBYK.COM</div></div>
+
+      <audio id="music" class="clip" src="assets/audio/musique.wav" data-start="0" data-duration="44" data-track-index="20" data-volume="1"></audio>
+    </div>
+    <script>
+      // découpe des lignes en lettres (pour l'apparition lettre par lettre et le reflet doré)
+      const split = (el) => {
+        const walk = (node) => {
+          [...node.childNodes].forEach((n) => {
+            if (n.nodeType === 3) {
+              const frag = document.createDocumentFragment();
+              for (const ch of n.textContent) { const s = document.createElement('span'); s.className = 'c'; s.setAttribute('data-layout-allow-occlusion', ''); s.textContent = ch; frag.appendChild(s); }
+              n.replaceWith(frag);
+            } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+          });
+        };
+        walk(el);
+      };
+      document.querySelectorAll('.l1, .gold').forEach(split);
+
+      const tl = gsap.timeline({ paused: true });
+      const E = 'power3.out';
+
+      // ---------- caméra continue : chaque plan pousse lentement, les raccords traversent l'image
+      const shots = [
+        ['#v0', 0, 5.0], ['#v1', 4.6, 3.8], ['#v2', 8.0, 3.8], ['#v3', 11.4, 3.8], ['#v4', 14.8, 3.8], ['#v5', 18.2, 3.8], ['#v6', 21.6, 3.8],
+        ['#v7', 28.6, 1.75], ['#v8', 30.15, 1.6], ['#v9', 31.55, 1.6], ['#v10', 32.95, 1.65], ['#v11', 34.2, 3.95],
+      ];
+      shots.forEach(([id, s, d], i) => {
+        const X = 0.4; const e = s + d;
+        const fast = d < 2;
+        tl.fromTo(id, { scale: 1.14, opacity: i === 0 ? 1 : 0, filter: 'blur(16px) brightness(1.25)' },
+          { scale: 1.03, opacity: 1, filter: 'blur(0px) brightness(1)', duration: fast ? 0.3 : X + 0.1, ease: E }, s);
+        tl.to(id, { scale: fast ? 1.07 : 1.075, duration: d - (fast ? 0.3 : X + 0.1) - X, ease: 'none' }, s + (fast ? 0.3 : X + 0.1));
+        tl.to(id, { scale: 1.2, filter: 'blur(18px) brightness(1.3)', duration: X, ease: 'power2.in' }, e - X);
+      });
+      // la fin du lisseur s'éteint dans la chaleur
+      tl.to('#v6', { opacity: 0, duration: 0.4 }, 25.0);
+      // le premier plan s'ouvre depuis le noir
+      tl.fromTo('#v0', { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power1.out', immediateRender: false }, 0);
+
+      // ---------- canevas 3D : visible pendant le 230 et le packshot
+      tl.fromTo('#gl', { opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: E }, 25.0);
+      tl.to('#gl', { opacity: 0, filter: 'blur(18px)', duration: 0.4, ease: 'power2.in' }, 28.6);
+      tl.fromTo('#gl', { opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.6, ease: E, immediateRender: false }, 37.8);
+      tl.to('#gl', { opacity: 0, duration: 0.7, ease: 'power1.in' }, 43.3);
+
+      // ---------- éclats de lumière dorée sur les raccords clés
+      [[4.75, .35], [8.15, .75], [11.55, .3], [14.95, .3], [18.35, .3], [25.15, .55], [28.75, .45], [34.35, .4], [37.95, .6]].forEach(([at, o]) => {
+        tl.fromTo('#flare', { opacity: 0, scale: 0.85 }, { opacity: o, scale: 1.1, duration: 0.18, ease: 'power2.out', immediateRender: false }, at - 0.15);
+        tl.to('#flare', { opacity: 0, scale: 1.3, duration: 0.45, ease: 'power2.in' }, at + 0.03);
+      });
+
+      // ---------- titres
+      const reveal = (id, s, d, { l2 = true } = {}) => {
+        const c = id + ' .l1 .c';
+        tl.fromTo(c, { opacity: 0, y: 34, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: E, stagger: 0.028 }, s);
+        tl.to(c, { backgroundPosition: '0% 0', duration: 1.6, ease: 'power1.inOut', stagger: 0.02 }, s + 0.45);
+        if (document.querySelector(id + ' .rule')) tl.fromTo(id + ' .rule', { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.8, ease: 'power2.inOut' }, s + 0.35);
+        if (l2 && document.querySelector(id + ' .l2')) tl.fromTo(id + ' .l2', { opacity: 0, y: 14, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, ease: E }, s + 0.6);
+        tl.to(id, { opacity: 0, y: -12, filter: 'blur(8px)', duration: 0.45, ease: 'power2.in' }, s + d - 0.45);
+      };
+      reveal('#tA', 0.5, 2.2); reveal('#tB', 2.7, 2.2); reveal('#tC', 5.0, 3.1);
+      reveal('#t1', 8.3, 3.2); reveal('#t2', 11.7, 3.2); reveal('#t3', 15.1, 3.2); reveal('#t4', 18.5, 3.2);
+      reveal('#t5', 22.6, 6.1);
+
+      // compteurs du problème (humidité qui monte, minutes qui défilent)
+      const hud = { h: 48, m: 0 };
+      tl.fromTo(['#hudL', '#hudR'], { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0.3);
+      tl.to(hud, { h: 93, m: 5, duration: 4.4, ease: 'power1.in', onUpdate: () => {
+        document.getElementById('hum').textContent = Math.round(hud.h) + ' %';
+        const s = Math.round(hud.m * 60);
+        document.getElementById('clock').textContent = '+ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      } }, 0.4);
+      tl.to(['#hudL', '#hudR'], { opacity: 0, filter: 'blur(6px)', duration: 0.4 }, 7.8);
+
+      // types de cheveux : un mot par visage
+      gsap.set('#types .swap', { position: 'absolute', left: 0, right: 0 });
+      tl.fromTo('#types .l2', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 28.8);
+      [28.85, 30.3, 31.7, 33.1].forEach((at, i) => {
+        const c = '#sw' + i + ' .c';
+        tl.fromTo(c, { opacity: 0, y: 30, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, ease: E, stagger: 0.025 }, at);
+        tl.to(c, { backgroundPosition: '0% 0', duration: 1.1, stagger: 0.02 }, at + 0.2);
+        if (i < 3) tl.to('#sw' + i, { opacity: 0, y: -18, filter: 'blur(8px)', duration: 0.3, ease: 'power2.in' }, at + 1.22);
+      });
+      tl.to('#types', { opacity: 0, filter: 'blur(8px)', duration: 0.4 }, 34.0);
+      gsap.set('#types .l1', { position: 'relative', height: '80px' });
+
+      // DISCIPLINE. BRILLANCE. PROTECTION. — mot par mot
+      [34.6, 35.25, 35.9].forEach((at, i) => {
+        const c = '#w' + i + ' .c';
+        tl.fromTo(c, { opacity: 0, y: 34, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.75, ease: E, stagger: 0.03 }, at);
+        tl.to(c, { backgroundPosition: '0% 0', duration: 1.2, stagger: 0.02 }, at + 0.3);
+      });
+      tl.to('#t7', { opacity: 0, y: -12, filter: 'blur(8px)', duration: 0.45, ease: 'power2.in' }, 37.55);
+
+      // packshot
+      tl.fromTo('#brand .c', { opacity: 0, y: 20, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: E, stagger: 0.05 }, 39.4);
+      tl.to('#brand .c', { backgroundPosition: '0% 0', duration: 1.8, stagger: 0.03 }, 39.8);
+      tl.fromTo('#p1 .l2', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 39.9);
+      tl.fromTo('#p2 .l1 .c', { opacity: 0, y: 26, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: E, stagger: 0.022 }, 40.2);
+      tl.to('#p2 .l1 .c', { backgroundPosition: '0% 0', duration: 1.6, stagger: 0.015 }, 40.6);
+      tl.fromTo('#p3 .rule', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power2.inOut' }, 41.2);
+      tl.fromTo('#url', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 41.4);
+      tl.to(['#p1', '#p2', '#p3'], { opacity: 0, duration: 0.7, ease: 'power1.in' }, 43.3);
+      tl.to('#veil', { opacity: 1, duration: 0.1 }, 0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+    <script type="module">
+      import { renderAt, ready } from './assets/scene3d.js';
+      let last = 0, built = false;
+      window.addEventListener('hf-seek', (e) => {
+        last = e.detail.time;
+        if (built) renderAt(last);
+        else if (e.detail.waitUntil) e.detail.waitUntil(ready.then(() => renderAt(last)));
+      });
+      ready.then(() => { built = true; renderAt(last); window.__threeResolve(); });
+    </script>
+  </body>
+</html>
