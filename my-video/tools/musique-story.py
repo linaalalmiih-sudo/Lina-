@@ -10,9 +10,9 @@ B = 60 / BPM
 N = None
 rng = np.random.default_rng(72)
 ICI = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ICI, '..', 'public', 'audio', 'musique-story.wav')
+OUT = os.environ.get('OUT_WAV', os.path.join(ICI, '..', 'public', 'audio', 'musique-story.wav'))
 
-_v = json.load(open(os.path.join(ICI, '..', 'src', 'story', 'vo.json')))
+_v = json.load(open(os.environ.get('VO_JSON', os.path.join(ICI, '..', 'src', 'story', 'vo.json'))))
 VO_D = {f'{int(k):02d}': _v[k]['d'] for k in _v}
 VO = [0.4]  # same rule as src/story/Story.tsx: lines follow each other with a 0.3 s gap
 for k in sorted(VO_D)[:-1]: VO.append(VO[-1] + VO_D[k] + 0.3)

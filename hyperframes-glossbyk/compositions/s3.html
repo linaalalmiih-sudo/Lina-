@@ -24,38 +24,38 @@
     
   </style>
   <div id="root" data-composition-id="s3" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
-    <div id="s3-obj1" class="clip obj" data-start="0.1" data-duration="4.11" data-track-index="1" style="left:960px; top:650px; width:560px; "><div class="pop"><div class="fl"><img src="assets/img/woman-smooth.webp" alt=""></div></div></div>
-    <div id="s3-obj2" class="clip obj" data-start="3.79" data-duration="3.164" data-track-index="1" style="left:960px; top:650px; width:600px; "><div class="pop"><div class="fl"><img src="assets/img/woman-frizz.webp" alt=""></div></div></div>
-    <div id="s3-emo3" class="clip emo" data-start="2.7" data-duration="1.16" data-track-index="1" style="left:720px; top:430px; "><div class="pop"><div class="fl"><div style="font-size:80px">✨</div></div></div></div>
-    <div id="s3-emo4" class="clip emo" data-start="2.8" data-duration="1.06" data-track-index="1" style="left:1210px; top:520px; "><div class="pop"><div class="fl"><div style="font-size:60px">✨</div></div></div></div>
-    <div id="s3-obj5" class="clip obj flat" data-start="3.94" data-duration="2.964" data-track-index="1" style="left:560px; top:620px; width:520px; mix-blend-mode:multiply;"><div class="pop"><div class="fl"><img src="assets/img/vapor.webp" alt=""></div></div></div>
-    <div id="s3-pill6" class="clip pill" data-start="2.8" data-duration="4.104" data-track-index="1" style="left:1480px; top:560px; "><div class="pop"><div class="fl"><div style="font-size:34px">⏱️ <span id="s3-min">0</span> min</div></div></div></div>
-    <div id="s3-emo7" class="clip emo" data-start="5.92" data-duration="0.984" data-track-index="1" style="left:1430px; top:760px; "><div class="pop"><div class="fl"><div style="font-size:110px">😩</div></div></div></div>
+    <div id="s3-obj1" class="clip obj" data-start="0.1" data-duration="2.33" data-track-index="1" style="left:960px; top:650px; width:560px; "><div class="pop"><div class="fl"><img src="assets/img/woman-smooth.webp" alt=""></div></div></div>
+    <div id="s3-obj2" class="clip obj" data-start="2.01" data-duration="3.164" data-track-index="1" style="left:960px; top:650px; width:600px; "><div class="pop"><div class="fl"><img src="assets/img/woman-frizz.webp" alt=""></div></div></div>
+    <div id="s3-emo3" class="clip emo" data-start="0.92" data-duration="1.16" data-track-index="1" style="left:720px; top:430px; "><div class="pop"><div class="fl"><div style="font-size:80px">✨</div></div></div></div>
+    <div id="s3-emo4" class="clip emo" data-start="1.02" data-duration="1.06" data-track-index="1" style="left:1210px; top:520px; "><div class="pop"><div class="fl"><div style="font-size:60px">✨</div></div></div></div>
+    <div id="s3-obj5" class="clip obj flat" data-start="2.16" data-duration="2.964" data-track-index="1" style="left:560px; top:620px; width:520px; mix-blend-mode:multiply;"><div class="pop"><div class="fl"><img src="assets/img/vapor.webp" alt=""></div></div></div>
+    <div id="s3-pill6" class="clip pill" data-start="1.02" data-duration="4.104" data-track-index="1" style="left:1480px; top:560px; "><div class="pop"><div class="fl"><div style="font-size:34px">⏱️ <span id="s3-min">0</span> min</div></div></div></div>
+    <div id="s3-emo7" class="clip emo" data-start="4.14" data-duration="0.984" data-track-index="1" style="left:1430px; top:760px; "><div class="pop"><div class="fl"><div style="font-size:110px">😩</div></div></div></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s3-obj1 .pop", {opacity:0, x:0, y:160, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 0.1);
     tl.fromTo("#s3-obj1 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 0.9);
-    tl.to("#s3-obj1 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 3.77);
-    tl.fromTo("#s3-obj2 .pop", {opacity:0, x:0, y:0, scale:0.4, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 3.79);
-    tl.fromTo("#s3-obj2 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 4.59);
-    tl.fromTo("#s3-obj2", {x:0}, {x:10, duration:.05, ease:"none", yoyo:true, repeat:9}, 3.84);
-    tl.fromTo("#s3-emo3 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 2.7);
-    tl.fromTo("#s3-emo3 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 3.3);
-    tl.to("#s3-emo3 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 3.42);
-    tl.fromTo("#s3-emo4 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 2.8);
-    tl.fromTo("#s3-emo4 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 3.4);
-    tl.to("#s3-emo4 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 3.42);
-    tl.fromTo("#s3-obj5 .pop", {opacity:0, x:-420, y:0, scale:0.85, rotation:-12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 3.94);
-    tl.fromTo("#s3-obj5 .fl", {y:-16}, {y:16, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 4.74);
-    tl.to("#s3-obj5 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 6.464);
-    tl.fromTo("#s3-pill6 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 2.8);
-    tl.fromTo("#s3-pill6 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 3.3);
-    tl.to("#s3-pill6 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 6.464);
-    (function(){ const o={v:0}; const el=document.querySelector("#s3-min"); tl.fromTo(o, {v:0}, {v:10, duration:2.16, ease:"power3.out", onUpdate:()=>{ el.textContent = Math.round(o.v) + ""; }}, 2.9); })();
-    tl.fromTo("#s3-emo7 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 5.92);
-    tl.fromTo("#s3-emo7 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 6.52);
-    tl.to("#s3-emo7 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 6.464);
+    tl.to("#s3-obj1 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.99);
+    tl.fromTo("#s3-obj2 .pop", {opacity:0, x:0, y:0, scale:0.4, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 2.01);
+    tl.fromTo("#s3-obj2 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 2.81);
+    tl.fromTo("#s3-obj2", {x:0}, {x:10, duration:.05, ease:"none", yoyo:true, repeat:9}, 2.06);
+    tl.fromTo("#s3-emo3 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 0.92);
+    tl.fromTo("#s3-emo3 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 1.52);
+    tl.to("#s3-emo3 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.64);
+    tl.fromTo("#s3-emo4 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 1.02);
+    tl.fromTo("#s3-emo4 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 1.62);
+    tl.to("#s3-emo4 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.64);
+    tl.fromTo("#s3-obj5 .pop", {opacity:0, x:-420, y:0, scale:0.85, rotation:-12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 2.16);
+    tl.fromTo("#s3-obj5 .fl", {y:-16}, {y:16, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 2.96);
+    tl.to("#s3-obj5 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 4.684);
+    tl.fromTo("#s3-pill6 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 1.02);
+    tl.fromTo("#s3-pill6 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 1.52);
+    tl.to("#s3-pill6 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 4.684);
+    (function(){ const o={v:0}; const el=document.querySelector("#s3-min"); tl.fromTo(o, {v:0}, {v:10, duration:2.16, ease:"power3.out", onUpdate:()=>{ el.textContent = Math.round(o.v) + ""; }}, 1.12); })();
+    tl.fromTo("#s3-emo7 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 4.14);
+    tl.fromTo("#s3-emo7 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 4.74);
+    tl.to("#s3-emo7 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 4.684);
     window.__timelines["s3"] = tl;
   </script>
 </template>

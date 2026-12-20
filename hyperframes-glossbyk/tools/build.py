@@ -19,7 +19,7 @@ END = lambda n: T[n] + VO[str(n)]['d']
 CAPTIONS = {
     1: "Comment Gloss by K a réglé le problème *numéro* *un* des cheveux\u00a0: la [météo\u00a0?]",
     2: "Et non, ce n'est pas grâce à un énième [sérum.]",
-    3: "Tout commence avec K. Une coiffure *parfaite…* [ruinée] dix minutes plus tard par l'humidité.",
+    3: "Une coiffure *parfaite…* [ruinée] dix minutes plus tard par l'humidité.",
     4: "*Sérums,* *sprays,* *crèmes*\u00a0: elle a tout essayé. [Rien] [ne] [tenait.]",
     5: "Alors elle a arrêté de chercher le bon produit… et elle l'a [créé.]",
     6: "*Mirror* *72H.* Une noisette sur cheveux essorés, des longueurs aux pointes, et tu coiffes comme d'habitude, jusqu'à [230] [°C.]",
