@@ -1,0 +1,77 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    
+.obj { position: absolute; transform: translate(-50%, -50%); }
+.obj img { width: 100%; display: block; filter: drop-shadow(0 30px 34px rgba(74,42,36,.26)) drop-shadow(0 6px 10px rgba(74,42,36,.16)); }
+.obj.flat img { filter: none; }
+.pill { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.pill > div { background: #FFFDF9; color: #2A1810; font-family: 'Montserrat'; font-weight: 700; border-radius: 999px;
+  display: flex; align-items: center; gap: .45em; padding: .55em 1.05em; box-shadow: 0 18px 40px rgba(74,42,36,.16), 0 3px 8px rgba(74,42,36,.10); }
+.pill.dark > div { background: #2A1810; color: #FFFDF9; }
+.emo { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji'; line-height: 1; }
+.emo > div { filter: drop-shadow(0 14px 18px rgba(74,42,36,.25)); }
+.x { position: absolute; transform: translate(-50%, -50%); }
+.gold { color: #C08A2E; }
+
+    
+.step { position:absolute; left:520px; display:flex; align-items:center; gap:22px; }
+.step .n { width:64px; height:64px; border-radius:32px; background:#FFFDF9; display:flex; align-items:center; justify-content:center; position:relative;
+  font-family:'Montserrat'; font-weight:800; font-size:30px; color:#2A1810; box-shadow:0 12px 24px rgba(74,42,36,.14); }
+.step .ck { position:absolute; inset:0; }
+.step .t { font-family:'Montserrat'; font-weight:700; font-size:34px; color:#2A1810; width:470px; line-height:1.15; }
+
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s6-step0" class="clip step" data-start="0.4" data-duration="9.065" data-track-index="1" style="top:380px"><div class="pop" style="display:flex; align-items:center; gap:22px"><div class="n">1<svg class="ck" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/></svg></div><div class="t">Une noisette</div></div></div>
+    <div id="s6-step1" class="clip step" data-start="0.5" data-duration="8.965" data-track-index="1" style="top:530px"><div class="pop" style="display:flex; align-items:center; gap:22px"><div class="n">2<svg class="ck" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/></svg></div><div class="t">Cheveux essorés, longueurs → pointes</div></div></div>
+    <div id="s6-step2" class="clip step" data-start="0.6" data-duration="8.865" data-track-index="1" style="top:680px"><div class="pop" style="display:flex; align-items:center; gap:22px"><div class="n">3<svg class="ck" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/></svg></div><div class="t">Coiffe comme d'habitude</div></div></div>
+    <div id="s6-obj1" class="clip obj" data-start="2.34" data-duration="1.04" data-track-index="1" style="left:1450px; top:600px; width:540px; "><div class="pop"><div class="fl"><img src="assets/img/finger-gel.webp" alt=""></div></div></div>
+    <div id="s6-obj2" class="clip obj" data-start="3.46" data-duration="0.91" data-track-index="1" style="left:1450px; top:620px; width:640px; "><div class="pop"><div class="fl"><img src="assets/img/towel.webp" alt=""></div></div></div>
+    <div id="s6-obj3" class="clip obj" data-start="4.4" data-duration="1.46" data-track-index="1" style="left:1450px; top:600px; width:360px; "><div class="pop"><div class="fl"><img src="assets/img/smooth-lock.webp" alt=""></div></div></div>
+    <div id="s6-emo4" class="clip emo" data-start="4.6" data-duration="1.36" data-track-index="1" style="left:1600px; top:430px; "><div class="pop"><div class="fl"><div style="font-size:60px">👇</div></div></div></div>
+    <div id="s6-obj5" class="clip obj" data-start="5.94" data-duration="3.645" data-track-index="1" style="left:1430px; top:580px; width:720px; "><div class="pop"><div class="fl"><img src="assets/img/flat-iron.webp" alt=""></div></div></div>
+    <div id="s6-pill6" class="clip pill" data-start="6.88" data-duration="2.705" data-track-index="1" style="left:1430px; top:850px; "><div class="pop"><div class="fl"><div style="font-size:38px">🔥 Jusqu'à <span class="gold" id="s6-deg">0 °C</span></div></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s6-step0 .pop", {opacity:0, x:-60}, {opacity:.35, x:0, duration:.5, ease:"power3.out"}, 0.4);
+    tl.to("#s6-step0 .pop", {opacity:1, x:10, duration:.3, ease:"power2.out"}, 2.29);
+    tl.fromTo("#s6-step0 .ck", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:.35, ease:"back.out(2)"}, 3.46);
+    tl.fromTo("#s6-step0 .ck path", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.3, ease:"power2.out", autoRound:false}, 3.56);
+    tl.fromTo("#s6-step1 .pop", {opacity:0, x:-60}, {opacity:.35, x:0, duration:.5, ease:"power3.out"}, 0.5);
+    tl.to("#s6-step1 .pop", {opacity:1, x:10, duration:.3, ease:"power2.out"}, 3.31);
+    tl.fromTo("#s6-step1 .ck", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:.35, ease:"back.out(2)"}, 5.94);
+    tl.fromTo("#s6-step1 .ck path", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.3, ease:"power2.out", autoRound:false}, 6.04);
+    tl.fromTo("#s6-step2 .pop", {opacity:0, x:-60}, {opacity:.35, x:0, duration:.5, ease:"power3.out"}, 0.6);
+    tl.to("#s6-step2 .pop", {opacity:1, x:10, duration:.3, ease:"power2.out"}, 5.79);
+    tl.fromTo("#s6-step2 .ck", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:.35, ease:"back.out(2)"}, 8.2);
+    tl.fromTo("#s6-step2 .ck path", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.3, ease:"power2.out", autoRound:false}, 8.3);
+    tl.fromTo("#s6-obj1 .pop", {opacity:0, x:0, y:160, scale:0.85, rotation:8, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:-4, filter:"blur(0px)", duration:0.459, ease:"back.out(1.5)"}, 2.34);
+    tl.fromTo("#s6-obj1 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 3.14);
+    tl.to("#s6-obj1 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 2.94);
+    tl.fromTo("#s6-obj2 .pop", {opacity:0, x:420, y:0, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.401, ease:"back.out(1.5)"}, 3.46);
+    tl.fromTo("#s6-obj2 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 4.26);
+    tl.to("#s6-obj2 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 3.93);
+    tl.fromTo("#s6-obj3 .pop", {opacity:0, x:0, y:-160, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.648, ease:"back.out(1.5)"}, 4.4);
+    tl.fromTo("#s6-obj3 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 5.2);
+    tl.to("#s6-obj3 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 5.42);
+    tl.fromTo("#s6-emo4 .pop", {opacity:0, x:0, y:0, scale:0, rotation:40}, {opacity:1, x:0, y:0, scale:1, rotation:0, duration:.6, ease:"back.out(1.8)"}, 4.6);
+    tl.fromTo("#s6-emo4 .fl", {y:-8}, {y:8, duration:1.5, ease:"sine.inOut", yoyo:true, repeat:0}, 5.2);
+    tl.to("#s6-emo4 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 5.52);
+    tl.to("#s6-emo4", {y:370, duration:0.48, ease:"power1.inOut"}, 4.7);
+    tl.fromTo("#s6-obj5 .pop", {opacity:0, x:420, y:0, scale:0.85, rotation:6, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:-6, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 5.94);
+    tl.fromTo("#s6-obj5 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 6.74);
+    tl.fromTo("#s6-pill6 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 6.88);
+    tl.fromTo("#s6-pill6 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 7.38);
+    (function(){ const o={v:0}; const el=document.querySelector("#s6-deg"); tl.fromTo(o, {v:0}, {v:230, duration:1.52, ease:"power3.out", onUpdate:()=>{ el.textContent = Math.round(o.v) + " °C"; }}, 6.98); })();
+    window.__timelines["s6"] = tl;
+  </script>
+</template>

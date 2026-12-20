@@ -1,0 +1,47 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    
+.obj { position: absolute; transform: translate(-50%, -50%); }
+.obj img { width: 100%; display: block; filter: drop-shadow(0 30px 34px rgba(74,42,36,.26)) drop-shadow(0 6px 10px rgba(74,42,36,.16)); }
+.obj.flat img { filter: none; }
+.pill { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.pill > div { background: #FFFDF9; color: #2A1810; font-family: 'Montserrat'; font-weight: 700; border-radius: 999px;
+  display: flex; align-items: center; gap: .45em; padding: .55em 1.05em; box-shadow: 0 18px 40px rgba(74,42,36,.16), 0 3px 8px rgba(74,42,36,.10); }
+.pill.dark > div { background: #2A1810; color: #FFFDF9; }
+.emo { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji'; line-height: 1; }
+.emo > div { filter: drop-shadow(0 14px 18px rgba(74,42,36,.25)); }
+.x { position: absolute; transform: translate(-50%, -50%); }
+.gold { color: #C08A2E; }
+
+    
+#s9-track { position:absolute; left:360px; top:800px; width:1000px; height:10px; border-radius:5px; background:#E9E0D4; }
+#s9-fill { position:absolute; left:0; top:0; width:1000px; height:10px; border-radius:5px; background:linear-gradient(90deg,#E8C27A,#C08A2E); transform-origin: 0 50%; }
+#s9-sun { position:absolute; left:-40px; top:-38px; width:80px; text-align:center; font-family:'Noto Color Emoji'; font-size:64px; }
+.s9-lbl { position:absolute; top:850px; font-family:'Montserrat'; font-weight:700; font-size:30px; color:#7A5E48; }
+
+  </style>
+  <div id="root" data-composition-id="s9" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s9-obj1" class="clip obj" data-start="0.05" data-duration="4.216" data-track-index="1" style="left:860px; top:470px; width:330px; "><div class="pop"><div class="fl"><img src="assets/img/smooth-lock.webp" alt=""></div></div></div>
+    <div id="s9-tl" class="clip" data-start="0" data-duration="4.296" data-track-index="2"><div id="s9-track"><div id="s9-fill"></div><div id="s9-sun"><span class="d1">☀️</span></div></div><div class="s9-lbl" style="left:280px">Aujourd'hui 8h</div><div class="s9-lbl" id="s9-next" style="left:1280px">Lendemain ✓</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s9-obj1 .pop", {opacity:0, x:0, y:0, scale:0.4, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 0.05);
+    tl.fromTo("#s9-obj1 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 0.85);
+    tl.to("#s9-obj1 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 3.826);
+    tl.fromTo("#s9-tl", {opacity:0}, {opacity:1, duration:.4}, 0);
+    tl.fromTo("#s9-fill", {scaleX:0}, {scaleX:1, duration:3.56, ease:"power2.inOut"}, 0.2);
+    tl.fromTo("#s9-sun", {x:0}, {x:1000, duration:3.56, ease:"power2.inOut"}, 0.2);
+    tl.fromTo("#s9-next", {color:"#7A5E48"}, {color:"#2A1810", duration:.2}, 3.76);
+    tl.to("#s9-tl", {opacity:0, duration:.3}, 3.946);
+    window.__timelines["s9"] = tl;
+  </script>
+</template>

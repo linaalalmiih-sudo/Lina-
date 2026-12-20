@@ -1,0 +1,88 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    
+.obj { position: absolute; transform: translate(-50%, -50%); }
+.obj img { width: 100%; display: block; filter: drop-shadow(0 30px 34px rgba(74,42,36,.26)) drop-shadow(0 6px 10px rgba(74,42,36,.16)); }
+.obj.flat img { filter: none; }
+.pill { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.pill > div { background: #FFFDF9; color: #2A1810; font-family: 'Montserrat'; font-weight: 700; border-radius: 999px;
+  display: flex; align-items: center; gap: .45em; padding: .55em 1.05em; box-shadow: 0 18px 40px rgba(74,42,36,.16), 0 3px 8px rgba(74,42,36,.10); }
+.pill.dark > div { background: #2A1810; color: #FFFDF9; }
+.emo { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji'; line-height: 1; }
+.emo > div { filter: drop-shadow(0 14px 18px rgba(74,42,36,.25)); }
+.x { position: absolute; transform: translate(-50%, -50%); }
+.gold { color: #C08A2E; }
+
+    
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s10-obj1" class="clip obj" data-start="0.1" data-duration="2.04" data-track-index="1" style="left:380px; top:640px; width:150px; filter:grayscale(1); opacity:.85;"><div class="pop"><div class="fl"><img src="assets/img/serum.webp" alt=""></div></div></div>
+    <div id="s10-x2" class="clip x" data-start="1.22" data-duration="0.92" data-track-index="1" style="left:380px; top:640px; "><div class="pop"><div class="fl"><svg width="140" height="140" viewBox="0 0 100 100" style="filter:drop-shadow(0 10px 14px rgba(150,30,30,.35))"><line class="a" x1="14" y1="14" x2="86" y2="86" stroke="#D2343B" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/><line class="b" x1="86" y1="14" x2="14" y2="86" stroke="#D2343B" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/></svg></div></div></div>
+    <div id="s10-obj3" class="clip obj" data-start="0.18" data-duration="2.02" data-track-index="1" style="left:560px; top:640px; width:140px; filter:grayscale(1); opacity:.85;"><div class="pop"><div class="fl"><img src="assets/img/spray.webp" alt=""></div></div></div>
+    <div id="s10-x4" class="clip x" data-start="1.28" data-duration="0.92" data-track-index="1" style="left:560px; top:640px; "><div class="pop"><div class="fl"><svg width="140" height="140" viewBox="0 0 100 100" style="filter:drop-shadow(0 10px 14px rgba(150,30,30,.35))"><line class="a" x1="14" y1="14" x2="86" y2="86" stroke="#D2343B" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/><line class="b" x1="86" y1="14" x2="14" y2="86" stroke="#D2343B" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/></svg></div></div></div>
+    <div id="s10-obj5" class="clip obj" data-start="0.26" data-duration="2.0" data-track-index="1" style="left:1400px; top:640px; width:200px; filter:grayscale(1); opacity:.85;"><div class="pop"><div class="fl"><img src="assets/img/jar.webp" alt=""></div></div></div>
+    <div id="s10-x6" class="clip x" data-start="1.34" data-duration="0.92" data-track-index="1" style="left:1400px; top:640px; "><div class="pop"><div class="fl"><svg width="140" height="140" viewBox="0 0 100 100" style="filter:drop-shadow(0 10px 14px rgba(150,30,30,.35))"><line class="a" x1="14" y1="14" x2="86" y2="86" stroke="#D2343B" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/><line class="b" x1="86" y1="14" x2="14" y2="86" stroke="#D2343B" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/></svg></div></div></div>
+    <div id="s10-shield" class="clip" data-start="3.46" data-duration="4.933" data-track-index="2" style="position:absolute; inset:0"><svg width="1920" height="1080" style="position:absolute; inset:0; overflow:visible"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D58E"/><stop offset="1" stop-color="#B07A22"/></linearGradient></defs><path id="s10-path" d="M960 215 C1100 265 1190 270 1270 270 C1285 560 1190 790 960 945 C730 790 635 560 650 270 C730 270 820 265 960 215 Z" fill="rgba(243,213,142,.10)" stroke="url(#sg)" stroke-width="10" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" style="filter:drop-shadow(0 0 18px rgba(232,194,122,.8))"/></svg><div class="drop" style="position:absolute; left:600px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:637px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:674px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:711px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:748px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:785px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:822px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:859px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:896px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:933px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:970px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1007px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1044px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1081px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1118px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1155px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1192px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1229px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1266px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div><div class="drop" style="position:absolute; left:1303px; top:120px; width:4px; height:40px; border-radius:2px; background:linear-gradient(rgba(127,166,201,0), rgba(127,166,201,.85))"></div></div>
+    <div id="s10-logo" class="clip obj" data-start="5.29" data-duration="3.103" data-track-index="3" style="left:300px; top:560px; width:260px"><div class="pop"><div class="fl"><img src="assets/img/logo.png" alt="GLOSS BY K" style="border-radius:50%; filter:none; box-shadow:0 30px 60px rgba(42,24,16,.35), 0 0 0 6px rgba(232,194,122,.35)"></div></div></div>
+    <div id="s10-pill7" class="clip pill dark" data-start="5.59" data-duration="2.823" data-track-index="1" style="left:1620px; top:560px; "><div class="pop"><div class="fl"><div style="font-size:34px">glossbyk.com</div></div></div></div>
+    <div id="s10-tag" class="clip" data-start="5.79" data-duration="2.603" data-track-index="4" style="position:absolute; left:0; right:0; top:960px; text-align:center"><div class="pop" style="font-family:'Playfair Display'; font-style:italic; font-size:46px; color:#C08A2E" data-var-text="tagline">Tes cheveux ne devraient jamais dépendre de la météo.</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s10-obj1 .pop", {opacity:0, x:0, y:160, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 0.1);
+    tl.fromTo("#s10-obj1 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 0.9);
+    tl.to("#s10-obj1 .pop", {opacity:0, x:0, y:520, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.7);
+    tl.fromTo("#s10-x2 .pop", {scale:1.3}, {scale:1, duration:.3, ease:"power3.out"}, 1.22);
+    tl.fromTo("#s10-x2 line.a", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.18, ease:"power2.out", autoRound:false}, 1.22);
+    tl.fromTo("#s10-x2 line.b", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.18, ease:"power2.out", autoRound:false}, 1.34);
+    tl.to("#s10-x2 .pop", {opacity:0, x:0, y:520, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.7);
+    tl.fromTo("#s10-obj3 .pop", {opacity:0, x:0, y:160, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 0.18);
+    tl.fromTo("#s10-obj3 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 0.98);
+    tl.to("#s10-obj3 .pop", {opacity:0, x:0, y:520, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.76);
+    tl.fromTo("#s10-x4 .pop", {scale:1.3}, {scale:1, duration:.3, ease:"power3.out"}, 1.28);
+    tl.fromTo("#s10-x4 line.a", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.18, ease:"power2.out", autoRound:false}, 1.28);
+    tl.fromTo("#s10-x4 line.b", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.18, ease:"power2.out", autoRound:false}, 1.4);
+    tl.to("#s10-x4 .pop", {opacity:0, x:0, y:520, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.76);
+    tl.fromTo("#s10-obj5 .pop", {opacity:0, x:0, y:160, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 0.26);
+    tl.fromTo("#s10-obj5 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 1.06);
+    tl.to("#s10-obj5 .pop", {opacity:0, x:0, y:520, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.82);
+    tl.fromTo("#s10-x6 .pop", {scale:1.3}, {scale:1, duration:.3, ease:"power3.out"}, 1.34);
+    tl.fromTo("#s10-x6 line.a", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.18, ease:"power2.out", autoRound:false}, 1.34);
+    tl.fromTo("#s10-x6 line.b", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.18, ease:"power2.out", autoRound:false}, 1.46);
+    tl.to("#s10-x6 .pop", {opacity:0, x:0, y:520, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.82);
+    tl.fromTo("#s10-path", {strokeDashoffset:100}, {strokeDashoffset:0, duration:.9, ease:"power3.out", autoRound:false}, 3.46);
+    tl.fromTo("#s10-shield .drop:nth-of-type(1)", {y:0, opacity:1}, {y:118.871, duration:0.6, ease:"none", repeat:8}, 3.56);
+    tl.fromTo("#s10-shield .drop:nth-of-type(2)", {y:0, opacity:1}, {y:112.306, duration:0.737, ease:"none", repeat:6}, 3.631);
+    tl.fromTo("#s10-shield .drop:nth-of-type(3)", {y:0, opacity:1}, {y:105.742, duration:0.874, ease:"none", repeat:5}, 3.702);
+    tl.fromTo("#s10-shield .drop:nth-of-type(4)", {y:0, opacity:1}, {y:99.177, duration:0.611, ease:"none", repeat:7}, 3.773);
+    tl.fromTo("#s10-shield .drop:nth-of-type(5)", {y:0, opacity:1}, {y:92.613, duration:0.748, ease:"none", repeat:6}, 3.844);
+    tl.fromTo("#s10-shield .drop:nth-of-type(6)", {y:0, opacity:1}, {y:86.048, duration:0.885, ease:"none", repeat:5}, 3.915);
+    tl.fromTo("#s10-shield .drop:nth-of-type(7)", {y:0, opacity:1}, {y:79.484, duration:0.622, ease:"none", repeat:7}, 3.986);
+    tl.fromTo("#s10-shield .drop:nth-of-type(8)", {y:0, opacity:1}, {y:72.919, duration:0.759, ease:"none", repeat:6}, 4.057);
+    tl.fromTo("#s10-shield .drop:nth-of-type(9)", {y:0, opacity:1}, {y:66.355, duration:0.896, ease:"none", repeat:5}, 4.128);
+    tl.fromTo("#s10-shield .drop:nth-of-type(10)", {y:0, opacity:1}, {y:59.79, duration:0.633, ease:"none", repeat:7}, 3.566);
+    tl.fromTo("#s10-shield .drop:nth-of-type(11)", {y:0, opacity:1}, {y:56.774, duration:0.77, ease:"none", repeat:6}, 4.27);
+    tl.fromTo("#s10-shield .drop:nth-of-type(12)", {y:0, opacity:1}, {y:63.339, duration:0.907, ease:"none", repeat:5}, 4.341);
+    tl.fromTo("#s10-shield .drop:nth-of-type(13)", {y:0, opacity:1}, {y:69.903, duration:0.644, ease:"none", repeat:7}, 3.768);
+    tl.fromTo("#s10-shield .drop:nth-of-type(14)", {y:0, opacity:1}, {y:76.468, duration:0.781, ease:"none", repeat:6}, 3.702);
+    tl.fromTo("#s10-shield .drop:nth-of-type(15)", {y:0, opacity:1}, {y:83.032, duration:0.918, ease:"none", repeat:5}, 3.636);
+    tl.fromTo("#s10-shield .drop:nth-of-type(16)", {y:0, opacity:1}, {y:89.597, duration:0.655, ease:"none", repeat:7}, 3.97);
+    tl.fromTo("#s10-shield .drop:nth-of-type(17)", {y:0, opacity:1}, {y:96.161, duration:0.792, ease:"none", repeat:6}, 3.904);
+    tl.fromTo("#s10-shield .drop:nth-of-type(18)", {y:0, opacity:1}, {y:102.726, duration:0.929, ease:"none", repeat:5}, 3.838);
+    tl.fromTo("#s10-shield .drop:nth-of-type(19)", {y:0, opacity:1}, {y:109.29, duration:0.666, ease:"none", repeat:7}, 4.172);
+    tl.fromTo("#s10-shield .drop:nth-of-type(20)", {y:0, opacity:1}, {y:115.855, duration:0.803, ease:"none", repeat:6}, 4.106);
+    tl.fromTo("#s10-logo .pop", {opacity:0, x:0, y:0, scale:0.4, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 5.29);
+    tl.fromTo("#s10-pill7 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 5.59);
+    tl.fromTo("#s10-pill7 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 6.09);
+    tl.fromTo("#s10-tag .pop", {opacity:0, y:20}, {opacity:1, y:0, duration:.5, ease:"power2.out"}, 5.79);
+    window.__timelines["s10"] = tl;
+  </script>
+</template>

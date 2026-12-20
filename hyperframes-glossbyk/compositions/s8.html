@@ -1,0 +1,54 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    
+.obj { position: absolute; transform: translate(-50%, -50%); }
+.obj img { width: 100%; display: block; filter: drop-shadow(0 30px 34px rgba(74,42,36,.26)) drop-shadow(0 6px 10px rgba(74,42,36,.16)); }
+.obj.flat img { filter: none; }
+.pill { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.pill > div { background: #FFFDF9; color: #2A1810; font-family: 'Montserrat'; font-weight: 700; border-radius: 999px;
+  display: flex; align-items: center; gap: .45em; padding: .55em 1.05em; box-shadow: 0 18px 40px rgba(74,42,36,.16), 0 3px 8px rgba(74,42,36,.10); }
+.pill.dark > div { background: #2A1810; color: #FFFDF9; }
+.emo { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji'; line-height: 1; }
+.emo > div { filter: drop-shadow(0 14px 18px rgba(74,42,36,.25)); }
+.x { position: absolute; transform: translate(-50%, -50%); }
+.gold { color: #C08A2E; }
+
+    
+.card { position:absolute; transform: translate(-50%,-50%); }
+.card .pop > .fl { width:280px; height:300px; border-radius:36px; background:#FFFDF9; box-shadow:0 30px 60px rgba(74,42,36,.16);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
+.card .e { font-family:'Noto Color Emoji'; font-size:100px; }
+.card .l { font-family:'Montserrat'; font-weight:700; font-size:32px; color:#2A1810; display:flex; gap:10px; align-items:center; }
+.card .ck2 { width:34px; height:34px; }
+
+  </style>
+  <div id="root" data-composition-id="s8" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s8-card1" class="clip card" data-start="0" data-duration="4.492" data-track-index="1" style="left:420px; top:430px; "><div class="pop"><div class="fl"><div class="e">🌧️</div><div class="l">Pluie <svg class="ck2" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></div></div></div>
+    <div id="s8-card2" class="clip card" data-start="1.0" data-duration="3.492" data-track-index="1" style="left:760px; top:430px; "><div class="pop"><div class="fl"><div class="e">🌫️</div><div class="l">Vapeur <svg class="ck2" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></div></div></div>
+    <div id="s8-card3" class="clip card" data-start="1.66" data-duration="2.832" data-track-index="1" style="left:1100px; top:430px; "><div class="pop"><div class="fl"><div class="e">☀️</div><div class="l">Chaleur <svg class="ck2" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></div></div></div>
+    <div id="s8-obj4" class="clip obj flat" data-start="3.07" data-duration="1.422" data-track-index="1" style="left:820px; top:800px; width:1150px; -webkit-mask-image:linear-gradient(to right, transparent, black 10%); mask-image:linear-gradient(to right, transparent, black 10%);"><div class="pop"><div class="fl"><img src="assets/img/rain-strands.webp" alt=""></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s8-card1 .pop", {opacity:0, scale:0, rotation:10}, {opacity:1, scale:1, rotation:0, duration:.55, ease:"back.out(1.8)"}, 0);
+    tl.fromTo("#s8-card1 .ck2", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:.3, ease:"back.out(2.4)"}, 3.22);
+    tl.fromTo("#s8-card1 .fl", {y:-6}, {y:6, duration:1.8, ease:"sine.inOut", yoyo:true, repeat:1}, 0.6);
+    tl.fromTo("#s8-card2 .pop", {opacity:0, scale:0, rotation:10}, {opacity:1, scale:1, rotation:0, duration:.55, ease:"back.out(1.8)"}, 1.0);
+    tl.fromTo("#s8-card2 .ck2", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:.3, ease:"back.out(2.4)"}, 3.32);
+    tl.fromTo("#s8-card2 .fl", {y:-6}, {y:6, duration:1.8, ease:"sine.inOut", yoyo:true, repeat:0}, 1.6);
+    tl.fromTo("#s8-card3 .pop", {opacity:0, scale:0, rotation:10}, {opacity:1, scale:1, rotation:0, duration:.55, ease:"back.out(1.8)"}, 1.66);
+    tl.fromTo("#s8-card3 .ck2", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:.3, ease:"back.out(2.4)"}, 3.42);
+    tl.fromTo("#s8-card3 .fl", {y:-6}, {y:6, duration:1.8, ease:"sine.inOut", yoyo:true, repeat:0}, 2.26);
+    tl.fromTo("#s8-obj4 .pop", {opacity:0, x:-420, y:0, scale:0.85, rotation:-12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.631, ease:"back.out(1.5)"}, 3.07);
+    tl.fromTo("#s8-obj4 .fl", {y:-9}, {y:9, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 3.87);
+    window.__timelines["s8"] = tl;
+  </script>
+</template>

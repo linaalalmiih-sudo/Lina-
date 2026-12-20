@@ -1,0 +1,163 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    .caption-group { position:absolute; left:160px; right:160px; top:58px; display:flex; flex-wrap:wrap; justify-content:center; column-gap:.27em; row-gap:8px;
+      font-family:'Montserrat'; font-weight:700; font-size:48px; line-height:1.15; color:#2A1810; }
+    .cw { display:inline-block; }
+    .cw.acc { font-family:'Playfair Display'; font-style:italic; font-weight:500; font-size:56px; color:#A06F1C; }
+    .cw.chip { background:#2A1810; color:#FFFDF9; border-radius:14px; padding:2px 16px; box-shadow:0 10px 24px rgba(42,24,16,.25); }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080" data-layout-allow-overlap>
+        <div id="cap1" class="clip caption-group" data-start="0.3" data-duration="5.707" data-track-index="1"><span class="cw">Comment</span><span class="cw">Gloss</span><span class="cw">by</span><span class="cw">K</span><span class="cw">a</span><span class="cw">réglé</span><span class="cw">le</span><span class="cw">problème</span><span class="cw acc">numéro</span><span class="cw acc">un</span><span class="cw">des</span><span class="cw">cheveux :</span><span class="cw">la</span><span class="cw chip">météo ?</span></div>
+    <div id="cap2" class="clip caption-group" data-start="5.907" data-duration="3.563" data-track-index="1"><span class="cw">Et</span><span class="cw">non,</span><span class="cw">ce</span><span class="cw">n'est</span><span class="cw">pas</span><span class="cw">grâce</span><span class="cw">à</span><span class="cw">un</span><span class="cw">énième</span><span class="cw chip">sérum.</span></div>
+    <div id="cap3" class="clip caption-group" data-start="9.37" data-duration="7.034" data-track-index="1"><span class="cw">Tout</span><span class="cw">commence</span><span class="cw">avec</span><span class="cw">K.</span><span class="cw">Une</span><span class="cw">coiffure</span><span class="cw acc">parfaite…</span><span class="cw chip">ruinée</span><span class="cw">dix</span><span class="cw">minutes</span><span class="cw">plus</span><span class="cw">tard</span><span class="cw">par</span><span class="cw">l'humidité.</span></div>
+    <div id="cap4" class="clip caption-group" data-start="16.304" data-duration="4.602" data-track-index="1"><span class="cw acc">Sérums,</span><span class="cw acc">sprays,</span><span class="cw acc">crèmes :</span><span class="cw">elle</span><span class="cw">a</span><span class="cw">tout</span><span class="cw">essayé.</span><span class="cw chip">Rien</span><span class="cw chip">ne</span><span class="cw chip">tenait.</span></div>
+    <div id="cap5" class="clip caption-group" data-start="20.806" data-duration="6.374" data-track-index="1"><span class="cw">Alors</span><span class="cw">elle</span><span class="cw">a</span><span class="cw">arrêté</span><span class="cw">de</span><span class="cw">chercher</span><span class="cw">le</span><span class="cw">bon</span><span class="cw">produit…</span><span class="cw">et</span><span class="cw">elle</span><span class="cw">l'a</span><span class="cw chip">créé.</span></div>
+    <div id="cap6" class="clip caption-group" data-start="27.08" data-duration="9.665" data-track-index="1"><span class="cw acc">Mirror</span><span class="cw acc">72H.</span><span class="cw">Une</span><span class="cw">noisette</span><span class="cw">sur</span><span class="cw">cheveux</span><span class="cw">essorés,</span><span class="cw">des</span><span class="cw">longueurs</span><span class="cw">aux</span><span class="cw">pointes,</span><span class="cw">et</span><span class="cw">tu</span><span class="cw">coiffes</span><span class="cw">comme</span><span class="cw">d'habitude,</span><span class="cw">jusqu'à</span><span class="cw chip">230</span><span class="cw chip">°C.</span></div>
+    <div id="cap7" class="clip caption-group" data-start="36.645" data-duration="5.624" data-track-index="1"><span class="cw">Il</span><span class="cw">dépose</span><span class="cw">un</span><span class="cw">voile</span><span class="cw acc">invisible</span><span class="cw">qui</span><span class="cw">protège</span><span class="cw">ta</span><span class="cw">coiffure</span><span class="cw">de</span><span class="cw">l'humidité,</span><span class="cw">jusqu'à</span><span class="cw chip">72</span><span class="cw chip">heures*.</span></div>
+    <div id="cap8" class="clip caption-group" data-start="42.169" data-duration="4.572" data-track-index="1"><span class="cw">Pluie,</span><span class="cw">vapeur,</span><span class="cw">chaleur :</span><span class="cw">tes</span><span class="cw">cheveux</span><span class="cw">restent</span><span class="cw acc">lisses</span><span class="cw">et</span><span class="cw acc">brillants.</span></div>
+    <div id="cap9" class="clip caption-group" data-start="46.641" data-duration="4.396" data-track-index="1"><span class="cw">Coiffée</span><span class="cw">une</span><span class="cw">fois.</span><span class="cw chip">Impeccable</span><span class="cw">jusqu'au</span><span class="cw">lendemain.</span></div>
+    <div id="cap10" class="clip caption-group" data-start="50.937" data-duration="8.493" data-track-index="1"><span class="cw">Elle</span><span class="cw">n'a</span><span class="cw">pas</span><span class="cw">inventé</span><span class="cw">le</span><span class="cw">soin.</span><span class="cw">Elle</span><span class="cw">a</span><span class="cw">inventé</span><span class="cw">le</span><span class="cw chip">bouclier</span><span class="cw chip">météo.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#cap1 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 0.35);
+    tl.fromTo("#cap1 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 0.59);
+    tl.fromTo("#cap1 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 1.09);
+    tl.fromTo("#cap1 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 1.27);
+    tl.fromTo("#cap1 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 2.01);
+    tl.fromTo("#cap1 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 2.25);
+    tl.fromTo("#cap1 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 2.65);
+    tl.fromTo("#cap1 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 2.79);
+    tl.fromTo("#cap1 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 3.17);
+    tl.fromTo("#cap1 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 3.49);
+    tl.fromTo("#cap1 .cw:nth-child(11)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 3.95);
+    tl.fromTo("#cap1 .cw:nth-child(12)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 4.07);
+    tl.fromTo("#cap1 .cw:nth-child(13)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 4.89);
+    tl.fromTo("#cap1 .cw:nth-child(14)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 5.11);
+    tl.to("#cap1 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 5.827);
+    tl.fromTo("#cap2 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 5.957);
+    tl.fromTo("#cap2 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 6.457);
+    tl.fromTo("#cap2 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 6.957);
+    tl.fromTo("#cap2 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 7.037);
+    tl.fromTo("#cap2 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 7.177);
+    tl.fromTo("#cap2 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 7.357);
+    tl.fromTo("#cap2 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 7.677);
+    tl.fromTo("#cap2 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 7.917);
+    tl.fromTo("#cap2 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 8.037);
+    tl.fromTo("#cap2 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 8.557);
+    tl.to("#cap2 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 9.29);
+    tl.fromTo("#cap3 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 9.42);
+    tl.fromTo("#cap3 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 9.52);
+    tl.fromTo("#cap3 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 9.92);
+    tl.fromTo("#cap3 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 10.32);
+    tl.fromTo("#cap3 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 11.38);
+    tl.fromTo("#cap3 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 11.52);
+    tl.fromTo("#cap3 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 12.12);
+    tl.fromTo("#cap3 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 13.26);
+    tl.fromTo("#cap3 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 13.96);
+    tl.fromTo("#cap3 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 14.28);
+    tl.fromTo("#cap3 .cw:nth-child(11)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 14.52);
+    tl.fromTo("#cap3 .cw:nth-child(12)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 14.76);
+    tl.fromTo("#cap3 .cw:nth-child(13)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 15.02);
+    tl.fromTo("#cap3 .cw:nth-child(14)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 15.34);
+    tl.to("#cap3 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 16.224);
+    tl.fromTo("#cap4 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 16.354);
+    tl.fromTo("#cap4 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 16.974);
+    tl.fromTo("#cap4 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 17.514);
+    tl.fromTo("#cap4 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 18.194);
+    tl.fromTo("#cap4 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 18.294);
+    tl.fromTo("#cap4 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 18.654);
+    tl.fromTo("#cap4 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 19.694);
+    tl.fromTo("#cap4 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 20.014);
+    tl.fromTo("#cap4 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 20.154);
+    tl.fromTo("#cap4 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 20.374);
+    tl.to("#cap4 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 20.726);
+    tl.fromTo("#cap5 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 20.856);
+    tl.fromTo("#cap5 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 21.416);
+    tl.fromTo("#cap5 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 21.816);
+    tl.fromTo("#cap5 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 21.976);
+    tl.fromTo("#cap5 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 22.476);
+    tl.fromTo("#cap5 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 22.616);
+    tl.fromTo("#cap5 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 23.036);
+    tl.fromTo("#cap5 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 23.296);
+    tl.fromTo("#cap5 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 23.656);
+    tl.fromTo("#cap5 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 25.276);
+    tl.fromTo("#cap5 .cw:nth-child(11)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 25.836);
+    tl.fromTo("#cap5 .cw:nth-child(12)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 26.056);
+    tl.fromTo("#cap5 .cw:nth-child(13)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 26.376);
+    tl.to("#cap5 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 27.0);
+    tl.fromTo("#cap6 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 27.13);
+    tl.fromTo("#cap6 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 27.43);
+    tl.fromTo("#cap6 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 29.29);
+    tl.fromTo("#cap6 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 29.57);
+    tl.fromTo("#cap6 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 30.03);
+    tl.fromTo("#cap6 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 30.23);
+    tl.fromTo("#cap6 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 30.59);
+    tl.fromTo("#cap6 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 31.43);
+    tl.fromTo("#cap6 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 31.53);
+    tl.fromTo("#cap6 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 31.91);
+    tl.fromTo("#cap6 .cw:nth-child(11)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 32.01);
+    tl.fromTo("#cap6 .cw:nth-child(12)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 32.71);
+    tl.fromTo("#cap6 .cw:nth-child(13)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 32.93);
+    tl.fromTo("#cap6 .cw:nth-child(14)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 33.07);
+    tl.fromTo("#cap6 .cw:nth-child(15)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 33.55);
+    tl.fromTo("#cap6 .cw:nth-child(16)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 33.65);
+    tl.fromTo("#cap6 .cw:nth-child(17)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 34.11);
+    tl.fromTo("#cap6 .cw:nth-child(18)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 34.67);
+    tl.fromTo("#cap6 .cw:nth-child(19)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 35.33);
+    tl.to("#cap6 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 36.565);
+    tl.fromTo("#cap7 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 36.695);
+    tl.fromTo("#cap7 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 36.815);
+    tl.fromTo("#cap7 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 37.255);
+    tl.fromTo("#cap7 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 37.375);
+    tl.fromTo("#cap7 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 37.735);
+    tl.fromTo("#cap7 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 38.295);
+    tl.fromTo("#cap7 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 38.615);
+    tl.fromTo("#cap7 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 39.075);
+    tl.fromTo("#cap7 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 39.195);
+    tl.fromTo("#cap7 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 39.615);
+    tl.fromTo("#cap7 .cw:nth-child(11)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 39.735);
+    tl.fromTo("#cap7 .cw:nth-child(12)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 40.295);
+    tl.fromTo("#cap7 .cw:nth-child(13)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 40.955);
+    tl.fromTo("#cap7 .cw:nth-child(14)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 41.435);
+    tl.to("#cap7 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 42.089);
+    tl.fromTo("#cap8 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 42.219);
+    tl.fromTo("#cap8 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 43.219);
+    tl.fromTo("#cap8 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 43.879);
+    tl.fromTo("#cap8 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 44.579);
+    tl.fromTo("#cap8 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 44.759);
+    tl.fromTo("#cap8 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 45.099);
+    tl.fromTo("#cap8 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 45.439);
+    tl.fromTo("#cap8 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 45.779);
+    tl.fromTo("#cap8 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 45.939);
+    tl.to("#cap8 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 46.561);
+    tl.fromTo("#cap9 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 46.691);
+    tl.fromTo("#cap9 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 46.971);
+    tl.fromTo("#cap9 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 47.131);
+    tl.fromTo("#cap9 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 48.971);
+    tl.fromTo("#cap9 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 49.571);
+    tl.fromTo("#cap9 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 50.051);
+    tl.to("#cap9 .cw", {opacity:0, filter:"blur(8px)", duration:.16}, 50.857);
+    tl.fromTo("#cap10 .cw:nth-child(1)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 50.987);
+    tl.fromTo("#cap10 .cw:nth-child(2)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 51.107);
+    tl.fromTo("#cap10 .cw:nth-child(3)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 51.327);
+    tl.fromTo("#cap10 .cw:nth-child(4)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 51.527);
+    tl.fromTo("#cap10 .cw:nth-child(5)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 52.087);
+    tl.fromTo("#cap10 .cw:nth-child(6)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 52.207);
+    tl.fromTo("#cap10 .cw:nth-child(7)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 53.187);
+    tl.fromTo("#cap10 .cw:nth-child(8)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 53.347);
+    tl.fromTo("#cap10 .cw:nth-child(9)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 53.487);
+    tl.fromTo("#cap10 .cw:nth-child(10)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 54.267);
+    tl.fromTo("#cap10 .cw:nth-child(11)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 54.547);
+    tl.fromTo("#cap10 .cw:nth-child(12)", {opacity:0, y:26, filter:"blur(10px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:.3, ease:"expo.out"}, 55.147);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

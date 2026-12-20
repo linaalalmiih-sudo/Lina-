@@ -1,0 +1,55 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    
+.obj { position: absolute; transform: translate(-50%, -50%); }
+.obj img { width: 100%; display: block; filter: drop-shadow(0 30px 34px rgba(74,42,36,.26)) drop-shadow(0 6px 10px rgba(74,42,36,.16)); }
+.obj.flat img { filter: none; }
+.pill { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.pill > div { background: #FFFDF9; color: #2A1810; font-family: 'Montserrat'; font-weight: 700; border-radius: 999px;
+  display: flex; align-items: center; gap: .45em; padding: .55em 1.05em; box-shadow: 0 18px 40px rgba(74,42,36,.16), 0 3px 8px rgba(74,42,36,.10); }
+.pill.dark > div { background: #2A1810; color: #FFFDF9; }
+.emo { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji'; line-height: 1; }
+.emo > div { filter: drop-shadow(0 14px 18px rgba(74,42,36,.25)); }
+.x { position: absolute; transform: translate(-50%, -50%); }
+.gold { color: #C08A2E; }
+
+    
+.fiber img { -webkit-mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent); filter:none; }
+#s7-wipe { position:absolute; inset:0; clip-path: inset(0 100% 0 0); }
+#s7-glint { position:absolute; left:560px; top:390px; width:40px; height:420px; opacity:0;
+  background: radial-gradient(ellipse, rgba(255,230,160,.95), rgba(232,194,122,0) 70%); filter: blur(6px); }
+
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s7-obj1" class="clip obj flat fiber" data-start="0.05" data-duration="2.25" data-track-index="1" style="left:1150px; top:600px; width:1180px; "><div class="pop"><div class="fl"><img src="assets/img/fiber-open.webp" alt=""></div></div></div>
+    <div id="s7-wipe" class="clip" data-start="0.48" data-duration="5.044" data-track-index="2"><div class="obj fiber" style="left:1150px; top:600px; width:1180px"><img src="assets/img/fiber-sealed.webp" alt=""></div></div>
+    <div id="s7-glintc" class="clip" data-start="0.68" data-duration="1.16" data-track-index="3"><div id="s7-glint"></div></div>
+    <div id="s7-pill2" class="clip pill" data-start="1.92" data-duration="3.624" data-track-index="1" style="left:760px; top:880px; "><div class="pop"><div class="fl"><div style="font-size:30px"><svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg> Anti-frisottis</div></div></div></div>
+    <div id="s7-pill3" class="clip pill" data-start="3.04" data-duration="2.504" data-track-index="1" style="left:1160px; top:880px; "><div class="pop"><div class="fl"><div style="font-size:30px"><svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#C08A2E"/><path d="M11 20.5 L17.5 27 L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg> Anti-humidité</div></div></div></div>
+    <div id="s7-pill4" class="clip pill dark" data-start="4.16" data-duration="1.384" data-track-index="1" style="left:1600px; top:880px; "><div class="pop"><div class="fl"><div style="font-size:46px"><span id="s7-h" style="color:#E8C27A">0h*</span></div></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s7-obj1 .pop", {opacity:0, x:420, y:0, scale:0.85, rotation:12, filter:"blur(14px)"}, {opacity:1, x:0, y:0, scale:1, rotation:0, filter:"blur(0px)", duration:0.8, ease:"back.out(1.5)"}, 0.05);
+    tl.fromTo("#s7-obj1 .fl", {y:0}, {y:0, duration:1.7, ease:"sine.inOut", yoyo:true, repeat:0}, 0.85);
+    tl.to("#s7-obj1 .pop", {opacity:0, x:0, y:-30, scale:.9, duration:.4, ease:"power2.in", overwrite:"auto"}, 1.86);
+    tl.fromTo("#s7-wipe", {clipPath:"inset(0 100% 0 0)"}, {clipPath:"inset(0 0% 0 0)", duration:1.06, ease:"power2.inOut"}, 0.68);
+    tl.fromTo("#s7-glint", {x:0, opacity:1}, {x:1180, opacity:1, duration:1.06, ease:"power2.inOut"}, 0.68);
+    tl.fromTo("#s7-pill2 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 1.92);
+    tl.fromTo("#s7-pill2 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 2.42);
+    tl.fromTo("#s7-pill3 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 3.04);
+    tl.fromTo("#s7-pill3 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 3.54);
+    tl.fromTo("#s7-pill4 .pop", {opacity:0, scale:0}, {opacity:1, scale:1, duration:.5, ease:"back.out(2.2)"}, 4.16);
+    tl.fromTo("#s7-pill4 .fl", {y:-5}, {y:5, duration:1.9, ease:"sine.inOut", yoyo:true, repeat:0}, 4.66);
+    (function(){ const o={v:0}; const el=document.querySelector("#s7-h"); tl.fromTo(o, {v:0}, {v:72, duration:1.164, ease:"power3.out", onUpdate:()=>{ el.textContent = Math.round(o.v) + "h*"; }}, 4.26); })();
+    window.__timelines["s7"] = tl;
+  </script>
+</template>

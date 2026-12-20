@@ -1,0 +1,45 @@
+<template>
+  <style>
+    
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-800-normal.woff2'); font-weight: 800; }
+@font-face { font-family: 'Playfair Display'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+@font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/NotoColorEmoji.ttf'); }
+
+    #root { position: absolute; inset: 0; }
+    
+.obj { position: absolute; transform: translate(-50%, -50%); }
+.obj img { width: 100%; display: block; filter: drop-shadow(0 30px 34px rgba(74,42,36,.26)) drop-shadow(0 6px 10px rgba(74,42,36,.16)); }
+.obj.flat img { filter: none; }
+.pill { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.pill > div { background: #FFFDF9; color: #2A1810; font-family: 'Montserrat'; font-weight: 700; border-radius: 999px;
+  display: flex; align-items: center; gap: .45em; padding: .55em 1.05em; box-shadow: 0 18px 40px rgba(74,42,36,.16), 0 3px 8px rgba(74,42,36,.10); }
+.pill.dark > div { background: #2A1810; color: #FFFDF9; }
+.emo { position: absolute; transform: translate(-50%, -50%); font-family: 'Noto Color Emoji'; line-height: 1; }
+.emo > div { filter: drop-shadow(0 14px 18px rgba(74,42,36,.25)); }
+.x { position: absolute; transform: translate(-50%, -50%); }
+.gold { color: #C08A2E; }
+
+    
+#s5-search .bar { width: 940px; background:#FFFDF9; border-radius:999px; padding:26px 40px; display:flex; align-items:center; gap:22px;
+  box-shadow:0 24px 50px rgba(74,42,36,.16); font-family:'Montserrat'; font-weight:600; font-size:34px; color:#2A1810; }
+#s5-search .row { margin:22px 40px 0; height:64px; border-radius:18px; background:rgba(255,253,249,.92); box-shadow:0 10px 24px rgba(74,42,36,.08);
+  display:flex; align-items:center; gap:18px; padding:0 24px; }
+#s5-search .sq { width:36px; height:36px; border-radius:10px; background:#EEE6DA; }
+#s5-search .ln { height:14px; border-radius:7px; background:#E7DED2; }
+
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s5-search" class="clip" data-start="0.1" data-duration="5.52" data-track-index="1" style="position:absolute; left:490px; top:420px"><div class="pop"><div class="bar"><span style="font-family:'Noto Color Emoji'">🔍</span><span><span id="s5-typed"></span><span class="cur gold">|</span></span></div><div class="row r0"><span class="sq"></span><span class="ln" style="width:300px"></span><span style="margin-left:auto; font-family:'Noto Color Emoji'">❌</span></div><div class="row r1"><span class="sq"></span><span class="ln" style="width:240px"></span><span style="margin-left:auto; font-family:'Noto Color Emoji'">❌</span></div><div class="row r2"><span class="sq"></span><span class="ln" style="width:180px"></span><span style="margin-left:auto; font-family:'Noto Color Emoji'">❌</span></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s5-search .pop", {opacity:0, y:60, scale:.9}, {opacity:1, y:0, scale:1, duration:.6, ease:"back.out(1.4)"}, 0.1);
+    (function(){ const o={v:0}; const el=document.getElementById("s5-typed"); const t="mon soin anti-humidit\u00e9 qui tient"; tl.fromTo(o, {v:0}, {v:t.length, duration:1.44, ease:"none", onUpdate:()=>{ el.textContent = t.slice(0, Math.round(o.v)); }}, 1.76); })();
+    tl.fromTo("#s5-search .cur", {opacity:1}, {opacity:0, duration:.4, ease:"steps(1)", yoyo:true, repeat:13}, 0);
+    tl.fromTo("#s5-search .row", {opacity:0, y:30}, {opacity:1, y:0, duration:.35, stagger:.08, ease:"power2.out"}, 3.1);
+    tl.to("#s5-search .pop", {opacity:0, y:-80, duration:.3, ease:"power2.in"}, 5.2);
+    window.__timelines["s5"] = tl;
+  </script>
+</template>
