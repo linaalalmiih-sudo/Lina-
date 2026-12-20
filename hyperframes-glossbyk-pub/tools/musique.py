@@ -166,6 +166,35 @@ for i, n in enumerate([74, 78, 81, 85, 86]):
 add(shimmer(1.8, 91), 41.35, .14)
 add(bell(86, 3), 41.4, .1)
 
+# ---------------- vrais bruitages (skill media-use : sons Pixabay fournis, licence commerciale)
+import subprocess
+SFX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sfx')
+def real(name):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(SFX, name + '.mp3'), '-f', 's16le', '-ac', '2', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, '<i2').reshape(-1, 2) / 32768.0
+    return a
+def place(name, peak_at, g, peak_in_file, cut=None):
+    a = real(name)
+    if cut: a = a[:int(cut * SR)] * np.minimum(1, (cut - np.arange(int(cut * SR))[:, None] / SR) / 0.15)
+    i = int((peak_at - peak_in_file) * SR)
+    if i < 0: a = a[-i:]; i = 0
+    j = min(N, i + len(a)); L[i:j] += a[:j - i, 0] * g; R[i:j] += a[:j - i, 1] * g
+SR_PEAK = {'whoosh-cinematic': 2.5, 'whoosh': .16, 'whoosh-short': .16, 'impact-bass-1': .07, 'impact-bass-2': .12, 'riser': 2.46, 'sparkle': .03, 'chime': .42}
+pk = lambda n, at, g, cut=None: place(n, at, g, SR_PEAK[n], cut)
+pk('riser', 7.85, .22, cut=2.5)                 # montée vers la solution (s'arrête avant l'aspiration)
+pk('impact-bass-2', 8.0, .5)                    # la solution
+pk('whoosh-cinematic', 7.95, .28)
+pk('sparkle', 8.4, .12)
+for at in [11.4, 14.8, 18.2, 21.6]: pk('whoosh', at - .05, .2)
+pk('impact-bass-1', 25.0, .55)                  # 230 °C
+pk('whoosh-cinematic', 25.0, .22)
+for at in [30.15, 31.55, 32.95, 34.2]: pk('whoosh-short', at - .03, .16)
+for at in [34.6, 35.25, 35.9]: pk('impact-bass-1', at, .22)
+pk('whoosh-cinematic', 37.8, .3)
+pk('impact-bass-2', 37.85, .4)
+pk('sparkle', 39.45, .12); pk('chime', 41.4, .35)
+
 # ---------------- mixage
 mix = np.stack([L, R])
 fade = np.ones(N); nf = int(1.6 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 1.5

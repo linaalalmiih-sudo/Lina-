@@ -20,3 +20,7 @@ Raccords « caméra continue » : chaque plan pousse lentement, sortie en zoom +
 | 37,8–44 | Packshot 3D du tube sur socle | GLOSS BY K · MIRROR 72H · « Une coiffure parfaite, peu importe la météo. » · GLOSSBYK.COM |
 
 Musique originale (tools/musique.py) : tension (bourdon, pluie, tic-tac qui s'accélère) → aspiration → impact → pulsation luxe, grésillement + impact du 230, relance rythmique, trois coups, accord final.
+
+## Son (skill media-use)
+- Bruitages réels fournis par media-use (Pixabay, licence commerciale) dans `assets/sfx/`, placés par `tools/musique.py` sur les raccords : montée + impact basse à 8 s, souffles à chaque plan, impact du 230, trois coups, impact du packshot, scintillement et carillon final.
+- Volume final normalisé à −14 LUFS (standard réseaux), crête −1 dBTP : `ffmpeg … loudnorm=I=-14:TP=-1` en deux passes après `python3 tools/musique.py`.
