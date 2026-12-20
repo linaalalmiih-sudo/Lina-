@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three/build/three.module.min.js", "three/addons/": "./assets/lib/three/jsm/" } }
+    </script>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.three = new Promise((res) => { window.__threeResolve = res; });
+    </script>
+    <style>
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-italic.woff2'); font-weight: 400; font-style: italic; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; color: #fff; background: #000; font-family: 'Montserrat', sans-serif; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      :root { --iri: linear-gradient(100deg, #bfe6ff 0%, #e9d2ff 45%, #fff0cf 100%); }
+
+      /* fond : nuit bleutée + bokeh */
+      #bg { z-index: 0; background: radial-gradient(60% 45% at 50% 45%, #17182a 0%, #07070c 60%, #000 100%); }
+      .bok { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(190,205,255,.22) 0%, rgba(190,205,255,.07) 45%, rgba(0,0,0,0) 70%); }
+
+      /* téléphone */
+      #stage { z-index: 2; perspective: 2400px; perspective-origin: 50% 45%; }
+      #phone { position: absolute; left: 230px; top: 310px; width: 620px; height: 1300px; border-radius: 86px; background: linear-gradient(145deg, #3a3c44, #101115 40%, #2a2c33); transform-style: preserve-3d; box-shadow: 0 60px 120px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,255,255,.12); }
+      #screen { position: absolute; left: 14px; top: 14px; width: 592px; height: 1272px; border-radius: 72px; overflow: hidden; background: #0b0b0d; }
+      .scr { position: absolute; left: 0; top: 0; width: 592px; height: 1272px; background: #0b0b0d; }
+      .sb { position: absolute; left: 0; right: 0; top: 22px; height: 40px; font: 600 24px 'Montserrat'; }
+      .sb .tm { position: absolute; left: 54px; top: 4px; }
+      .sb .ic { position: absolute; right: 50px; top: 10px; width: 70px; height: 20px; border-radius: 6px; border: 2px solid rgba(255,255,255,.8); }
+      .sb .ic::after { content: ''; position: absolute; left: 2px; top: 2px; width: 44px; height: 12px; border-radius: 3px; background: #fff; }
+      .isl { position: absolute; left: 216px; top: 18px; width: 160px; height: 44px; border-radius: 24px; background: #000; z-index: 5; }
+      .gray { color: rgba(255,255,255,.55); }
+      .pop { position: absolute; font-weight: 600; white-space: nowrap; text-shadow: 0 20px 50px rgba(0,0,0,.8); pointer-events: none; opacity: 0; }
+
+      /* intro */
+      #sIntro { background: radial-gradient(circle at 50% 50%, #10121c 0%, #000 70%); }
+      #dot { position: absolute; left: 266px; top: 606px; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, #cfe0ff 25%, rgba(140,170,255,.35) 50%, rgba(0,0,0,0) 72%); }
+      .ray { position: absolute; left: 294px; top: 636px; width: 4px; height: 520px; transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(255,255,255,.95), rgba(190,210,255,.4) 40%, rgba(0,0,0,0)); }
+      #iword { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font: 500 58px 'Bodoni'; letter-spacing: 14px; padding-left: 14px; }
+      #isub { position: absolute; left: 0; right: 0; top: 690px; text-align: center; font: 400 24px 'Montserrat'; letter-spacing: 8px; color: rgba(255,255,255,.7); }
+
+      /* recherche */
+      #field { position: absolute; left: 32px; top: 96px; width: 528px; height: 80px; border-radius: 24px; background: #1e1f24; }
+      #field svg { position: absolute; left: 24px; top: 22px; }
+      #ph, #q { position: absolute; left: 76px; top: 21px; font: 400 30px 'Montserrat'; }
+      #ph { color: rgba(255,255,255,.45); }
+      #caret { position: absolute; left: 76px; top: 20px; width: 3px; height: 40px; background: #9fd0ff; }
+      #rec { position: absolute; left: 36px; top: 214px; font: 600 32px 'Montserrat'; }
+      .row { position: absolute; left: 32px; width: 528px; height: 104px; }
+      .row .av { position: absolute; left: 0; top: 8px; width: 88px; height: 88px; border-radius: 50%; background-size: cover; background-position: center; background-color: #1e1f24; }
+      .row .ti { position: absolute; left: 112px; top: 16px; font: 600 30px 'Montserrat'; }
+      .row .su { position: absolute; left: 112px; top: 56px; font: 400 24px 'Montserrat'; color: rgba(255,255,255,.55); }
+      #tap { position: absolute; left: 76px; top: 316px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(255,255,255,.35); }
+
+      /* profil */
+      #pHead { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font: 600 30px 'Montserrat'; }
+      #pAv { position: absolute; left: 34px; top: 146px; width: 156px; height: 156px; border-radius: 50%; padding: 6px; background: var(--iri); }
+      #pAv div { width: 100%; height: 100%; border-radius: 50%; border: 5px solid #0b0b0d; background: url('assets/img/p0.jpg') center/cover; }
+      #pName { position: absolute; left: 216px; top: 158px; font: 600 34px 'Montserrat'; }
+      #pBio1, #pBio2 { position: absolute; left: 216px; font: 400 24px 'Montserrat'; color: rgba(255,255,255,.62); }
+      #pBio1 { top: 210px; } #pBio2 { top: 248px; }
+      .btn { position: absolute; top: 336px; height: 64px; border-radius: 18px; font: 600 26px 'Montserrat'; text-align: center; line-height: 64px; }
+      #bF { left: 32px; width: 256px; background: #fff; color: #000; }
+      #bM { left: 304px; width: 256px; background: #26272d; }
+      .hl { position: absolute; top: 432px; width: 104px; text-align: center; font: 400 24px 'Montserrat'; }
+      .hl i { display: block; width: 104px; height: 104px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); background-size: cover; background-position: center; margin-bottom: 8px; }
+      #grid { position: absolute; left: 0; top: 600px; width: 592px; transform-style: preserve-3d; }
+      .tile { position: absolute; width: 195px; height: 260px; background-size: cover; background-position: center; }
+
+      /* message */
+      #dHead { position: absolute; left: 0; right: 0; top: 74px; height: 100px; border-bottom: 1px solid rgba(255,255,255,.1); }
+      #dHead .av { position: absolute; left: 74px; top: 12px; width: 70px; height: 70px; border-radius: 50%; background: url('assets/img/p0.jpg') center/cover; }
+      #dHead .ti { position: absolute; left: 162px; top: 16px; font: 600 28px 'Montserrat'; }
+      #dHead .su { position: absolute; left: 162px; top: 52px; font: 400 24px 'Montserrat'; color: rgba(255,255,255,.55); }
+      #dHead .bk { position: absolute; left: 30px; top: 28px; width: 22px; height: 22px; border-left: 4px solid #fff; border-bottom: 4px solid #fff; transform: rotate(45deg); }
+      #day { position: absolute; left: 0; right: 0; top: 206px; text-align: center; font: 400 24px 'Montserrat'; color: rgba(255,255,255,.5); }
+      .bub { position: absolute; max-width: 430px; padding: 22px 28px; border-radius: 34px; font: 400 28px/1.35 'Montserrat'; }
+      #m1 { left: 28px; top: 260px; background: #26272d; border-bottom-left-radius: 10px; }
+      #m2 { left: 28px; top: 420px; width: 300px; height: 400px; padding: 0; border-radius: 30px; background: url('assets/img/p3.jpg') center/cover; }
+      #typing { position: absolute; right: 28px; top: 850px; width: 120px; height: 64px; border-radius: 32px; background: #26272d; }
+      #typing i { position: absolute; top: 26px; width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.7); }
+      #m3 { right: 28px; top: 850px; background: var(--iri); color: #0b0b0d; font-weight: 600; border-bottom-right-radius: 10px; }
+      #inp { position: absolute; left: 28px; right: 28px; bottom: 50px; height: 80px; border-radius: 40px; border: 2px solid rgba(255,255,255,.15); font: 400 26px 'Montserrat'; color: rgba(255,255,255,.45); padding: 22px 34px; }
+
+      /* fiche produit */
+      #sProd { background: radial-gradient(70% 45% at 50% 40%, #222537 0%, #0b0b0d 70%); }
+      #prT { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font: 400 46px 'Bodoni'; }
+      #prS { position: absolute; left: 0; right: 0; top: 196px; text-align: center; font: 400 24px 'Montserrat'; letter-spacing: 3px; color: rgba(255,255,255,.6); }
+      #prGlow { position: absolute; left: 96px; top: 380px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(200,215,255,.35) 0%, rgba(200,215,255,.08) 45%, rgba(0,0,0,0) 70%); }
+      #prB { position: absolute; left: 96px; width: 400px; top: 1090px; height: 84px; border-radius: 42px; background: #fff; color: #000; text-align: center; font: 600 28px/84px 'Montserrat'; }
+
+      #gl { z-index: 6; }
+      .shot { z-index: 3; object-fit: cover; }
+      .shade { z-index: 4; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.55) 74%, rgba(0,0,0,0) 100%); }
+      .t { position: absolute; left: 0; right: 0; text-align: center; z-index: 10; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+      .big { font: italic 400 84px/1.1 'Bodoni'; }
+      .ch { display: inline-block; }
+      .heart { position: absolute; z-index: 9; width: 64px; height: 64px; }
+      .chip { position: absolute; z-index: 10; height: 84px; padding: 0 34px 0 86px; border-radius: 42px; background: rgba(20,22,34,.72); border: 2px solid rgba(255,255,255,.22); font: 600 30px/80px 'Montserrat'; white-space: nowrap; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+      .chip i { position: absolute; left: 22px; top: 18px; width: 44px; height: 44px; border-radius: 50%; background: var(--iri); }
+      .chip i::after { content: ''; position: absolute; left: 15px; top: 8px; width: 10px; height: 20px; border-right: 4px solid #0b0b0d; border-bottom: 4px solid #0b0b0d; transform: rotate(45deg); }
+      #card { position: absolute; left: 140px; width: 800px; top: 230px; z-index: 10; text-align: center; padding: 36px 20px 40px; border-radius: 44px; background: rgba(14,15,22,.72); border: 2px solid rgba(255,255,255,.16); }
+      #card .a { font: 400 66px 'Bodoni'; }
+      #card .b { font: italic 400 40px 'Bodoni'; color: rgba(255,255,255,.75); margin-top: 8px; }
+      #rays2 { z-index: 8; }
+      #rays2 .ray { left: 538px; top: 960px; height: 1200px; width: 5px; }
+      #vr1 { top: 820px; font: 600 64px 'Montserrat'; letter-spacing: 2px; }
+      #vr2 { top: 910px; }
+      #brand { top: 1010px; font: 500 90px 'Bodoni'; letter-spacing: 20px; padding-left: 20px; }
+      #line { position: absolute; left: 390px; top: 1128px; width: 300px; height: 2px; z-index: 10; background: linear-gradient(90deg, transparent, #fff, transparent); }
+      #tag { top: 1150px; font: 400 30px 'Montserrat'; letter-spacing: 6px; color: rgba(255,255,255,.85); }
+      #disc { position: absolute; left: 0; right: 0; top: 1290px; text-align: center; z-index: 10; font: 600 28px 'Montserrat'; letter-spacing: 2px; color: rgba(255,255,255,.6); }
+      #flash { z-index: 15; background: #fff; opacity: 0; pointer-events: none; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="27" data-width="1080" data-height="1920">
+      <div id="bg" class="full" data-layout-ignore></div>
+
+      <div id="stage" class="full">
+        <div id="phone">
+          <div id="screen">
+            <!-- 0–2,6 : intro -->
+            <div id="sIntro" class="scr clip" data-start="0" data-duration="2.6" data-track-index="1">
+              <div id="rays1"></div>
+              <div id="dot"></div>
+              <div id="iword" data-layout-allow-occlusion>SWAROVSKI</div>
+              <div id="isub">CONCEPT</div>
+            </div>
+            <!-- 2,6–4,7 : recherche -->
+            <div id="sSearch" class="scr clip" data-start="2.6" data-duration="2.1" data-track-index="1">
+              <div class="sb"><span class="tm">14:56</span><span class="ic"></span></div><div class="isl"></div>
+              <div id="field">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5"/></svg>
+                <div id="ph">Rechercher</div>
+                <div id="q" data-layout-allow-occlusion>swarovski</div>
+                <div id="caret"></div>
+              </div>
+              <div id="rec">Récent</div>
+              <div class="row" id="r1" style="top:266px"><div class="av" style="background-image:url('assets/img/p0.jpg')"></div><div class="ti">swarovski</div><div class="su">Bijoux · Cristal</div></div>
+              <div class="row" id="r2" style="top:382px"><div class="av"></div><div class="ti">swarovski collier</div><div class="su">Recherche</div></div>
+              <div class="row" id="r3" style="top:498px"><div class="av"></div><div class="ti">swarovski boucles</div><div class="su">Recherche</div></div>
+              <div id="tap"></div>
+            </div>
+            <!-- 4,7–7,6 : profil -->
+            <div id="sProfile" class="scr clip" data-start="4.7" data-duration="2.9" data-track-index="1">
+              <div class="sb"><span class="tm">14:56</span><span class="ic"></span></div><div class="isl"></div>
+              <div id="pHead">swarovski</div>
+              <div id="pAv"><div></div></div>
+              <div id="pName">Swarovski</div>
+              <div id="pBio1">Bijoux · Cristal · Accessoires</div>
+              <div id="pBio2">Depuis 1895 · Wattens</div>
+              <div class="btn" id="bF">Suivre</div><div class="btn" id="bM">Message</div>
+              <div class="hl" style="left:30px"><i style="background-image:url('assets/img/p1.jpg')"></i>Colliers</div>
+              <div class="hl" style="left:170px"><i style="background-image:url('assets/img/p4.jpg')"></i>Boucles</div>
+              <div class="hl" style="left:310px"><i style="background-image:url('assets/img/f0.jpg')"></i>Cristal</div>
+              <div class="hl" style="left:450px"><i style="background-image:url('assets/img/p2.jpg')"></i>Cadeaux</div>
+              <div id="grid"></div>
+            </div>
+            <!-- 11,1–13,9 : message -->
+            <div id="sDM" class="scr clip" data-start="11.1" data-duration="2.8" data-track-index="1">
+              <div class="sb"><span class="tm">10:41</span><span class="ic"></span></div><div class="isl"></div>
+              <div id="dHead"><div class="bk"></div><div class="av"></div><div class="ti">swarovski</div><div class="su">Boutique</div></div>
+              <div id="day">Aujourd'hui 10:41</div>
+              <div class="bub" id="m1">Bonjour ! Ce collier existe en coffret cadeau ?</div>
+              <div class="bub" id="m2"></div>
+              <div id="typing"><i style="left:30px"></i><i style="left:54px"></i><i style="left:78px"></i></div>
+              <div class="bub" id="m3">Oui ! Il vous attend en boutique samedi.</div>
+              <div id="inp">Votre message…</div>
+            </div>
+            <!-- 13,9–17,3 : fiche produit -->
+            <div id="sProd" class="scr clip" data-start="13.9" data-duration="3.4" data-track-index="1">
+              <div class="isl"></div>
+              <div id="prT">Collier Cristal</div>
+              <div id="prS">TAILLE BRILLANTE</div>
+              <div id="prGlow"></div>
+              <div id="prB">Découvrir</div>
+            </div>
+          </div>
+          <div id="popR" class="pop" style="left:-70px; top:60px; font-size:100px" data-layout-ignore>Rechercher</div>
+          <div id="popN" class="pop" style="left:150px; top:120px; font-size:84px" data-layout-ignore>swarovski</div>
+        </div>
+      </div>
+
+      <video id="v3" class="full shot clip" src="assets/video/v3.mp4" muted playsinline data-start="7.3" data-duration="3.8" data-track-index="2"></video>
+      <video id="v4" class="full shot clip" src="assets/video/v4.mp4" muted playsinline data-start="19.7" data-duration="3.6" data-track-index="2"></video>
+      <div id="shade" class="full shade clip" data-start="7.6" data-duration="3.5" data-track-index="4"></div>
+      <div id="shade2" class="full shade clip" data-start="19.7" data-duration="3.6" data-track-index="4"></div>
+      <div id="hearts" class="full clip" data-start="8.6" data-duration="2.5" data-track-index="5" data-layout-ignore></div>
+
+      <canvas id="gl" class="full clip" width="1080" height="1920" data-layout-ignore data-start="0" data-duration="27" data-track-index="6"></canvas>
+
+      <div id="t1" class="t big clip" style="top:1150px" data-start="8.0" data-duration="3.0" data-track-index="7" data-layout-allow-occlusion>Porter la lumière.</div>
+      <div id="c1" class="chip clip" style="left:70px; top:480px" data-start="14.9" data-duration="2.4" data-track-index="7"><i></i>Cristal taillé</div>
+      <div id="c2" class="chip clip" style="left:590px; top:740px" data-start="15.2" data-duration="2.1" data-track-index="8"><i></i>Reflets arc-en-ciel</div>
+      <div id="c3" class="chip clip" style="left:90px; top:880px" data-start="15.5" data-duration="1.8" data-track-index="9"><i></i>Prêt à offrir</div>
+      <div id="card" class="clip" data-start="17.5" data-duration="2.2" data-track-index="7"><div class="a">Retrait en boutique</div><div class="b">Votre écrin vous attend.</div></div>
+      <div id="t2" class="t big clip" style="top:1150px" data-start="20.3" data-duration="2.9" data-track-index="7" data-layout-allow-occlusion>Prêt à offrir.</div>
+
+      <div id="rays2" class="full clip" data-start="23.3" data-duration="1.3" data-track-index="8" data-layout-ignore></div>
+      <div id="vr1" class="t clip" data-start="23.35" data-duration="1.25" data-track-index="9" data-layout-allow-occlusion>Vous repartez</div>
+      <div id="vr2" class="t big clip" data-start="23.7" data-duration="0.9" data-track-index="10" data-layout-allow-occlusion>avec l'éclat.</div>
+
+      <div id="brand" class="t clip" data-start="24.7" data-duration="2.3" data-track-index="7" data-layout-allow-occlusion>SWAROVSKI</div>
+      <div id="line" class="clip" data-start="25.1" data-duration="1.9" data-track-index="8"></div>
+      <div id="tag" class="t clip" data-start="24.95" data-duration="2.05" data-track-index="9">BIJOUX · CRISTAL · ACCESSOIRES</div>
+      <div id="disc" class="clip" data-start="24.75" data-duration="2.25" data-track-index="10">CONCEPT MOTION DESIGN · NON AFFILIÉ À SWAROVSKI</div>
+
+      <div id="flash" class="full clip" data-start="0" data-duration="27" data-track-index="11"></div>
+      <audio id="music" class="clip" src="assets/audio/musique.wav" data-start="0" data-duration="27" data-track-index="20" data-volume="1"></audio>
+    </div>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      // ---------- éléments générés (déterministes)
+      const bg = $('#bg');
+      for (let i = 0; i < 14; i++) {
+        const h = (k) => { const x = Math.sin((i + k) * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+        const d = document.createElement('div'); d.className = 'bok';
+        const s = 120 + h(1) * 260; d.style.width = d.style.height = s + 'px';
+        d.style.left = (h(2) * 1080 - s / 2) + 'px'; d.style.top = (h(3) * 1920 - s / 2) + 'px'; d.style.opacity = 0.4 + h(4) * 0.6;
+        bg.appendChild(d);
+      }
+      const mkRays = (el, n) => { for (let i = 0; i < n; i++) { const r = document.createElement('div'); r.className = 'ray'; r.style.transform = 'rotate(' + (i * 360 / n + 7) + 'deg) scaleY(0)'; el.appendChild(r); } };
+      mkRays($('#rays1'), 24); mkRays($('#rays2'), 28);
+      const imgs = ['p0', 'f0', 'p1', 'f1', 'p3', 'f2', 'p2', 'p4', 'f0'];
+      imgs.forEach((im, i) => { const d = document.createElement('div'); d.className = 'tile'; d.id = 'tile' + i;
+        d.style.left = (i % 3) * 198.5 + 'px'; d.style.top = Math.floor(i / 3) * 263 + 'px'; d.style.backgroundImage = "url('assets/img/" + im + ".jpg')"; $('#grid').appendChild(d); });
+      const heart = '<svg viewBox="0 0 24 24"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3d0ff"/></linearGradient></defs><path fill="url(#hg)" d="M12 21s-7.5-4.6-9.6-9.2A5.4 5.4 0 0 1 12 6.3a5.4 5.4 0 0 1 9.6 5.5C19.5 16.4 12 21 12 21z"/></svg>';
+      for (let i = 0; i < 8; i++) { const d = document.createElement('div'); d.className = 'heart'; d.innerHTML = heart; d.style.left = (820 + (i % 3) * 50) + 'px'; d.style.top = '1500px'; $('#hearts').appendChild(d); }
+      ['t1', 't2', 'vr2', 'brand', 'q'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.innerHTML = el.textContent.split('').map((c) => c === ' ' ? ' ' : '<span class="ch" data-layout-allow-occlusion>' + c + '</span>').join('');
+      });
+
+      // ---------- timeline
+      const tl = gsap.timeline({ paused: true });
+      const E = 'power3.out';
+      const flash = (at, a = .8) => { tl.to('#flash', { opacity: a, duration: .06, ease: 'power1.in' }, at - .06); tl.to('#flash', { opacity: 0, duration: .4, ease: 'power2.out' }, at); };
+      tl.set('#flash', { opacity: 0 }, 0);
+      tl.set('#phone', { scale: 1.95, rotationX: 0, rotationY: 0, rotationZ: 0, x: 0, y: 0, opacity: 1, filter: 'blur(0px)' }, 0);
+      [...document.querySelectorAll('.bok')].forEach((b, i) => tl.to(b, { y: -120 - (i % 4) * 40, x: (i % 2 ? 30 : -30), duration: 27, ease: 'none' }, 0));
+
+      // A — intro : point lumineux, éclat, logo
+      tl.fromTo('#dot', { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: E }, 0.1);
+      tl.to('#dot', { scale: 1.25, duration: .14, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.6);
+      tl.to('#dot', { scale: 9, opacity: 0, duration: .5, ease: 'power2.out' }, 0.88);
+      tl.to('#rays1 .ray', { scaleY: 1, duration: .45, ease: 'power3.out', stagger: { each: .006, from: 'random' } }, 0.8);
+      tl.to('#rays1', { opacity: 0, scale: 1.3, duration: .55, ease: 'power2.in' }, 1.15);
+      tl.fromTo('#iword', { opacity: 0, scale: 1.25, filter: 'blur(14px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: .7, ease: E }, 0.85);
+      tl.fromTo('#isub', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .5, ease: E }, 1.2);
+      flash(0.85, .55);
+      // zoom arrière : on découvre que c'était l'écran d'un téléphone
+      tl.to('#phone', { scale: 1.12, rotationY: -16, rotationX: 7, rotationZ: -2, y: 10, duration: .75, ease: 'power3.inOut' }, 1.85);
+
+      // B — recherche
+      tl.to('#phone', { rotationY: -7, rotationX: 4, y: -10, duration: 1.95, ease: 'sine.inOut' }, 2.6);
+      tl.fromTo('#popR', { opacity: 0, z: 40, scale: .7 }, { opacity: 1, z: 220, scale: 1, duration: .5, ease: 'back.out(1.6)' }, 2.62);
+      tl.to('#popR', { opacity: 0, z: 320, duration: .35, ease: 'power2.in' }, 3.25);
+      tl.set('#ph', { opacity: 1 }, 2.6); tl.set('#ph', { opacity: 0 }, 2.98);
+      tl.set('#q .ch', { opacity: 0 }, 2.6);
+      tl.to('#q .ch', { opacity: 1, duration: .01, stagger: .07 }, 3.0);
+      tl.set('#caret', { x: 0 }, 2.6);
+      tl.to('#caret', { x: 152, duration: .63, ease: 'steps(9)' }, 3.0);
+      [2.6, 2.9, 3.7, 4.0, 4.3].forEach((at, i) => tl.set('#caret', { opacity: i % 2 ? 0 : 1 }, at));
+      tl.fromTo('#rec', { opacity: 0 }, { opacity: 1, duration: .3 }, 2.7);
+      tl.fromTo(['#r1', '#r2', '#r3'], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .35, ease: E, stagger: .08 }, 3.65);
+      tl.fromTo('#tap', { scale: 0, opacity: .9 }, { scale: 5, opacity: 0, duration: .45, ease: 'power2.out' }, 4.3);
+      tl.to('#r1', { backgroundColor: 'rgba(255,255,255,.08)', duration: .1 }, 4.3);
+      // raccord fouetté
+      tl.to('#phone', { rotationY: 28, filter: 'blur(6px)', duration: .12, ease: 'power2.in' }, 4.58);
+      tl.set('#phone', { rotationY: -24, rotationX: 6 }, 4.7);
+      tl.to('#phone', { rotationY: 9, rotationX: 5, rotationZ: 1.5, filter: 'blur(0px)', duration: .55, ease: E }, 4.7);
+
+      // C — profil puis plongée dans une publication
+      tl.fromTo('#popN', { opacity: 0, z: 40, scale: .7 }, { opacity: 1, z: 200, scale: 1, duration: .45, ease: 'back.out(1.6)' }, 4.82);
+      tl.to('#popN', { opacity: 0, z: 300, duration: .3, ease: 'power2.in' }, 5.45);
+      tl.fromTo(['#pAv', '#pName', '#pBio1', '#pBio2', '#bF', '#bM'], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, ease: E, stagger: .05 }, 4.75);
+      tl.fromTo('#sProfile .hl', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)', stagger: .06 }, 5.0);
+      tl.fromTo('.tile', { opacity: 0, z: 140 }, { opacity: 1, z: 0, duration: .5, ease: E, stagger: { each: .05, from: 'start' } }, 5.15);
+      tl.to('#phone', { rotationY: 3, duration: 1.0, ease: 'sine.inOut' }, 5.25);
+      ['#tile0', '#tile1', '#tile2', '#tile3', '#tile5', '#tile6', '#tile7', '#tile8'].forEach((s, i) => tl.to(s, { z: 60 + (i % 3) * 50, opacity: .5, duration: .45, ease: 'power2.out' }, 6.2 + i * .02));
+      tl.to('#tile4', { z: 30, scale: 1.04, boxShadow: '0 0 0 4px #fff', duration: .3, ease: E }, 6.3);
+      tl.to('#phone', { rotationX: 0, rotationY: 0, rotationZ: 0, duration: .3, ease: 'power2.out' }, 6.55);
+      tl.to('#phone', { scale: 7.6, y: -357 * 7.6, duration: .7, ease: 'power3.in' }, 6.8);
+      tl.fromTo('#v3', { opacity: 0 }, { opacity: 1, duration: .2, ease: 'none' }, 7.3);
+      tl.set('#phone', { opacity: 0 }, 7.55);
+
+      // D — plan vidéo (collier porté)
+      tl.fromTo('#v3', { scale: 1.0 }, { scale: 1.07, duration: 3.8, ease: 'none' }, 7.3);
+      tl.fromTo('#t1 .ch', { opacity: 0, y: 18, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, ease: E, stagger: { each: .035, from: 'random' } }, 8.0);
+      tl.to('#t1', { opacity: 0, filter: 'blur(8px)', duration: .35, ease: 'power2.in' }, 10.65);
+      document.querySelectorAll('.heart').forEach((h, i) => {
+        tl.fromTo(h, { y: 0, x: 0, opacity: 0, scale: .4 }, { y: -560 - (i % 3) * 120, x: (i % 2 ? -1 : 1) * (40 + i * 12), opacity: 0, scale: 1.1 + (i % 3) * .2, duration: 1.6, ease: 'power1.out',
+          keyframes: { opacity: [0, 1, 1, 0] } }, 8.6 + i * .11);
+      });
+
+      // E — message
+      tl.set('#phone', { opacity: 1, scale: 1.35, rotationY: 30, rotationX: 10, rotationZ: 0, y: 40, filter: 'blur(8px)' }, 11.1);
+      tl.to('#phone', { scale: 1.12, rotationY: -12, rotationX: 6, rotationZ: -1.5, y: -20, filter: 'blur(0px)', duration: .6, ease: E }, 11.1);
+      tl.to('#phone', { rotationY: -4, duration: 1.9, ease: 'sine.inOut' }, 11.7);
+      flash(11.1, .35);
+      tl.fromTo('#m1', { opacity: 0, scale: .7, transformOrigin: '0% 100%' }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)' }, 11.35);
+      tl.fromTo('#m2', { opacity: 0, scale: .7, transformOrigin: '0% 0%' }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)' }, 11.6);
+      tl.fromTo('#typing', { opacity: 0 }, { opacity: 1, duration: .15 }, 11.9);
+      tl.to('#typing i', { y: -8, duration: .14, ease: 'sine.inOut', yoyo: true, repeat: 1, stagger: .07 }, 11.9);
+      tl.to('#typing', { opacity: 0, duration: .1 }, 12.25);
+      tl.fromTo('#m3', { opacity: 0, z: 260, scale: 1.35, transformOrigin: '100% 100%' }, { opacity: 1, z: 0, scale: 1, duration: .55, ease: 'back.out(1.4)' }, 12.3);
+
+      // F — fiche produit, le pendentif sort de l'écran (WebGL)
+      tl.to('#phone', { rotationX: 50, rotationY: 0, rotationZ: -8, y: 330, scale: 1.08, duration: .45, ease: 'power3.inOut' }, 13.6);
+      tl.fromTo('#prGlow', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1.2, duration: .8, ease: E }, 14.0);
+      tl.to('#phone', { rotationZ: -2, y: 350, duration: 3.0, ease: 'sine.inOut' }, 14.1);
+      [['#c1', 14.9, -25], ['#c2', 15.2, 25], ['#c3', 15.5, -25]].forEach(([s, at, r]) =>
+        tl.fromTo(s, { opacity: 0, scale: .4, rotationY: r }, { opacity: 1, scale: 1, rotationY: 0, duration: .5, ease: 'back.out(2)' }, at));
+      tl.to(['#c1', '#c2', '#c3'], { y: -16, duration: 1.4, ease: 'sine.inOut' }, 15.6);
+      tl.to(['#c1', '#c2', '#c3'], { opacity: 0, duration: .2 }, 17.08);
+      tl.set('#phone', { opacity: 0 }, 17.3);
+      flash(17.3, .5);
+
+      // G — boutique 3D (WebGL) + carte
+      tl.fromTo('#card', { opacity: 0, y: -30, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.6)' }, 17.55);
+      tl.to('#card', { opacity: 0, y: -20, duration: .25, ease: 'power2.in' }, 19.4);
+
+      // H — écrin (plan vidéo)
+      flash(19.7, .45);
+      tl.fromTo('#v4', { scale: 1.0 }, { scale: 1.07, duration: 3.6, ease: 'none' }, 19.7);
+      tl.fromTo('#t2 .ch', { opacity: 0, y: 18, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, ease: E, stagger: { each: .04, from: 'random' } }, 20.3);
+      tl.to('#t2', { opacity: 0, filter: 'blur(8px)', duration: .3, ease: 'power2.in' }, 22.95);
+
+      // I — « Vous repartez avec l'éclat. » + éclat
+      tl.fromTo('#vr1', { opacity: 0, scale: 1.3, filter: 'blur(12px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: .4, ease: E }, 23.35);
+      tl.fromTo('#vr2 .ch', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .45, ease: E, stagger: .025 }, 23.7);
+      tl.to('#rays2 .ray', { scaleY: 1, duration: .45, ease: 'power3.out', stagger: { each: .005, from: 'random' } }, 24.1);
+      tl.to(['#vr1', '#vr2'], { opacity: 0, scale: 1.15, duration: .3, ease: 'power2.in' }, 24.3);
+      flash(24.6, .9);
+
+      // J — final
+      tl.fromTo('#brand .ch', { opacity: 0, y: 30, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.0, ease: E, stagger: { each: .05, from: 'center' } }, 24.7);
+      tl.fromTo('#line', { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: .8, duration: .8, ease: E }, 25.1);
+      tl.fromTo('#tag', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, ease: E }, 24.95);
+      tl.fromTo('#disc', { opacity: 0 }, { opacity: 1, duration: .3 }, 24.75);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+    <script type="module">
+      import { renderAt, ready } from './assets/scene.js';
+      let last = 0, built = false;
+      window.addEventListener('hf-seek', (e) => {
+        last = e.detail.time;
+        if (built) renderAt(last);
+        else if (e.detail.waitUntil) e.detail.waitUntil(ready.then(() => renderAt(last)));
+      });
+      ready.then(() => { built = true; renderAt(last); window.__threeResolve(); });
+    </script>
+  </body>
+</html>
