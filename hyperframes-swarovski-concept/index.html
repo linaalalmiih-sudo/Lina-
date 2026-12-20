@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script type="importmap">
+      { "imports": { "three": "./assets/lib/three/build/three.module.min.js", "three/addons/": "./assets/lib/three/jsm/" } }
+    </script>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.three = new Promise((res) => { window.__threeResolve = res; });
+    </script>
+    <style>
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-italic.woff2'); font-weight: 400; font-style: italic; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-600-normal.woff2'); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; color: #fff; background: #000; font-family: 'Bodoni', serif; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #gl { z-index: 1; }
+      .shot { z-index: 3; object-fit: cover; }
+      .shade { z-index: 4; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 65%, rgba(0,0,0,.6) 75%, rgba(0,0,0,0) 100%); pointer-events: none; }
+      .t { position: absolute; left: 0; right: 0; text-align: center; z-index: 10; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+      .big { font-size: 84px; font-weight: 400; line-height: 1.05; }
+      .it { font-style: italic; }
+      .ch { display: inline-block; }
+      #t1a { top: 1130px; } #t1b { top: 1230px; }
+      #t2, #t3, #t4 { top: 1180px; }
+      #brand { top: 1110px; font-size: 90px; font-weight: 500; letter-spacing: 20px; padding-left: 20px; }
+      #tag { top: 1245px; font-size: 56px; }
+      #line { position: absolute; left: 390px; top: 1225px; width: 300px; height: 2px; z-index: 10; background: linear-gradient(90deg, transparent, #fff, transparent); transform-origin: 50% 50%; }
+      #disc { position: absolute; left: 0; right: 0; top: 1370px; text-align: center; z-index: 10; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: 2px; color: rgba(255,255,255,.6); }
+      #flash { z-index: 15; background: #fff; opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21" data-width="1080" data-height="1920">
+      <canvas id="gl" class="full clip" width="1080" height="1920" data-layout-ignore data-start="0" data-duration="21" data-track-index="1"></canvas>
+      <video id="v0" class="full shot clip" src="assets/video/v0.mp4" muted playsinline data-start="4" data-duration="4" data-track-index="2"></video>
+      <video id="v1" class="full shot clip" src="assets/video/v1.mp4" muted playsinline data-start="8" data-duration="4" data-track-index="3"></video>
+      <video id="v2" class="full shot clip" src="assets/video/v2.mp4" muted playsinline data-start="12" data-duration="4" data-track-index="2"></video>
+      <div id="shade" class="full shade clip" data-start="4" data-duration="12" data-track-index="4"></div>
+
+      <div id="t1a" class="t big clip" data-start="0.8" data-duration="3.0" data-track-index="5" data-layout-allow-occlusion>Chaque facette</div>
+      <div id="t1b" class="t big it clip" data-start="1.4" data-duration="2.4" data-track-index="6" data-layout-allow-occlusion>capture la lumière.</div>
+      <div id="t2" class="t big it clip" data-start="4.5" data-duration="3.2" data-track-index="5" data-layout-allow-occlusion>Taillé pour éblouir.</div>
+      <div id="t3" class="t big it clip" data-start="8.5" data-duration="3.2" data-track-index="5" data-layout-allow-occlusion>Porter la lumière.</div>
+      <div id="t4" class="t big it clip" data-start="12.5" data-duration="3.2" data-track-index="5" data-layout-allow-occlusion>Mille éclats. Un seul vous.</div>
+
+      <div id="brand" class="t clip" data-start="16.9" data-duration="4.1" data-track-index="5" data-layout-allow-occlusion>SWAROVSKI</div>
+      <div id="line" class="clip" data-start="17.4" data-duration="3.6" data-track-index="6"></div>
+      <div id="tag" class="t it clip" data-start="17.7" data-duration="3.3" data-track-index="7">Révélez votre éclat.</div>
+      <div id="disc" class="clip" data-start="18.2" data-duration="2.8" data-track-index="8">CONCEPT MOTION DESIGN · NON AFFILIÉ À SWAROVSKI</div>
+
+      <div id="flash" class="full clip" data-start="0" data-duration="21" data-track-index="9"></div>
+      <audio id="music" class="clip" src="assets/audio/musique.wav" data-start="0" data-duration="21" data-track-index="20" data-volume="1"></audio>
+    </div>
+    <script>
+      // lettres une à une (pour un fondu « scintillant »)
+      ['t1a', 't1b', 't2', 't3', 't4', 'brand'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.innerHTML = el.textContent.split('').map((c) => c === ' ' ? ' ' : '<span class="ch" data-layout-allow-occlusion>' + c + '</span>').join('');
+      });
+      const tl = gsap.timeline({ paused: true });
+      const E = 'power3.out';
+      const shimmerIn = (id, at, d = .9) => tl.fromTo('#' + id + ' .ch', { opacity: 0, y: 18, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: d, ease: E, stagger: { each: .035, from: 'random' } }, at);
+      const out = (sel, at) => tl.to(sel, { opacity: 0, filter: 'blur(8px)', duration: .35, ease: 'power2.in' }, at);
+
+      tl.set('#flash', { opacity: 0 }, 0);
+      shimmerIn('t1a', 0.8); shimmerIn('t1b', 1.4); out(['#t1a', '#t1b'], 3.45);
+      shimmerIn('t2', 4.5); out('#t2', 7.35);
+      shimmerIn('t3', 8.5); out('#t3', 11.35);
+      shimmerIn('t4', 12.5); out('#t4', 15.35);
+      // flashes de lumière sur chaque raccord
+      [4, 8, 12, 16].forEach((at) => { tl.to('#flash', { opacity: .85, duration: .07, ease: 'power1.in' }, at - .07); tl.to('#flash', { opacity: 0, duration: .45, ease: 'power2.out' }, at); });
+      // lente poussée dans chaque plan
+      [['#v0', 4], ['#v1', 8], ['#v2', 12]].forEach(([id, at]) => tl.fromTo(id, { scale: 1.0 }, { scale: 1.08, duration: 4, ease: 'none' }, at));
+      // final
+      tl.fromTo('#brand .ch', { opacity: 0, y: 30, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: E, stagger: { each: .06, from: 'center' } }, 16.9);
+      tl.fromTo('#line', { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: .8, duration: .9, ease: E }, 17.4);
+      tl.fromTo('#tag', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8, ease: E }, 17.7);
+      tl.fromTo('#disc', { opacity: 0 }, { opacity: 1, duration: .6 }, 18.2);
+      tl.to(['#brand', '#tag', '#line', '#disc'], { opacity: 0, duration: .45, ease: 'power1.in' }, 20.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+    <script type="module">
+      import { renderAt, ready } from './assets/scene.js';
+      let last = 0, built = false;
+      window.addEventListener('hf-seek', (e) => {
+        last = e.detail.time;
+        if (built) renderAt(last);
+        else if (e.detail.waitUntil) e.detail.waitUntil(ready.then(() => renderAt(last)));
+      });
+      ready.then(() => { built = true; renderAt(last); window.__threeResolve(); });
+    </script>
+  </body>
+</html>
