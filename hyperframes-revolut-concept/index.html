@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-700-normal.woff2'); font-weight: 700; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-800-normal.woff2'); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f3f1ec; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; color: #0d0f14; background: #f3f1ec; font-family: 'Inter', sans-serif; }
+      .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      :root { --b: #2f5bff; --v: #7b3ff2; --ink: #0d0f14; --grad: linear-gradient(120deg, #2f5bff 0%, #6a4cff 55%, #a44bff 100%); }
+
+      /* papier pointillé */
+      #bg { z-index: 0; background-color: #f3f1ec; background-image: radial-gradient(circle, rgba(13,15,20,.13) 1.6px, rgba(0,0,0,0) 2px); background-size: 34px 34px; }
+      #vig { z-index: 1; background: radial-gradient(75% 75% at 50% 50%, rgba(243,241,236,0) 55%, rgba(214,210,200,.55) 100%); }
+
+      /* ---------- S1 : croquis */
+      #s1 { z-index: 3; perspective: 2200px; }
+      #w1 { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      #sk { position: absolute; left: 0; top: 0; }
+      #sk path, #sk line, #sk text { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .pen { position: absolute; left: 0; top: 0; width: 560px; height: 34px; margin-top: -17px; transform-origin: 0 50%; }
+      .pen .bd { position: absolute; left: 70px; top: 0; width: 490px; height: 34px; border-radius: 0 17px 17px 0; background: linear-gradient(180deg, #8ea6ff 0%, #2f5bff 45%, #1b33b8 100%); box-shadow: 0 18px 30px rgba(20,30,80,.25); }
+      .pen.p2 .bd { background: linear-gradient(180deg, #c7a6ff 0%, #7b3ff2 45%, #4a1fb0 100%); }
+      .pen .cn { position: absolute; left: 0; top: 0; width: 72px; height: 34px; clip-path: polygon(0 50%, 100% 0, 100% 100%); background: linear-gradient(180deg, #f6e3c8, #d9b88c); }
+      .pen .lead { position: absolute; left: 0; top: 13px; width: 16px; height: 8px; clip-path: polygon(0 50%, 100% 0, 100% 100%); background: #1b1d24; }
+      .cf { position: absolute; border-radius: 3px; }
+
+      /* ---------- S2 : écran verrouillé + ondes */
+      #s2 { z-index: 4; perspective: 2400px; }
+      #w2 { position: absolute; inset: 0; transform-origin: 50% 52%; }
+      .rip { position: absolute; left: 960px; top: 540px; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; transform: scale(0); }
+      .phone { position: absolute; border-radius: 66px; background: linear-gradient(150deg, #3b3e48 0%, #0f1015 45%, #2b2d35 100%); box-shadow: 0 70px 120px rgba(20,24,50,.35), 0 20px 40px rgba(20,24,50,.25), inset 0 0 0 2px rgba(255,255,255,.18); transform-style: preserve-3d; }
+      .phone .scr { position: absolute; left: 12px; top: 12px; right: 12px; bottom: 12px; border-radius: 55px; overflow: hidden; }
+      .isl { position: absolute; left: 50%; top: 14px; width: 112px; height: 32px; margin-left: -56px; border-radius: 18px; background: #000; z-index: 9; }
+      .sbar { position: absolute; left: 34px; right: 30px; top: 18px; height: 24px; font: 700 17px 'Inter'; z-index: 8; }
+      .sbar .bat { position: absolute; right: 0; top: 4px; width: 34px; height: 15px; border-radius: 4px; border: 2px solid currentColor; opacity: .85; }
+      #ph1 { left: 750px; top: 110px; width: 420px; height: 860px; opacity: 0; }
+      #lock { background: radial-gradient(70% 45% at 30% 30%, #8a5cff 0%, rgba(138,92,255,0) 70%), radial-gradient(60% 50% at 80% 75%, #ff7ac2 0%, rgba(255,122,194,0) 70%), linear-gradient(170deg, #1a2fd0 0%, #3a2bd8 45%, #6b2fe0 100%); color: #fff; }
+      #lkDate { position: absolute; left: 0; right: 0; top: 92px; text-align: center; font: 500 21px 'Inter'; opacity: .9; }
+      #lkTime { position: absolute; left: 0; right: 0; top: 112px; text-align: center; font: 700 118px 'Inter'; letter-spacing: -4px; }
+      #notif { position: absolute; left: 690px; top: 520px; width: 540px; height: 132px; border-radius: 34px; background: rgba(255,255,255,.86); box-shadow: 0 40px 80px rgba(30,30,80,.28), inset 0 0 0 1px rgba(255,255,255,.9); opacity: 0; z-index: 6; }
+      .appic { position: absolute; width: 64px; height: 64px; border-radius: 17px; background: #0d0f14; color: #fff; font: 800 38px 'Inter'; text-align: center; line-height: 64px; }
+      #notif .appic { left: 24px; top: 34px; }
+      #notif .t1 { position: absolute; left: 108px; top: 26px; font: 700 23px 'Inter'; }
+      #notif .t0 { position: absolute; right: 26px; top: 28px; font: 500 18px 'Inter'; color: #6b6f7a; }
+      #notif .t2 { position: absolute; left: 108px; top: 58px; font: 500 21px 'Inter'; color: #2b2e37; }
+      #notif .t3 { position: absolute; left: 108px; top: 88px; font: 700 21px 'Inter'; color: var(--b); }
+
+      /* bande de transition */
+      #swipe { z-index: 12; }
+
+      /* ---------- S3 : appli + rubans */
+      #s3 { z-index: 5; perspective: 2000px; }
+      #rb3, #rf3 { position: absolute; left: 0; top: 0; }
+      #ph2 { left: 750px; top: 100px; width: 420px; height: 870px; }
+      #home { background: #f5f6fa; color: var(--ink); }
+      #home .hdr { position: absolute; left: 24px; right: 24px; top: 58px; height: 44px; }
+      #home .av { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #ffb36b, #ff6f91); }
+      #home .se { position: absolute; left: 56px; right: 52px; top: 2px; height: 40px; border-radius: 20px; background: #e6e8ef; font: 500 17px 'Inter'; color: #7b7f8a; padding: 10px 0 0 18px; }
+      #home .bl { position: absolute; right: 0; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #e6e8ef; }
+      #hero { position: absolute; left: 0; right: 0; top: 112px; height: 300px; background: radial-gradient(80% 70% at 50% 30%, #5a7bff 0%, #3346e6 50%, #2a2fc4 100%); color: #fff; text-align: center; }
+      #hero .lb { margin-top: 42px; font: 500 19px 'Inter'; opacity: .85; }
+      #bal { margin-top: 6px; font: 800 58px 'Inter'; letter-spacing: -2px; }
+      #hero .acc { display: inline-block; margin-top: 12px; padding: 8px 20px; border-radius: 20px; background: rgba(255,255,255,.2); font: 700 17px 'Inter'; }
+      #acts { position: absolute; left: 22px; right: 22px; top: 380px; height: 110px; }
+      .act { position: absolute; top: 0; width: 88px; text-align: center; font: 600 15px 'Inter'; color: #3b3f4a; }
+      .act i { display: block; margin: 0 auto 8px; width: 62px; height: 62px; border-radius: 50%; background: #fff; box-shadow: 0 8px 18px rgba(40,50,90,.14); position: relative; }
+      .act i svg { position: absolute; left: 17px; top: 17px; }
+      #txs { position: absolute; left: 18px; right: 18px; top: 510px; height: 330px; border-radius: 26px; background: #fff; box-shadow: 0 10px 26px rgba(40,50,90,.08); }
+      .tx { position: absolute; left: 18px; right: 18px; height: 66px; }
+      .tx .ic { position: absolute; left: 0; top: 10px; width: 46px; height: 46px; border-radius: 50%; }
+      .tx .n { position: absolute; left: 60px; top: 12px; font: 700 18px 'Inter'; }
+      .tx .d { position: absolute; left: 60px; top: 36px; font: 500 15px 'Inter'; color: #8a8e99; }
+      .tx .m { position: absolute; right: 0; top: 20px; font: 700 18px 'Inter'; }
+      .tx .m.p { color: #10a35a; }
+
+      /* ---------- S4 : carte */
+      #s4 { z-index: 6; perspective: 1800px; }
+      #rb4, #rf4 { position: absolute; left: 0; top: 0; }
+      #cardW { position: absolute; left: 330px; top: 352px; width: 600px; height: 378px; transform-style: preserve-3d; }
+      .face { position: absolute; inset: 0; border-radius: 30px; backface-visibility: hidden; overflow: hidden; }
+      #cFront { background: linear-gradient(135deg, #1b1e2a 0%, #2c3150 40%, #3b2f8f 75%, #6a4cff 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); color: #fff; }
+      #cBack { transform: rotateY(180deg); background: linear-gradient(135deg, #2a2f4a 0%, #171a26 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+      #cBack .strip { position: absolute; left: 0; right: 0; top: 56px; height: 70px; background: #0a0b10; }
+      #sheen { position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.35), rgba(255,255,255,0)); transform: rotate(20deg); }
+      .chip { position: absolute; left: 48px; top: 140px; width: 78px; height: 58px; border-radius: 12px; background: linear-gradient(135deg, #f4dca0, #c9a45a 60%, #f0d79a); }
+      #cFront .wm { position: absolute; left: 48px; top: 46px; font: 800 40px 'Inter'; letter-spacing: -1px; }
+      #cFront .num { position: absolute; left: 48px; bottom: 44px; font: 600 26px 'Inter'; letter-spacing: 4px; opacity: .9; }
+      #cFront .ctl { position: absolute; right: 48px; top: 50px; }
+      #cFront .vs { position: absolute; right: 44px; bottom: 40px; font: 600 26px 'Inter'; opacity: .95; }
+      .coin { position: absolute; left: 0; top: 0; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e8ebf7 60%, #c9cfe6 100%); box-shadow: 0 18px 30px rgba(30,40,90,.22), inset 0 0 0 4px rgba(47,91,255,.25); text-align: center; font: 800 44px/96px 'Inter'; color: var(--b); }
+      #kt { position: absolute; left: 1170px; top: 330px; width: 720px; }
+      #kt .a { font: 600 48px 'Inter'; color: var(--b); }
+      .bigw { font: 800 138px/1 'Inter'; letter-spacing: -5px; color: var(--ink); white-space: nowrap; overflow: hidden; padding: 8px 0 18px; }
+      .bigw span { display: inline-block; }
+      .bigw .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+      /* ---------- S5 : envoyer */
+      #s5 { z-index: 7; perspective: 1600px; perspective-origin: 50% 0%; }
+      #ph3 { left: 590px; top: 300px; width: 740px; height: 1500px; border-radius: 110px; transform-origin: 50% 0%; }
+      #ph3 .scr { border-radius: 96px; left: 18px; top: 18px; right: 18px; bottom: 18px; }
+      #ph3 .isl { width: 190px; height: 54px; margin-left: -95px; top: 24px; border-radius: 28px; }
+      #send { background: #f5f6fa; color: var(--ink); }
+      #send .ttl { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font: 700 34px 'Inter'; }
+      #send .to { position: absolute; left: 50%; top: 178px; width: 300px; margin-left: -150px; height: 66px; border-radius: 33px; background: #fff; box-shadow: 0 8px 20px rgba(40,50,90,.1); font: 700 26px/66px 'Inter'; padding-left: 82px; }
+      #send .to i { position: absolute; left: 10px; top: 9px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #7bd3ff, #6a4cff); }
+      #amt { position: absolute; left: 0; right: 0; top: 280px; text-align: center; font: 800 120px 'Inter'; letter-spacing: -4px; }
+      #sendBtn { position: absolute; left: 70px; right: 70px; top: 460px; height: 96px; border-radius: 48px; background: var(--b); color: #fff; text-align: center; font: 700 34px/96px 'Inter'; box-shadow: 0 18px 36px rgba(47,91,255,.35); overflow: hidden; }
+      #tapR { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); }
+      #ok { position: absolute; left: 600px; top: 150px; width: 720px; height: 170px; border-radius: 44px; background: var(--grad); color: #fff; box-shadow: 0 50px 90px rgba(60,50,180,.35); opacity: 0; z-index: 9; }
+      #ok .ck { position: absolute; left: 36px; top: 40px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.22); }
+      #ok .ck svg { position: absolute; left: 21px; top: 23px; }
+      #ok .a { position: absolute; left: 150px; top: 38px; font: 800 44px 'Inter'; letter-spacing: -1px; }
+      #ok .b { position: absolute; left: 150px; top: 98px; font: 500 28px 'Inter'; opacity: .9; }
+
+      /* ---------- S6 : « Pensé pour » */
+      #s6 { z-index: 8; }
+      #pp { position: absolute; left: 0; top: 500px; width: 1920px; height: 90px; }
+      #pp .l { position: absolute; right: 1010px; top: 4px; font: 500 64px 'Inter'; color: #5d616c; white-space: nowrap; }
+      #ico { position: absolute; left: 930px; top: 0; width: 88px; height: 88px; border-radius: 50%; background: var(--grad); box-shadow: 0 14px 30px rgba(70,60,220,.3); }
+      #ico svg { position: absolute; left: 22px; top: 22px; opacity: 0; }
+      #words { position: absolute; left: 1040px; top: -6px; width: 600px; height: 100px; overflow: hidden; }
+      #words div { position: absolute; left: 0; top: 4px; font: 800 72px 'Inter'; letter-spacing: -2px; color: var(--b); white-space: nowrap; opacity: 0; }
+
+      /* ---------- S7 : signature */
+      #s7 { z-index: 9; }
+      .ring { position: absolute; left: 960px; top: 470px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 2px solid rgba(47,91,255,.22); transform: scale(0); }
+      #wm { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font: 800 200px/1 'Inter'; letter-spacing: -8px; color: var(--ink); padding: 10px 0 30px; overflow: hidden; }
+      #wm span { display: inline-block; }
+      #ul { position: absolute; left: 760px; top: 600px; width: 400px; height: 8px; border-radius: 4px; background: var(--grad); transform-origin: 0 50%; }
+      #tag { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font: 500 46px 'Inter'; color: #3d414c; opacity: 0; }
+      #disc { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font: 600 28px 'Inter'; letter-spacing: 4px; color: #565a65; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="18" data-width="1920" data-height="1080">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="18" data-track-index="20"></audio>
+      <div id="bg" class="full" data-layout-ignore></div>
+      <div id="vig" class="full" data-layout-ignore></div>
+
+      <!-- S1 0–2,75 : deux stylos dessinent le téléphone -->
+      <div id="s1" class="full clip" data-start="0" data-duration="2.75" data-track-index="1" data-layout-ignore>
+        <div id="w1">
+          <div id="cfs"></div>
+          <svg id="sk" width="1920" height="1080" viewBox="0 0 1920 1080">
+            <line id="g1" x1="120" y1="1040" x2="1820" y2="60" stroke="#ff7a59" stroke-width="5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <line id="g2" x1="60" y1="300" x2="1860" y2="820" stroke="#2f5bff" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity=".55" />
+            <path id="o1b" d="M966,116 H1110 Q1176,116 1176,180 V900 Q1176,976 1110,976 H816 Q744,976 744,900 V180 Q744,104 816,104 Z" stroke="#9fb3ff" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <path id="o1" d="M960,110 H1106 Q1170,110 1170,174 V906 Q1170,970 1106,970 H814 Q750,970 750,906 V174 Q750,110 814,110 Z" stroke="#2f5bff" stroke-width="7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <path id="o2" d="M912,140 H1008" stroke="#2f5bff" stroke-width="7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+            <text id="skT" x="960" y="330" text-anchor="middle" font-family="Inter" font-weight="700" font-size="128" letter-spacing="-4" stroke="#7b3ff2" stroke-width="4" stroke-dasharray="900" stroke-dashoffset="900">17:30</text>
+          </svg>
+          <div id="pen1" class="pen"><div class="bd"></div><div class="cn"></div><div class="lead"></div></div>
+          <div id="pen2" class="pen p2"><div class="bd"></div><div class="cn"></div><div class="lead"></div></div>
+        </div>
+      </div>
+
+      <!-- S2 2,6–4,85 : écran verrouillé, notification, ondes -->
+      <div id="s2" class="full clip" data-start="2.6" data-duration="2.25" data-track-index="2" data-layout-ignore>
+        <div id="w2">
+          <div class="rip" style="background: radial-gradient(circle, #e6ebff 0%, #dfe5ff 100%)"></div>
+          <div class="rip" style="background: radial-gradient(circle, #c2cdff 0%, #b5c3ff 100%)"></div>
+          <div class="rip" style="background: radial-gradient(circle, #8aa0ff 0%, #7d94ff 100%)"></div>
+          <div class="rip" style="background: radial-gradient(circle, #5a74ff 0%, #4d69ff 100%)"></div>
+          <div class="rip" style="background: radial-gradient(circle, #2f5bff 0%, #2a4ff0 100%)"></div>
+          <div id="ph1" class="phone">
+            <div class="scr" id="lock">
+              <div class="isl"></div>
+              <div class="sbar"><span>Orange</span><div class="bat"></div></div>
+              <div id="lkDate">vendredi 20 décembre</div>
+              <div id="lkTime">17:30</div>
+            </div>
+          </div>
+          <div id="notif">
+            <div class="appic">R</div>
+            <div class="t1">Revolut</div><div class="t0">maintenant</div>
+            <div class="t2">Paiement reçu de Léa</div>
+            <div class="t3">+ 25,00 €</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S3 4,8–7,65 : l'appli, rubans autour -->
+      <div id="s3" class="full clip" data-start="4.8" data-duration="2.85" data-track-index="3" data-layout-ignore>
+        <svg id="rb3" width="1920" height="1080" viewBox="0 0 1920 1080">
+          <path class="rib" d="M180,820 C520,220 1380,120 1700,420" stroke="url(#gB)" stroke-width="96" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+          <path class="rib hl" d="M180,820 C520,220 1380,120 1700,420" stroke="#fff" stroke-opacity=".35" stroke-width="22" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+          <path class="rib" d="M1780,860 C1500,640 1300,980 960,760" stroke="#ffffff" stroke-width="60" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        </svg>
+        <div id="ph2" class="phone">
+          <div class="scr" id="home">
+            <div class="isl"></div>
+            <div class="sbar"><span>17:31</span><div class="bat"></div></div>
+            <div class="hdr"><div class="av"></div><div class="se">Rechercher</div><div class="bl"></div></div>
+            <div id="hero"><div class="lb">Compte principal · EUR</div><div id="bal">0,00 €</div><div class="acc">Comptes</div></div>
+            <div id="acts">
+              <div class="act" style="left:0"><i><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 5v18M5 14h18" stroke="#2f5bff" stroke-width="3.2" stroke-linecap="round" /></svg></i>Ajouter</div>
+              <div class="act" style="left:96px"><i><svg width="28" height="28" viewBox="0 0 28 28"><path d="M6 14h15M15 7l7 7-7 7" stroke="#2f5bff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></i>Envoyer</div>
+              <div class="act" style="left:192px"><i><svg width="28" height="28" viewBox="0 0 28 28"><path d="M6 10h15l-4-4M22 18H7l4 4" stroke="#2f5bff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></i>Échanger</div>
+              <div class="act" style="left:288px"><i><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="7" cy="14" r="2.4" fill="#2f5bff" /><circle cx="14" cy="14" r="2.4" fill="#2f5bff" /><circle cx="21" cy="14" r="2.4" fill="#2f5bff" /></svg></i>Plus</div>
+            </div>
+            <div id="txs">
+              <div class="tx" style="top:14px"><div class="ic" style="background:#ffe3c9"></div><div class="n">Café Lumière</div><div class="d">Aujourd'hui, 08:42</div><div class="m">−3,80 €</div></div>
+              <div class="tx" style="top:92px"><div class="ic" style="background:linear-gradient(135deg,#ffb36b,#ff6f91)"></div><div class="n">Léa</div><div class="d">Aujourd'hui, 17:30</div><div class="m p">+25,00 €</div></div>
+              <div class="tx" style="top:170px"><div class="ic" style="background:#d9e2ff"></div><div class="n">Train Paris–Lyon</div><div class="d">Hier, 19:05</div><div class="m">−49,00 €</div></div>
+              <div class="tx" style="top:248px"><div class="ic" style="background:#e3d6ff"></div><div class="n">Coffre Voyage</div><div class="d">Hier, 09:00</div><div class="m">−100,00 €</div></div>
+            </div>
+          </div>
+        </div>
+        <svg id="rf3" width="1920" height="1080" viewBox="0 0 1920 1080">
+          <path class="rib" d="M1700,420 C1880,720 1420,1010 900,930 C520,870 260,640 420,380" stroke="url(#gB)" stroke-width="96" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+          <path class="rib hl" d="M1700,420 C1880,720 1420,1010 900,930 C520,870 260,640 420,380" stroke="#fff" stroke-opacity=".35" stroke-width="22" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+          <path class="rib" d="M120,180 C420,120 560,420 760,330" stroke="url(#gV)" stroke-width="54" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        </svg>
+      </div>
+
+      <!-- S4 7,6–10,25 : la carte + « sans frontières » -->
+      <div id="s4" class="full clip" data-start="7.6" data-duration="2.65" data-track-index="4" data-layout-ignore>
+        <svg id="rb4" width="1920" height="1080" viewBox="0 0 1920 1080">
+          <path class="rib4" d="M60,700 C300,260 900,180 1060,420" stroke="url(#gV)" stroke-width="80" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        </svg>
+        <div id="orbit" style="position:absolute;left:630px;top:541px;width:0;height:0">
+          <div class="coin" data-a="0">€</div><div class="coin" data-a="72">$</div><div class="coin" data-a="144">£</div><div class="coin" data-a="216">¥</div><div class="coin" data-a="288">₣</div>
+        </div>
+        <div id="cardW">
+          <div class="face" id="cFront">
+            <div class="wm">Revolut</div>
+            <svg class="ctl" width="40" height="44" viewBox="0 0 40 44"><path d="M8 8c8 8 8 20 0 28M17 4c11 11 11 25 0 36M26 0c14 14 14 30 0 44" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".85" /></svg>
+            <div class="chip"></div>
+            <div class="num">•••• 4821</div>
+            <div class="vs">debit</div>
+            <div id="sheen"></div>
+          </div>
+          <div class="face" id="cBack"><div class="strip"></div></div>
+        </div>
+        <svg id="rf4" width="1920" height="1080" viewBox="0 0 1920 1080">
+          <path class="rib4" d="M1060,420 C1180,640 900,900 520,860 C300,840 180,760 140,640" stroke="url(#gV)" stroke-width="80" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        </svg>
+        <div id="kt">
+          <div class="a" id="ktA">Un compte</div>
+          <div class="bigw" id="kw1"><span>s</span><span>a</span><span>n</span><span>s</span></div>
+          <div class="bigw" id="kw2"><span class="g">f</span><span class="g">r</span><span class="g">o</span><span class="g">n</span><span class="g">t</span><span class="g">i</span><span class="g">è</span><span class="g">r</span><span class="g">e</span><span class="g">s</span><span class="g">.</span></div>
+        </div>
+      </div>
+
+      <!-- S5 10,2–12,85 : envoyer de l'argent, la bannière sort de l'écran -->
+      <div id="s5" class="full clip" data-start="10.2" data-duration="2.65" data-track-index="5" data-layout-ignore>
+        <div id="ph3" class="phone">
+          <div class="scr" id="send">
+            <div class="isl"></div>
+            <div class="ttl">Envoyer</div>
+            <div class="to"><i></i>Léa M.</div>
+            <div id="amt">0 €</div>
+            <div id="sendBtn">Envoyer<div id="tapR"></div></div>
+          </div>
+        </div>
+        <div id="ok">
+          <div class="ck"><svg width="48" height="44" viewBox="0 0 48 44"><path d="M6 23l12 12L42 9" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div class="a">Virement envoyé</div>
+          <div class="b">50,00 € à Léa · à l'instant</div>
+        </div>
+      </div>
+
+      <!-- S6 12,8–15,45 : « Pensé pour … » -->
+      <div id="s6" class="full clip" data-start="12.8" data-duration="2.65" data-track-index="6">
+        <div id="pp">
+          <div class="l">Pensé pour</div>
+          <div id="ico">
+            <svg id="i1" width="44" height="44" viewBox="0 0 44 44"><path d="M4 26l36-14-8 26-9-9-7 9v-11z" fill="#fff" /></svg>
+            <svg id="i2" width="44" height="44" viewBox="0 0 44 44"><rect x="5" y="14" width="34" height="24" rx="6" fill="#fff" /><path d="M14 14V9a8 8 0 0 1 16 0v5" stroke="#fff" stroke-width="4" fill="none" /></svg>
+            <svg id="i3" width="44" height="44" viewBox="0 0 44 44"><rect x="3" y="9" width="38" height="26" rx="5" fill="#fff" /><rect x="3" y="15" width="38" height="5" fill="#6a4cff" /></svg>
+            <svg id="i4" width="44" height="44" viewBox="0 0 44 44"><path d="M6 22h28M24 11l11 11-11 11" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </div>
+          <div id="words"><div id="w_1">voyager</div><div id="w_2">épargner</div><div id="w_3">payer</div><div id="w_4">envoyer</div></div>
+        </div>
+      </div>
+
+      <!-- S7 15,4–18 : signature -->
+      <div id="s7" class="full clip" data-start="15.4" data-duration="2.6" data-track-index="7">
+        <div class="ring" data-layout-ignore></div><div class="ring" data-layout-ignore></div><div class="ring" data-layout-ignore></div>
+        <div id="wm"><span>R</span><span>e</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span></div>
+        <div id="ul"></div>
+        <div id="tag">Ton argent, sans frontières.</div>
+        <div id="disc">CONCEPT MOTION DESIGN · NON AFFILIÉ À REVOLUT</div>
+      </div>
+
+      <svg id="swipe" class="full clip" width="1920" height="1080" viewBox="0 0 1920 1080" data-start="0" data-duration="18" data-track-index="10" data-layout-ignore>
+          <defs>
+            <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5bff" /><stop offset="1" stop-color="#7b3ff2" /></linearGradient>
+            <linearGradient id="gV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b3ff2" /><stop offset="1" stop-color="#c06bff" /></linearGradient>
+          </defs>
+        <path id="sw1" d="M-300,1300 C400,600 1300,500 2300,-200" stroke="url(#gB)" stroke-width="760" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="sw2" d="M2300,1200 C1500,700 600,600 -400,-100" stroke="#ffffff" stroke-width="900" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      </svg>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
+      const tl = gsap.timeline({ paused: true });
+      const E = 'power3.out';
+
+      // pseudo-aléatoire déterministe
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+      // ------------- S1 croquis
+      const cols = ['#2f5bff', '#7b3ff2', '#0d0f14', '#ff7a59', '#bfcbff', '#c7a6ff'];
+      for (let i = 0; i < 26; i++) {
+        const d = document.createElement('div'); d.className = 'cf';
+        const w = 16 + rnd() * 34, h = 9 + rnd() * 10;
+        Object.assign(d.style, { width: w + 'px', height: h + 'px', background: cols[i % cols.length], left: (960 - w / 2) + 'px', top: (540 - h / 2) + 'px', opacity: 0 });
+        $('#cfs').appendChild(d);
+        const a = rnd() * Math.PI * 2, r = 380 + rnd() * 700, at = 0.15 + rnd() * 1.6;
+        tl.fromTo(d, { x: Math.cos(a) * 140, y: Math.sin(a) * 90, rotation: rnd() * 180, opacity: 0 },
+          { x: Math.cos(a) * r, y: Math.sin(a) * r * 0.62, rotation: '+=' + (200 + rnd() * 300), opacity: 1, duration: 1.1, ease: 'power2.out' }, at);
+        tl.to(d, { opacity: 0, duration: .25, overwrite: 'auto' }, Math.min(at + 0.85, 2.45));
+      }
+      tl.fromTo('#w1', { scale: 1.32, rotation: -9, y: 30 }, { scale: 1, rotation: 0, y: 0, duration: 2.75, ease: 'power2.inOut' }, 0);
+      tl.to('#g1', { strokeDashoffset: 0, duration: .6, ease: 'power2.inOut' }, 0.05);
+      tl.to('#g2', { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut' }, 0.35);
+      tl.to('#o1', { strokeDashoffset: 0, duration: 1.6, ease: 'none' }, 0.5);
+      tl.to('#o1b', { strokeDashoffset: 0, duration: 1.4, ease: 'power1.inOut' }, 0.7);
+      tl.to('#o2', { strokeDashoffset: 0, duration: .25, ease: 'none' }, 2.05);
+      tl.to('#skT', { strokeDashoffset: 0, duration: 1.2, ease: 'power1.inOut' }, 0.95);
+      tl.to(['#g1', '#g2'], { opacity: 0, duration: .4 }, 1.9);
+      // stylo 1 : suit le contour du téléphone
+      gsap.set('#pen1', { x: 1500, y: -200, rotation: -32 });
+      tl.to('#pen1', { x: 960, y: 110, duration: .5, ease: 'power3.out' }, 0);
+      tl.to('#pen1', { keyframes: [
+        { x: 1170, y: 110, duration: .131 }, { x: 1170, y: 970, duration: .5375 }, { x: 750, y: 970, duration: .2625 },
+        { x: 750, y: 110, duration: .5375 }, { x: 960, y: 110, duration: .131 }], ease: 'none' }, 0.5);
+      tl.to('#pen1', { x: 2200, y: -500, rotation: -50, duration: .45, ease: 'power3.in' }, 2.15);
+      // stylo 2 : lignes guides puis 17:30
+      gsap.set('#pen2', { x: -300, y: 1200, rotation: 24 });
+      tl.to('#pen2', { x: 900, y: 570, duration: .62, ease: 'power2.inOut' }, 0.05);
+      tl.to('#pen2', { keyframes: [
+        { x: 840, y: 260, duration: .3 }, { x: 880, y: 320, duration: .2 }, { x: 930, y: 250, duration: .2 }, { x: 975, y: 330, duration: .2 },
+        { x: 1020, y: 250, duration: .2 }, { x: 1080, y: 320, duration: .2 }, { x: 1060, y: 260, duration: .15 }], ease: 'sine.inOut' }, 0.7);
+      tl.to('#pen2', { x: -500, y: 1400, rotation: 50, duration: .45, ease: 'power3.in' }, 2.2);
+
+      // ------------- S2
+      tl.fromTo('#ph1', { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: .35, ease: E }, 2.6);
+      tl.fromTo('#lkTime', { scale: .85, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)' }, 2.7);
+      $$('.rip').forEach((r, i) => {
+        const s = [1.25, .98, .74, .52, .32][i];
+        tl.fromTo(r, { scale: 0 }, { scale: s, duration: .9, ease: 'expo.out' }, 2.75 + i * .07);
+        tl.to(r, { scale: s * 1.06, duration: .3, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 3.7 + i * .05);
+      });
+      tl.fromTo('#notif', { opacity: 0, y: -160, scale: .7 }, { opacity: 1, y: 0, scale: 1.12, duration: .55, ease: 'back.out(1.8)' }, 3.15);
+      tl.to('#notif', { scale: 1.06, duration: 1.0, ease: 'sine.inOut' }, 3.7);
+      tl.fromTo('#w2', { rotation: 4, scale: 1.06 }, { rotation: -2, scale: 1, duration: 1.9, ease: 'power2.out' }, 2.6);
+      tl.to('#w2', { scale: 1.7, rotation: -14, duration: .3, ease: 'power3.in' }, 4.55);
+
+      // transitions plein cadre
+      tl.to('#sw1', { strokeDashoffset: 0, duration: .32, ease: 'power3.in' }, 4.5);
+      tl.to('#sw1', { strokeDashoffset: -1, duration: .35, ease: 'power3.out' }, 4.82);
+
+      // ------------- S3
+      tl.fromTo('#ph2', { rotationY: -38, rotationX: 14, rotationZ: -10, y: 160, scale: .86 }, { rotationY: -14, rotationX: 8, rotationZ: -4, y: 0, scale: 1, duration: .9, ease: E }, 4.8);
+      tl.to('#ph2', { rotationY: 12, rotationX: 4, rotationZ: 3, duration: 1.6, ease: 'sine.inOut' }, 5.7);
+      tl.to('#s3 .rib', { strokeDashoffset: 0, duration: .85, ease: 'power2.inOut', stagger: .06 }, 4.95);
+      tl.fromTo(['#rb3', '#rf3'], { rotation: -4, scale: 1.05, transformOrigin: '50% 50%' }, { rotation: 5, scale: 1, duration: 2.8, ease: 'sine.inOut' }, 4.85);
+      const bal = { v: 0 };
+      tl.to(bal, { v: 2450.8, duration: .9, ease: 'power3.out', onUpdate: () => { $('#bal').textContent = bal.v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; } }, 5.05);
+      tl.fromTo('.act', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'back.out(2)', stagger: .06 }, 5.25);
+      tl.fromTo('.tx', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: E, stagger: .08 }, 5.45);
+      tl.to('#ph2', { x: 900, rotationY: 70, duration: .35, ease: 'power3.in' }, 7.3);
+      tl.to('#sw2', { strokeDashoffset: 0, duration: .3, ease: 'power3.in' }, 7.32);
+      tl.to('#sw2', { strokeDashoffset: -1, duration: .35, ease: 'power3.out' }, 7.62);
+
+      // ------------- S4
+      tl.fromTo('#cardW', { rotationY: -200, rotationX: 24, rotationZ: -14, scale: .6 }, { rotationY: -18, rotationX: 12, rotationZ: -6, scale: 1, duration: 1.1, ease: 'power3.out' }, 7.6);
+      tl.to('#cardW', { rotationY: 14, rotationX: 6, rotationZ: -2, duration: 1.2, ease: 'sine.inOut' }, 8.7);
+      tl.fromTo('#sheen', { x: 0 }, { x: 1100, duration: .9, ease: 'power2.inOut' }, 8.5);
+      tl.to('.rib4', { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut', stagger: .1 }, 7.7);
+      $$('.coin').forEach((c, i) => {
+        const a0 = +c.dataset.a, o = { a: a0 - 120 };
+        const place = () => { const r = o.a * Math.PI / 180; gsap.set(c, { x: Math.cos(r) * 400, y: Math.sin(r) * 230, scale: .75 + .35 * (Math.sin(r) + 1) / 2, zIndex: Math.sin(r) > 0 ? 3 : 0 }); };
+        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .25 }, 7.8 + i * .06);
+        tl.to(o, { a: a0 + 60, duration: 2.4, ease: 'power2.out', onUpdate: place }, 7.7);
+      });
+      tl.fromTo('#ktA', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: E }, 7.9);
+      tl.fromTo('#kw1 span', { yPercent: 110 }, { yPercent: 0, duration: .5, ease: 'back.out(1.6)', stagger: .04 }, 8.05);
+      tl.fromTo('#kw2 span', { yPercent: 110 }, { yPercent: 0, duration: .55, ease: 'back.out(1.6)', stagger: .035 }, 8.3);
+      tl.to('#cardW', { rotationY: 380, scale: 2.6, x: 330, opacity: 0, duration: .4, ease: 'power3.in' }, 9.9);
+      tl.to('#kt', { x: 200, opacity: 0, duration: .3, ease: 'power2.in' }, 9.95);
+      tl.to('.coin', { scale: 0, duration: .25, ease: 'power2.in' }, 9.95);
+
+      // ------------- S5
+      tl.fromTo('#ph3', { y: 900, rotationX: 55 }, { y: 0, rotationX: 34, duration: .6, ease: E }, 10.2);
+      tl.to('#ph3', { rotationX: 26, duration: 1.6, ease: 'sine.inOut' }, 10.8);
+      const am = { v: 0 };
+      tl.to(am, { v: 50, duration: .5, ease: 'steps(5)', onUpdate: () => { $('#amt').textContent = Math.round(am.v) + ' €'; } }, 10.55);
+      tl.fromTo('#amt', { scale: .9 }, { scale: 1, duration: .3, ease: 'back.out(3)' }, 11.05);
+      tl.fromTo('#tapR', { scale: 0, opacity: 1 }, { scale: 6, opacity: 0, duration: .5, ease: 'power2.out' }, 11.2);
+      tl.to('#sendBtn', { scale: .94, duration: .08, yoyo: true, repeat: 1 }, 11.2);
+      tl.fromTo('#ok', { opacity: 0, y: 260, scale: .6, rotationX: 40 }, { opacity: 1, y: 0, scale: 1.08, rotationX: 0, duration: .55, ease: 'back.out(1.7)' }, 11.35);
+      tl.to('#ok', { scale: 1.02, duration: .8, ease: 'sine.inOut' }, 11.9);
+      tl.to(['#ph3', '#ok'], { y: 1100, duration: .4, ease: 'power3.in', stagger: .05 }, 12.4);
+
+      // ------------- S6
+      tl.fromTo('#pp .l', { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: E }, 12.85);
+      tl.fromTo('#ico', { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: .5, ease: 'back.out(2)' }, 12.95);
+      const sw = [13.05, 13.65, 14.25, 14.85];
+      sw.forEach((at, i) => {
+        const w = '#w_' + (i + 1), ic = '#i' + (i + 1);
+        tl.fromTo(w, { yPercent: 110, opacity: 1 }, { yPercent: 0, opacity: 1, duration: .32, ease: 'back.out(1.6)' }, at);
+        tl.fromTo(ic, { scale: 0, opacity: 1, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: .3, ease: 'back.out(2.5)' }, at);
+        if (i) tl.fromTo('#ico', { scale: 1.18 }, { scale: 1, duration: .3, ease: 'power2.out', immediateRender: false }, at);
+        if (i < 3) { tl.to(w, { yPercent: -110, duration: .25, ease: 'power2.in' }, sw[i + 1] - .1); tl.to(ic, { scale: 0, duration: .15 }, sw[i + 1] - .1); }
+      });
+      tl.to('#pp', { y: -80, opacity: 0, duration: .3, ease: 'power2.in' }, 15.15);
+
+      // ------------- S7
+      tl.fromTo('#wm span', { yPercent: 110 }, { yPercent: 0, duration: .6, ease: 'back.out(1.5)', stagger: .045 }, 15.45);
+      tl.fromTo('#ul', { scaleX: 0 }, { scaleX: 1, duration: .6, ease: 'power3.inOut' }, 15.85);
+      tl.fromTo('#tag', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: E }, 15.75);
+      tl.fromTo('#disc', { opacity: 0 }, { opacity: 1, duration: .4 }, 15.9);
+      $$('.ring').forEach((r, i) => tl.fromTo(r, { scale: .2, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 1.8, ease: 'power2.out' }, 15.45 + i * .3));
+      tl.fromTo('#wm', { scale: 1.06 }, { scale: 1, duration: 2.5, ease: 'power2.out' }, 15.45);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
