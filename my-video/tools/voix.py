@@ -1,4 +1,4 @@
-"""Voix off de la pub « Microclimat » (synthèse Piper, voix libre fr_FR-upmc-medium de rhasspy/piper-voices).
+"""Voix off des pubs GlossbyK. VO=explainer pour la pub explicative (synthèse Piper, voix libre fr_FR-upmc-medium de rhasspy/piper-voices).
 Usage : python3 tools/voix.py <dossier des modèles .onnx>
 Écrit public/audio/vo-<id>.wav (48 kHz mono) et src/pub/vo.json (durées en secondes)."""
 import sys, os, json, wave, io, subprocess
@@ -10,6 +10,18 @@ OUT = os.path.join(ICI, '..', 'public', 'audio')
 os.makedirs(OUT, exist_ok=True)
 
 # id, texte prononcé (orthographe adaptée à la synthèse)
+SERIE = os.environ.get('VO', 'microclimat')
+REPLIQUES_EXPLAINER = [
+    ('e1', "Tu as testé tous les produits anti-frisottis..."),
+    ('e2', "et pourtant, tes cheveux gonflent toujours."),
+    ('e3', "Pourquoi ? Avec l'humidité, l'eau de l'air pénètre dans la fibre... et la fait gonfler."),
+    ('e4', "Mirror 72 H dépose un voile invisible, qui protège la fibre de l'humidité."),
+    ('e5', "Comment l'utiliser ? Un : sur cheveux essorés."),
+    ('e6', "Deux : une noisette, des longueurs aux pointes."),
+    ('e7', "Trois : coiffe comme d'habitude. Il protège jusqu'à 230 degrés."),
+    ('e8', "Résultat : des cheveux lisses et brillants, jusqu'à 72 heures. Même sous la pluie."),
+    ('e9', "Mirror 72 H, par Gloss bi K. La météo n'a plus le dernier mot."),
+]
 REPLIQUES = [
     ('1', "Une heure de breuchingue. Un résultat parfait."),
     ('2', "Puis l'humidité s'invite... et tout gonfle."),
@@ -22,6 +34,8 @@ VITESSE = float(os.environ.get('VITESSE', '1.0'))
 PITCH = .95
 voix = PiperVoice.load(os.path.join(MODELES, 'fr_FR-upmc-medium.onnx'))
 
+if SERIE == 'explainer':
+    REPLIQUES = REPLIQUES_EXPLAINER
 durees = {}
 for rid, texte in REPLIQUES:
     buf = io.BytesIO()
@@ -39,5 +53,5 @@ for rid, texte in REPLIQUES:
     os.remove(src)
     with wave.open(dest) as w:
         durees[rid] = round(w.getnframes() / w.getframerate(), 3)
-json.dump(durees, open(os.path.join(ICI, '..', 'src', 'pub', 'vo.json'), 'w'), indent=1)
+json.dump(durees, open(os.path.join(ICI, '..', 'src', 'explainer' if SERIE == 'explainer' else 'pub', 'vo.json'), 'w'), indent=1)
 print(durees, sum(durees.values()))
