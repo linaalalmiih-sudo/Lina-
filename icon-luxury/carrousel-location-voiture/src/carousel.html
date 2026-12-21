@@ -1,0 +1,101 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Corm;src:url(../../../motion-design-atelier-vision/src/fonts/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Corm;src:url(../../../motion-design-atelier-vision/src/fonts/cormorant-garamond-latin-600-italic.woff2);font-weight:600;font-style:italic}
+@font-face{font-family:Play;src:url(../../../motion-design-atelier-vision/src/fonts/playfair-display-latin-400-italic.woff2);font-style:italic}
+@font-face{font-family:Inter;src:url(../../../motion-design-atelier-vision/src/fonts/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Inter;src:url(../../../motion-design-atelier-vision/src/fonts/Inter-SemiBold.otf);font-weight:600}
+@page{size:1080px 1350px;margin:0}
+body{margin:0;background:#000}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;background:#0b0b0b;color:#f4ecdc;font-family:Inter;break-after:page}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0}
+.gold{background:linear-gradient(180deg,#f6e2a6 0%,#d4ad5c 55%,#9e7a33 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goldbg{background:linear-gradient(135deg,#f3dc9c,#c99a45 60%,#a57c34)}
+.frame{position:absolute;inset:34px;border:1.5px solid rgba(212,173,92,.55);pointer-events:none}
+.brand{position:absolute;top:78px;left:0;right:0;text-align:center}
+.wm{font-family:Corm;font-weight:600;font-size:46px;letter-spacing:14px;margin-top:8px}
+.tag{font-size:17px;letter-spacing:7px;color:#d4ad5c;margin-top:6px}
+.line{width:70px;height:1.5px;background:#d4ad5c;margin:18px auto}
+.h{font-family:Corm;font-style:italic;font-weight:600;line-height:1.02}
+.cap{font-size:20px;letter-spacing:6px;color:#e9dcc2;text-transform:uppercase}
+.page{position:absolute;bottom:62px;right:70px;font-size:18px;letter-spacing:4px;color:#d4ad5c}
+.swipe{position:absolute;bottom:58px;left:70px;font-size:18px;letter-spacing:4px;color:#e9dcc2}
+.price{display:inline-flex;align-items:baseline;gap:14px;padding:22px 40px;color:#1a1306;border-radius:2px}
+</style></head><body>
+<!-- logo redessiné : L à empattement + cloche de service -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".55" stop-color="#d4ad5c"/><stop offset="1" stop-color="#9e7a33"/></linearGradient>
+<symbol id="logo" viewBox="0 0 200 150">
+ <path d="M58 12 L72 12 L72 118 L150 118 L150 130 L46 130 L54 122 Z" fill="url(#g)"/>
+ <path d="M18 136 C70 120 120 60 178 14 C135 58 95 104 40 138 Z" fill="url(#g)"/>
+ <path d="M104 104 C104 78 122 64 140 64 C158 64 176 78 176 104 Z" fill="url(#g)"/>
+ <rect x="98" y="104" width="84" height="7" rx="2" fill="url(#g)"/>
+ <circle cx="140" cy="59" r="5" fill="url(#g)"/>
+</symbol></defs></svg>
+
+<!-- 1. COUVERTURE -->
+<div class="s">
+ <div class="bg" style="background-image:url(p0.jpg);background-size:112%;background-position:center 85%"></div>
+ <div class="shade" style="background:linear-gradient(180deg,rgba(8,8,8,.95) 0%,rgba(8,8,8,.82) 30%,rgba(8,8,8,.35) 46%,rgba(8,8,8,0) 56%,rgba(8,8,8,0) 72%,rgba(8,8,8,.8) 86%,rgba(8,8,8,.96) 100%)"></div>
+ <div class="frame"></div>
+ <div class="brand"><svg width="92" height="69"><use href="#logo"/></svg><div class="wm gold">ICON LUXURY</div><div class="tag">LUXURY CONCIERGE · MARBELLA · DUBAI</div></div>
+ <div style="position:absolute;left:0;right:0;top:330px;text-align:center">
+  <div class="cap">Luxury car rental</div>
+  <div class="h gold" style="font-size:98px;margin-top:12px">Drive Marbella<br>&amp; Dubai in style</div>
+ </div>
+ <div style="position:absolute;left:0;right:0;bottom:118px;text-align:center">
+  <div class="price goldbg" style="box-shadow:0 10px 40px rgba(0,0,0,.6)"><span style="font-size:22px;letter-spacing:4px;font-weight:600">FROM</span><span style="font-family:Corm;font-weight:600;font-size:64px">€850</span><span style="font-size:24px;font-weight:600">/ day</span></div>
+  <div class="cap" style="margin-top:24px;font-size:18px">Mercedes-AMG G63 · Lamborghini Urus</div>
+ </div>
+ <div class="swipe">SWIPE →</div><div class="page">01 / 04</div>
+</div>
+
+<!-- 2. LA FLOTTE -->
+<div class="s">
+ <div class="bg" style="background-image:url(p1.jpg);bottom:50%;background-position:center 62%"></div>
+ <div class="bg" style="background-image:url(p2.jpg);top:50%;background-position:center 66%"></div>
+ <div class="shade" style="background:linear-gradient(180deg,rgba(8,8,8,.8) 0%,rgba(8,8,8,0) 16%,rgba(8,8,8,0) 38%,rgba(8,8,8,.75) 50%,rgba(8,8,8,0) 62%,rgba(8,8,8,0) 84%,rgba(8,8,8,.85) 100%)"></div>
+ <div class="frame"></div>
+ <div style="position:absolute;top:84px;left:80px"><div class="cap" style="color:#d4ad5c">The fleet</div><div class="h" style="font-size:66px;margin-top:8px">Mercedes-AMG G63</div></div>
+ <div style="position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);text-align:center">
+  <div class="price goldbg" style="box-shadow:0 10px 40px rgba(0,0,0,.6)"><span style="font-size:22px;letter-spacing:4px;font-weight:600">FROM</span><span style="font-family:Corm;font-weight:600;font-size:60px">€850</span><span style="font-size:24px;font-weight:600">/ day</span></div>
+ </div>
+ <div style="position:absolute;bottom:120px;right:80px;text-align:right"><div class="h" style="font-size:66px">Lamborghini Urus</div><div class="cap" style="color:#d4ad5c;margin-top:8px">Marbella · Dubai</div></div>
+ <div class="page">02 / 04</div>
+</div>
+
+<!-- 3. POURQUOI NOUS -->
+<div class="s">
+ <div class="bg" style="background-image:url(p3.jpg);background-position:center 60%"></div>
+ <div class="shade" style="background:linear-gradient(180deg,rgba(8,8,8,.96) 0%,rgba(8,8,8,.88) 50%,rgba(8,8,8,.2) 72%,rgba(8,8,8,.55) 100%)"></div>
+ <div class="frame"></div>
+ <div style="position:absolute;top:110px;left:90px;right:90px">
+  <div class="cap" style="color:#d4ad5c">Why Icon Luxury</div>
+  <div class="h gold" style="font-size:82px;margin:14px 0 46px">More than a car.<br>A seamless experience.</div>
+  <div style="display:grid;gap:30px">
+   <div style="display:flex;gap:26px"><div class="h gold" style="font-size:44px;width:60px">I</div><div><div style="font-size:30px;font-weight:600">One contact for everything</div><div style="font-size:23px;color:#cfc3ac;margin-top:4px">Villas, luxury cars, yachts and events.</div></div></div>
+   <div style="display:flex;gap:26px"><div class="h gold" style="font-size:44px;width:60px">II</div><div><div style="font-size:30px;font-weight:600">Marbella &amp; Dubai</div><div style="font-size:23px;color:#cfc3ac;margin-top:4px">Two destinations, the same standard.</div></div></div>
+   <div style="display:flex;gap:26px"><div class="h gold" style="font-size:44px;width:60px">III</div><div><div style="font-size:30px;font-weight:600">Tailor-made, every time</div><div style="font-size:23px;color:#cfc3ac;margin-top:4px">Each request is handled personally.</div></div></div>
+   <div style="display:flex;gap:26px"><div class="h gold" style="font-size:44px;width:60px">IV</div><div><div style="font-size:30px;font-weight:600">Discretion first</div><div style="font-size:23px;color:#cfc3ac;margin-top:4px">Your stay, your way, without the hassle.</div></div></div>
+  </div>
+ </div>
+ <div class="page">03 / 04</div>
+</div>
+
+<!-- 4. APPEL À L'ACTION -->
+<div class="s">
+ <div class="bg" style="background-image:url(p2.jpg);background-position:center 60%"></div>
+ <div class="shade" style="background:radial-gradient(ellipse at center,rgba(8,8,8,.78) 0%,rgba(8,8,8,.9) 60%,rgba(8,8,8,.97) 100%)"></div>
+ <div class="frame"></div>
+ <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+  <svg width="170" height="128"><use href="#logo"/></svg>
+  <div class="wm gold" style="font-size:58px">ICON LUXURY</div>
+  <div class="tag" style="font-size:19px">LUXURY CONCIERGE · MARBELLA · DUBAI</div>
+  <div class="line"></div>
+  <div class="h" style="font-size:80px;margin:6px 0 40px">You dream it,<br><span class="gold">I handle the rest.</span></div>
+  <div class="cap" style="font-size:19px">Villas · Luxury Cars · Yachts · Events</div>
+  <div class="goldbg" style="margin-top:46px;padding:24px 54px;color:#1a1306;font-size:28px;font-weight:600;letter-spacing:3px">BOOK NOW · DM @ICONLUXURYOFFICIEL</div>
+ </div>
+ <div class="page">04 / 04</div>
+</div>
+</body></html>
