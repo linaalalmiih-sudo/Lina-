@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Playfair'; src: url('assets/fonts/PlayfairDisplay-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #140906; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #140906; color: #f3e6d3; font-family: 'Montserrat'; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+
+      #scrim { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none;
+               background: linear-gradient(to bottom, rgba(14,6,4,.72) 0%, rgba(14,6,4,.35) 22%, rgba(14,6,4,0) 40%, rgba(14,6,4,0) 62%, rgba(14,6,4,.4) 80%, rgba(14,6,4,.7) 100%); }
+      /* accroche */
+      #hook { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font: 500 92px/1.08 'Playfair';
+              text-shadow: 0 8px 40px rgba(0,0,0,.7); opacity: 0; }
+      #hook em { font-style: normal; color: #f0d9a2; }
+
+      /* bulle de message (style messagerie générique) */
+      .dm { position: absolute; left: 90px; top: 300px; width: 740px; opacity: 0; }
+      .dm.r { left: auto; right: 90px; }
+      .dm .hd { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; font: 500 26px 'Montserrat'; color: rgba(243,230,211,.75); }
+      .dm .av { width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, #f0d9a2, #9b6a2e); display: flex; align-items: center; justify-content: center; }
+      .dm .av svg { width: 30px; height: 30px; }
+      .dm .bu { display: inline-block; padding: 28px 36px; border-radius: 44px 44px 44px 12px; background: rgba(26,12,8,.82);
+                border: 1.5px solid rgba(240,217,162,.35); font: 500 40px/1.3 'Montserrat'; color: #f8efe2; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+      .dm.r .bu { border-radius: 44px 44px 12px 44px; }
+      .dm .bu b { color: #f0d9a2; font-weight: 700; }
+
+      /* carte prix */
+      .price { position: absolute; left: 90px; right: 90px; top: 1290px; height: 230px; border-radius: 34px; opacity: 0;
+               background: linear-gradient(180deg, rgba(42,20,13,.88), rgba(20,9,6,.92)); border: 2px solid rgba(201,164,92,.7);
+               box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+      .price .nm { position: absolute; left: 50px; top: 42px; font: 500 58px/1 'Playfair'; color: #f3e6d3; }
+      .price .tg { position: absolute; left: 52px; top: 124px; font: 500 28px/1 'Montserrat'; letter-spacing: 3px; color: rgba(240,217,162,.85); }
+      .price .pr { position: absolute; right: 50px; top: 40px; text-align: right; }
+      .price .from { font: 500 26px/1 'Montserrat'; color: rgba(243,230,211,.7); letter-spacing: 2px; }
+      .price .val { font: 700 78px/1.05 'Montserrat'; color: #f0d9a2; margin-top: 10px; }
+      .price .unit { font: 500 26px/1 'Montserrat'; color: rgba(243,230,211,.7); margin-top: 6px; }
+      .price .bar { position: absolute; left: 50px; right: 50px; bottom: 0; height: 4px; border-radius: 2px;
+                    background: linear-gradient(90deg, #b88a3e, #f0d9a2, #b88a3e); transform-origin: left center; transform: scaleX(0); }
+
+      /* afflux de messages sur le plan large */
+      #flood .dm { width: 720px; }
+      #badge { position: absolute; left: 50%; top: 1360px; width: 560px; margin-left: -280px; height: 104px; border-radius: 52px; opacity: 0;
+               background: #f0d9a2; color: #2a140d; font: 700 40px/104px 'Montserrat'; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+      #badge i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #c0392b; margin-right: 18px; vertical-align: 2px; }
+
+      /* fin : logo + appel à l'action */
+      #endbg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0;
+               background: radial-gradient(circle at 50% 42%, #3a1d12 0%, #2a140d 55%, #140906 100%); }
+      #logo { position: absolute; left: 190px; top: 330px; width: 700px; height: 700px; opacity: 0; }
+      #disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #4a2417 0%, #2c130b 60%, #1c0b06 100%);
+              box-shadow: 0 40px 120px rgba(0,0,0,.55); }
+      #ring { position: absolute; inset: 0; }
+      #word { position: absolute; left: 0; right: 0; top: 258px; text-align: center; font: 500 172px/1 'Playfair'; letter-spacing: 5px; color: #f3e6d3; opacity: 0; }
+      #sub { position: absolute; left: 0; right: 0; top: 455px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 26px; opacity: 0; }
+      #sub span { font: 500 32px/1 'Montserrat'; letter-spacing: 16px; margin-right: -16px; color: #e0c48e; }
+      #sub i { display: block; width: 110px; height: 2px; background: #e0c48e; }
+      #cta { position: absolute; left: 50%; top: 1150px; width: 660px; margin-left: -330px; height: 132px; border-radius: 66px; opacity: 0;
+             background: linear-gradient(180deg, #f6e2b4, #d9b36c); color: #2a140d; font: 700 48px/132px 'Montserrat'; text-align: center;
+             box-shadow: 0 26px 70px rgba(0,0,0,.5); }
+      #cta2 { position: absolute; left: 0; right: 0; top: 1320px; text-align: center; font: 500 36px 'Montserrat'; color: rgba(243,230,211,.85); opacity: 0; }
+      #fine { position: absolute; left: 0; right: 0; top: 1430px; text-align: center; font: 500 28px 'Montserrat'; color: rgba(243,230,211,.55); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="18" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="18" data-track-index="9"></audio>
+      <!-- film 3D rendu avec Blender (Cycles), voir blender/flotte.py : véhicules imaginaires, aucune marque -->
+      <video id="film" class="full clip" src="assets/video/flotte_blender.mp4" muted playsinline data-start="0" data-duration="15.2" data-track-index="1"></video>
+
+      <div id="scrim" class="clip" data-start="0" data-duration="15.2" data-track-index="6"></div>
+      <div id="hook" class="clip" data-start="0.1" data-duration="1.3" data-track-index="2">Ce week-end,<br/>tu roules <em>en quoi ?</em></div>
+
+      <!-- 5 arrêts : une question en message en haut, la carte prix en bas -->
+      <div id="s0" class="clip" data-start="1.0" data-duration="2.1" data-track-index="3">
+        <div class="dm"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
+          <div class="bu">Le <b>SUV noir</b> est dispo vendredi ?</div></div>
+        <div class="price"><div class="nm">SUV Prestige</div><div class="tg">7 PLACES · 4x4</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">1 200 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+      </div>
+      <div id="s1" class="clip" data-start="3.6" data-duration="2.0" data-track-index="3">
+        <div class="dm r"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
+          <div class="bu">Combien <b>la jaune</b> pour 2 jours ? 😍</div></div>
+        <div class="price"><div class="nm">Supercar</div><div class="tg">2 PLACES · V8</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">2 500 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+      </div>
+      <div id="s2" class="clip" data-start="6.2" data-duration="2.0" data-track-index="3">
+        <div class="dm"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
+          <div class="bu">La <b>blanche</b> pour un mariage samedi, possible ?</div></div>
+        <div class="price"><div class="nm">Berline Business</div><div class="tg">5 PLACES · CONFORT</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">650 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+      </div>
+      <div id="s3" class="clip" data-start="8.75" data-duration="2.0" data-track-index="3">
+        <div class="dm r"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
+          <div class="bu">La <b>dorée</b>, c'est pour mon anniv 🥂</div></div>
+        <div class="price"><div class="nm">GT Coupé</div><div class="tg">2+2 PLACES · SPORT</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">1 800 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+      </div>
+      <div id="s4" class="clip" data-start="11.35" data-duration="2.0" data-track-index="3">
+        <div class="dm"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
+          <div class="bu">Le <b>van 7 places</b> pour l'aéroport ?</div></div>
+        <div class="price"><div class="nm">Van VIP</div><div class="tg">7 PLACES · BAGAGES</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">900 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+      </div>
+
+      <!-- plan large : tout le monde écrit -->
+      <div id="flood" class="clip" data-start="13.4" data-duration="1.85" data-track-index="4">
+        <div class="dm" id="f0" style="top:270px"><div class="bu">Dispo ce soir ? 🙏</div></div>
+        <div class="dm r" id="f1" style="top:430px"><div class="bu">Je réserve <b>la jaune</b> !</div></div>
+        <div class="dm" id="f2" style="top:590px"><div class="bu">C'est combien la semaine ?</div></div>
+        <div class="dm r" id="f3" style="top:750px"><div class="bu">On peut passer voir ? 🔥</div></div>
+        <div id="badge"><i></i>+38 messages</div>
+      </div>
+
+      <div id="end" class="clip" data-start="14.95" data-duration="3.05" data-track-index="5">
+        <div id="endbg"></div>
+        <div id="logo">
+          <div id="disc"></div>
+          <svg id="ring" viewBox="0 0 700 700">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6" /><stop offset=".5" stop-color="#e0c48e" /><stop offset="1" stop-color="#b88a3e" /></linearGradient></defs>
+            <circle id="circ" cx="350" cy="350" r="337" fill="none" stroke="url(#g)" stroke-width="5" stroke-dasharray="2118" stroke-dashoffset="2118" transform="rotate(-90 350 350)" />
+          </svg>
+          <div id="word">ICON</div>
+          <div id="sub"><i></i><span>LUXURY</span><i></i></div>
+        </div>
+        <div id="cta">Réserve en DM →</div>
+        <div id="cta2">Toute la flotte, en un message.</div>
+        <div id="fine">Prix indicatifs « dès », selon dates et disponibilité · scène illustrative</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#hook', { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'power3.out' }, 0.1)
+        .to('#hook', { opacity: 0, y: -24, duration: 0.2, ease: 'power2.in' }, 1.2);
+      const stops = [1.0, 3.6, 6.2, 8.75, 11.35];
+      const dmIn = [1.32, 3.65, 6.25, 8.8, 11.4];
+      stops.forEach((t, i) => {
+        const s = '#s' + i;
+        tl.fromTo(s + ' .dm', { opacity: 0, y: -40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.8)' }, dmIn[i])
+          .fromTo(s + ' .price', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' }, t + 0.3)
+          .fromTo(s + ' .val', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)', transformOrigin: 'right center' }, t + 0.5)
+          .to(s + ' .bar', { scaleX: 1, duration: 1.2, ease: 'none' }, t + 0.55)
+          .to(s + ' .dm', { opacity: 0, y: -30, duration: 0.18, ease: 'power2.in' }, t + 1.8)
+          .to(s + ' .price', { opacity: 0, y: 50, duration: 0.18, ease: 'power2.in' }, t + 1.8);
+      });
+      ['#f0', '#f1', '#f2', '#f3'].forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0, y: -30, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'back.out(1.8)' }, 13.45 + i * 0.22);
+      });
+      tl.fromTo('#badge', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2.2)' }, 14.35)
+        .to('#endbg', { opacity: 1, duration: 0.45, ease: 'power2.inOut' }, 14.95)
+        .fromTo('#logo', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }, 15.2)
+        .to('#circ', { attr: { 'stroke-dashoffset': 0 }, duration: 1.1, ease: 'power2.inOut' }, 15.25)
+        .fromTo('#word', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 15.55)
+        .fromTo('#sub', { opacity: 0, scaleX: 0.6 }, { opacity: 1, scaleX: 1, duration: 0.6, ease: 'power3.out' }, 15.95)
+        .fromTo('#cta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.6)' }, 15.9)
+        .fromTo('#cta2', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 16.1)
+        .fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 16.3)
+        .to('#cta', { scale: 1.04, duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 17.2);
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
