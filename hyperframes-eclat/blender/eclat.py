@@ -253,6 +253,65 @@ key(BOT, 238, (0, 0, -0.04), Euler((0, 0, -0.08)))
 key(BOT, FR, (0, 0, -0.04), Euler((0, 0, 0.12)))
 ease_keys(BOT, {206: ('CUBIC', 'EASE_OUT'), 238: ('SINE', 'EASE_IN_OUT')})
 
+# ------------------------------------------------------------------ effets : couronnes, gouttelettes, ruban de sérum
+M_splash = sss(pmat('MAT_splash', base=(1.0, 0.48, 0.12), rough=0.04, coat=1.0), 0.35, (1, 0.5, 0.15), 0.08)
+def crown(name, spikes=12):
+    def fn(bm):
+        N, Mr = 72, 10; rows = []
+        for j in range(Mr + 1):
+            t = j / Mr; row = []
+            for k in range(N):
+                a = 2 * math.pi * k / N; sp_ = 0.5 + 0.5 * math.cos(a * spikes)
+                r = 0.55 + 0.35 * t + 0.08 * t * sp_; z = t * (0.18 + 0.32 * sp_ ** 3)
+                row.append(bm.verts.new((math.cos(a) * r, math.sin(a) * r, z)))
+            rows.append(row)
+        for j in range(Mr):
+            for k in range(N): bm.faces.new((rows[j][k], rows[j][(k + 1) % N], rows[j + 1][(k + 1) % N], rows[j + 1][k]))
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.025)
+    o = obj(name, mesh_from(fn, name), M_splash)
+    m = o.modifiers.new('sub', 'SUBSURF'); m.levels = 1; m.render_levels = 1
+    return o
+
+def burst(prefix, f0, n, r0, sc_, vmin, vmax, hmin, hmax, life, size):
+    for i in range(n):
+        a = rnd.uniform(0, 2 * math.pi); v = rnd.uniform(vmin, vmax)
+        d = sphere('%s%d' % (prefix, i), rnd.uniform(*size), M_serum, 16, 10); noshadow(d)
+        p0 = Vector((math.cos(a) * r0, math.sin(a) * r0, 0.05)); h = rnd.uniform(hmin, hmax)
+        p1 = Vector((math.cos(a) * (r0 + v * 0.55), math.sin(a) * (r0 + v * 0.55), h))
+        p2 = Vector((math.cos(a) * (r0 + v), math.sin(a) * (r0 + v), -0.05))
+        fl = f0 + int(life * rnd.uniform(0.75, 1.1))
+        key(d, 1, p0, s=0.001); key(d, f0, p0, s=0.001); key(d, f0 + 2, p0, s=(1, 1, 1.4))
+        key(d, f0 + (fl - f0) // 2, p1, s=1); key(d, fl, p2, s=(1.2, 1.2, 0.8)); key(d, fl + 2, p2, s=0.001)
+        ease_keys(d, {f0 + 2: ('QUAD', 'EASE_OUT'), f0 + (fl - f0) // 2: ('QUAD', 'EASE_IN')})
+
+# impact de la goutte (f70)
+c1 = crown('FX_crown1', 14)
+key(c1, 1, (0, 0, -0.01), s=0.001); key(c1, 70, (0, 0, -0.01), s=(0.12, 0.12, 0.001))
+key(c1, 79, (0, 0, -0.01), s=(0.3, 0.3, 0.6)); key(c1, 92, (0, 0, -0.03), s=(0.36, 0.36, 0.15)); key(c1, 97, (0, 0, -0.05), s=0.001)
+ease_keys(c1, {70: ('QUAD', 'EASE_OUT'), 79: ('SINE', 'EASE_IN')})
+burst('FX_impact', 71, 14, 0.18, 1, 0.25, 0.6, 0.12, 0.35, 18, (0.012, 0.025))
+# le flacon émerge (f210) : grande couronne + gerbe de gouttes
+c2 = crown('FX_crown2', 18)
+key(c2, 1, (0, 0, -0.02), s=0.001); key(c2, 208, (0, 0, -0.02), s=(0.7, 0.7, 0.001))
+key(c2, 222, (0, 0, -0.02), s=(0.95, 0.95, 1.5)); key(c2, 244, (0, 0, -0.05), s=(1.05, 1.05, 0.3)); key(c2, 252, (0, 0, -0.08), s=0.001)
+ease_keys(c2, {208: ('QUAD', 'EASE_OUT'), 222: ('SINE', 'EASE_IN')})
+burst('FX_spray', 210, 34, 0.55, 1, 0.6, 1.6, 0.4, 1.3, 32, (0.02, 0.05))
+# ruban de sérum qui s'enroule autour du flacon
+rc = bpy.data.curves.new('FX_ribbon', 'CURVE'); rc.dimensions = '3D'
+spl = rc.splines.new('BEZIER'); npt = 16; spl.bezier_points.add(npt - 1)
+for k in range(npt):
+    t = k / (npt - 1); a = -2.2 + t * 2.4 * 2 * math.pi; r = 0.66 + 0.1 * math.sin(t * 6)
+    bp_ = spl.bezier_points[k]; bp_.co = (math.cos(a) * r, math.sin(a) * r, 0.08 + t * 1.75)
+    bp_.handle_left_type = bp_.handle_right_type = 'AUTO'
+rc.bevel_depth = 0.035; rc.bevel_resolution = 6; rc.resolution_u = 24
+rib = bpy.data.objects.new('FX_ribbon', rc); sc.collection.objects.link(rib); rc.materials.append(M_splash)
+rib.scale = (1, 1, 0.85)
+rc.bevel_factor_start = 0.0; rc.bevel_factor_end = 0.0
+rc.keyframe_insert('bevel_factor_end', frame=236); rc.keyframe_insert('bevel_factor_start', frame=236)
+rc.bevel_factor_end = 1.0; rc.keyframe_insert('bevel_factor_end', frame=272)
+rc.keyframe_insert('bevel_factor_start', frame=300); rc.bevel_factor_start = 1.0; rc.keyframe_insert('bevel_factor_start', frame=330)
+key(rib, 236, rot=Euler((0, 0, 0))); key(rib, FR, rot=Euler((0, 0, 1.2)))
+
 # ------------------------------------------------------------------ caméra
 cd = bpy.data.cameras.new('CAM'); cd.lens = 50; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.0
 cam = bpy.data.objects.new('CAM', cd); sc.collection.objects.link(cam); sc.camera = cam

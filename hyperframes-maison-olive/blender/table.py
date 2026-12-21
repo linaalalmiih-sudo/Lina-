@@ -176,7 +176,16 @@ for i, (p, rz) in enumerate(PL):
     gprof = [(0, 0.0), (0.085, 0.0), (0.09, 0.006), (0.02, 0.018), (0.011, 0.04), (0.011, 0.2), (0.05, 0.225), (0.095, 0.29), (0.1, 0.36), (0.093, 0.42),
              (0.088, 0.42), (0.095, 0.36), (0.09, 0.29), (0.047, 0.23), (0.0, 0.215)]
     gl = lathe('GLASS%d' % i, gprof, M_glass, 64); noshadow(gl)
-    wine = lathe('WINE%d' % i, [(0, 0.218), (0.045, 0.232), (0.085, 0.285), (0.088, 0.3), (0, 0.3)], M_wine, 48); wine.parent = gl; noshadow(wine)
+    wine = lathe('WINE%d' % i, [(0, 0.0), (0.045, 0.014), (0.085, 0.067), (0.088, 0.082), (0, 0.082)], M_wine, 48); wine.parent = gl; noshadow(wine)
+    wine.location = (0, 0, 0.218)
+    if i == 0:   # le vin est versé en gros plan
+        key(wine, 1, s=(0.35, 0.35, 0.001)); key(wine, 118, s=(0.35, 0.35, 0.001)); key(wine, 140, s=(1, 1, 1))
+        ease_keys(wine, {118: ('SINE', 'EASE_OUT')})
+        stc = lathe('POUR', [(0, 0.0), (0.009, 0.0), (0.012, -1.0), (0.013, -2.0), (0, -2.0)], M_wine, 24); noshadow(stc)
+        stc.parent = gl; stc.location = (0.01, 0, 2.3)
+        key(stc, 1, s=(1, 1, 0.001)); key(stc, 112, s=(1, 1, 0.001)); key(stc, 119, s=(1, 1, 1.0)); key(stc, 136, s=(1, 1, 1.0))
+        key(stc, 1, (0.01, 0, 2.3)); key(stc, 136, (0.01, 0, 2.3)); key(stc, 142, (0.01, 0, 4.4))
+        ease_keys(stc, {112: ('QUAD', 'EASE_IN'), 136: ('QUAD', 'EASE_IN')})
     gp = side(0.55, 0.5)
     key(gl, 1, gp, s=0.001); key(gl, 108 + i * 5, gp, s=0.001); key(gl, 118 + i * 5, gp, s=(1.08, 1.08, 1.12)); key(gl, 124 + i * 5, gp, s=1)
     ease_keys(gl, {108 + i * 5: ('BACK', 'EASE_OUT')})
@@ -208,6 +217,21 @@ for i, (p, rz) in enumerate(PL):
     ease_keys(cl, {158 + i * 6: ('CUBIC', 'EASE_OUT'), 174 + i * 6: ('QUAD', 'EASE_OUT'), 214 + i * 4: ('SINE', 'EASE_OUT'), 222 + i * 4: ('CUBIC', 'EASE_IN')})
     cloches.append(cl)
 
+# ------------------------------------------------------------------ finition : herbes et parmesan qui tombent sur le plat
+P0 = PL[0][0]
+for k in range(26):
+    a = rnd.uniform(0, 6.28); r = rnd.uniform(0.0, 0.22)
+    land = P0 + Vector((math.cos(a) * r, math.sin(a) * r, 0.032 + 0.065 * math.sqrt(max(0.0, 1 - (r / 0.27) ** 2))))
+    if k % 4 == 3:
+        o = box('GARN%d' % k, 0.06, 0.025, 0.004, M_parm)
+    else:
+        o = sphere('GARN%d' % k, 0.028, M_herb, 12, 6); o.scale = (1, 0.5, 0.15)
+    f0 = 236 + rnd.randint(0, 20)
+    top = land + Vector((rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), rnd.uniform(0.9, 1.4)))
+    r0 = Euler((rnd.uniform(0, 6), rnd.uniform(0, 6), rnd.uniform(0, 6))); r1 = Euler((rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 6)))
+    sc0 = tuple(o.scale)
+    key(o, 1, top, r0, s=0.001); key(o, f0 - 1, top, r0, s=0.001); key(o, f0, top, r0, s=sc0); key(o, f0 + 16, land, r1)
+    ease_keys(o, {f0: ('QUAD', 'EASE_IN')})
 # ------------------------------------------------------------------ centre : bougie + bol d'olives
 CEN = Vector((0.0, 0.0, 0))
 holder = lathe('CANDLE_holder', [(0, 0), (0.12, 0), (0.125, 0.01), (0.05, 0.03), (0.035, 0.09), (0.07, 0.11), (0.07, 0.125), (0, 0.125)], M_brass, 64)
@@ -224,6 +248,13 @@ ease_keys(holder, {128: ('BACK', 'EASE_OUT')})
 key(flame, 1, s=0.001); key(flame, 148, s=0.001); key(flame, 152, s=(1.3, 1.3, 1.5)); key(flame, 156, s=1)
 for f in range(160, FR + 1, 6):
     flame.scale = (1, 1, 1 + 0.08 * math.sin(f * 1.7)); flame.keyframe_insert('scale', frame=f)
+M_spark = pmat('MAT_spark', base=(1, 0.6, 0.2), emit=(1.0, 0.5, 0.12), estr=22.0)
+for k in range(14):
+    sp_ = sphere('SPARK%d' % k, 0.006, M_spark, 8, 6); sp_.parent = holder; noshadow(sp_)
+    a = rnd.uniform(0, 6.28); v = rnd.uniform(0.08, 0.22); f0 = 147 + rnd.randint(0, 3)
+    p0 = Vector((0, 0, 0.46)); p1 = p0 + Vector((math.cos(a) * v, math.sin(a) * v, rnd.uniform(0.1, 0.3)))
+    key(sp_, 1, p0, s=0.001); key(sp_, f0, p0, s=0.001); key(sp_, f0 + 1, p0, s=1); key(sp_, f0 + 12, p1, s=0.6); key(sp_, f0 + 16, p1 + Vector((0, 0, -0.04)), s=0.001)
+    ease_keys(sp_, {f0 + 1: ('QUAD', 'EASE_OUT')})
 cl_d = bpy.data.lights.new('LGT_candle', 'POINT'); cl_d.color = (1.0, 0.55, 0.2); cl_d.shadow_soft_size = 0.03
 cl_o = bpy.data.objects.new('LGT_candle', cl_d); sc.collection.objects.link(cl_o); cl_o.parent = holder; cl_o.location = (0, 0, 0.5)
 cl_d.energy = 0; cl_d.keyframe_insert('energy', frame=148)
@@ -240,7 +271,7 @@ for k in range(11):
     ol.location = (math.cos(a) * r, math.sin(a) * r, 0.05 + (0.02 if k > 6 else 0)); ol.rotation_euler = (0, 0.3, a)
 
 # ------------------------------------------------------------------ salle : lumières floues au loin (bokeh)
-M_bulb = pmat('MAT_bokeh', base=(1, 0.7, 0.4), emit=(1.0, 0.62, 0.3), estr=18.0)
+M_bulb = pmat('MAT_bokeh', base=(1, 0.7, 0.4), emit=(1.0, 0.55, 0.22), estr=7.0)
 for k in range(46):
     a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(5.5, 10.0)
     bl = sphere('BOKEH%d' % k, rnd.uniform(0.05, 0.11), M_bulb, 12, 8)
@@ -258,12 +289,12 @@ ck(40, (0, -1.6, 0.3), (0, 0.6, 0.05))
 ck(58, (-0.9, -1.9, 0.55), (0, -0.98, 0.03))     # l'assiette glisse dans le champ
 ck(80, (-1.2, -1.5, 0.45), (-0.72, -0.98, 0.02)) # serviette et fourchette
 ck(102, (0.3, -1.4, 0.32), (0.6, -0.55, 0.18))   # le verre de vin apparaît
-ck(126, (0.42, -1.02, 0.42), (0.55, -0.48, 0.28))
-ck(142, (0.58, -0.78, 0.55), (0.32, -0.06, 0.42)) # la bougie monte puis s'allume
-ck(162, (0.6, -0.6, 0.52), (0.32, -0.06, 0.45))
+ck(132, (0.38, -1.0, 0.4), (0.55, -0.48, 0.3))
+ck(148, (0.6, -0.72, 0.52), (0.32, -0.06, 0.44)) # la bougie s'allume
+ck(166, (0.58, -0.58, 0.5), (0.32, -0.06, 0.45))
 ck(188, (0, -2.4, 2.2), (0, -0.1, 0.0))           # vue large : les cloches arrivent
 ck(212, (0.0, -1.95, 0.5), (0, -0.98, 0.12))      # plongée vers l'assiette
 ck(246, (0.15, -1.72, 0.52), (0, -0.98, 0.08))    # la cloche se lève : le plat
 ck(FR, (0.1, -2.6, 1.42), (0, -0.55, 0.08))       # plan final trois quarts
-ease_keys(cam, {k: ('SINE', 'EASE_IN_OUT') for k in (1, 40, 58, 80, 102, 126, 142, 162, 188, 212, 246)})
-ease_keys(tgt, {k: ('SINE', 'EASE_IN_OUT') for k in (1, 40, 58, 80, 102, 126, 142, 162, 188, 212, 246)})
+ease_keys(cam, {k: ('SINE', 'EASE_IN_OUT') for k in (1, 40, 58, 80, 102, 132, 148, 166, 188, 212, 246)})
+ease_keys(tgt, {k: ('SINE', 'EASE_IN_OUT') for k in (1, 40, 58, 80, 102, 132, 148, 166, 188, 212, 246)})
