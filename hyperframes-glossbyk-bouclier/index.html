@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Playfair'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-300-normal.woff2'); font-weight: 300; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f2c3cc; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #f2c3cc; color: #fff; font-family: 'Montserrat'; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+      .vid { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      .shot img { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 40%; }
+      .shot .sweep { position: absolute; top: -20%; left: 0; width: 320px; height: 140%; transform: translateX(-500px) rotate(16deg); mix-blend-mode: screen;
+                     background: linear-gradient(90deg, rgba(255,240,230,0), rgba(255,240,230,.25), rgba(255,250,245,.38), rgba(255,240,230,.25), rgba(255,240,230,0)); }
+      .scrimB { position: absolute; left: 0; right: 0; bottom: 0; height: 760px; background: linear-gradient(180deg, rgba(58,29,18,0), rgba(58,29,18,.55)); }
+      .scrimT { position: absolute; left: 0; right: 0; top: 0; height: 640px; background: linear-gradient(0deg, rgba(58,29,18,0), rgba(58,29,18,.45)); }
+
+      .kicker { position: absolute; left: 0; right: 0; text-align: center; font: 700 34px 'Montserrat'; letter-spacing: 9px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 18px rgba(58,29,18,.45); }
+      .serif { position: absolute; left: 60px; right: 60px; text-align: center; font: italic 500 92px/1.05 'Playfair'; color: #fff; text-shadow: 0 4px 30px rgba(58,29,18,.5); }
+      .gold { color: #f6d79a; }
+      .fine { position: absolute; left: 70px; right: 70px; text-align: center; font: 500 28px/1.3 'Montserrat'; color: rgba(255,255,255,.88); text-shadow: 0 1px 8px rgba(58,29,18,.6); }
+
+      /* 2x2 */
+      #grid { background: #f2c3cc; }
+      #grid .tile { position: absolute; width: 532px; height: 948px; overflow: hidden; border-radius: 6px; }
+      #grid .tile img { position: absolute; left: 0; top: 0; width: 532px; height: 948px; object-fit: cover; }
+      /* bandes empilées */
+      #stack { background: #fff; }
+      #stack .band { position: absolute; left: 0; width: 1080px; height: 636px; overflow: hidden; }
+      #stack .band img { position: absolute; left: 0; width: 1080px; height: 1920px; object-fit: cover; }
+
+      /* bouclier */
+      #shieldHud { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
+      #shieldHud svg { width: 110px; height: 128px; display: block; margin: 0 auto 18px; filter: drop-shadow(0 4px 14px rgba(58,29,18,.45)); }
+      #shieldHud .t1 { font: 700 40px 'Montserrat'; letter-spacing: 10px; color: #fff; text-shadow: 0 2px 18px rgba(58,29,18,.5); }
+      .tag { position: absolute; left: 0; right: 0; top: 1500px; text-align: center; }
+      .tag span { display: inline-block; padding: 18px 40px; border-radius: 60px; background: rgba(255,255,255,.9); color: #3a1d12; font: 700 34px 'Montserrat'; letter-spacing: 6px; }
+      .tag span b { color: #b8873a; margin-left: 14px; }
+
+      #flash { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #fff; opacity: 0; pointer-events: none; }
+      #endScrim { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(180deg, rgba(250,228,232,0), rgba(250,228,232,.9) 45%); }
+      #endTxt { position: absolute; left: 0; right: 0; top: 1608px; text-align: center; }
+      #endTxt .q { font: italic 500 46px/1.12 'Playfair'; color: #3a1d12; padding: 0 110px; }
+      #endTxt .url { margin-top: 18px; font: 700 30px 'Montserrat'; letter-spacing: 8px; color: #8a5a2b; }
+      #endFine { position: absolute; left: 60px; right: 60px; top: 1798px; text-align: center; font: 500 28px/1.3 'Montserrat'; color: rgba(58,29,18,.75); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21.6" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="21.6" data-track-index="9"></audio>
+
+      <!-- 1. accroche : les 3 mannequins (photos Higgsfield) -->
+      <div id="s0" class="shot clip" data-start="0" data-duration="1.55" data-track-index="1"><img src="assets/img/m0.png" alt="" /><i class="sweep"></i><div class="scrimT"></div>
+        <div class="kicker" id="k0" style="top:250px">Pluie · Vapeur · Humidité</div>
+        <div class="serif" id="h0" style="top:320px">Et pourtant…</div>
+      </div>
+      <div id="s1" class="shot clip" data-start="1.45" data-duration="1.2" data-track-index="1"><img src="assets/img/m3.png" alt="" /><i class="sweep"></i></div>
+      <div id="s2" class="shot clip" data-start="2.55" data-duration="1.2" data-track-index="1"><img src="assets/img/m6.png" alt="" /><i class="sweep"></i></div>
+
+      <!-- 2. split 2x2 -->
+      <div id="grid" class="shot clip" data-start="3.65" data-duration="1.7" data-track-index="1">
+        <div class="tile" id="g0" style="left:6px;top:6px"><img src="assets/img/m0.png" alt="" /></div>
+        <div class="tile" id="g1" style="left:542px;top:6px"><img src="assets/img/m3.png" alt="" /></div>
+        <div class="tile" id="g2" style="left:6px;top:966px"><img src="assets/img/m6.png" alt="" /></div>
+        <div class="tile" id="g3" style="left:542px;top:966px"><img src="assets/img/m2.png" alt="" /></div>
+        <div class="serif" id="hg" style="top:880px;font-size:84px">Blonde. Brune. Bouclée.</div>
+      </div>
+
+      <!-- 3. le bouclier : pluie fine, vapeur, averse -->
+      <div id="b0" class="shot clip" data-start="5.25" data-duration="1.3" data-track-index="1"><img src="assets/img/m1.png" alt="" /><div class="scrimT"></div>
+        <div class="tag" id="tg0"><span>PLUIE FINE<b>✓</b></span></div></div>
+      <div id="b1" class="shot clip" data-start="6.45" data-duration="1.3" data-track-index="1"><img src="assets/img/m4.png" alt="" /><div class="scrimT"></div>
+        <div class="tag" id="tg1"><span>VAPEUR<b>✓</b></span></div></div>
+      <div id="b2" class="shot clip" data-start="7.65" data-duration="1.3" data-track-index="1"><img src="assets/img/m7.png" alt="" /><div class="scrimT"></div>
+        <div class="tag" id="tg2"><span>AVERSE<b>✓</b></span></div></div>
+      <div id="shieldHud" class="clip" data-start="5.25" data-duration="3.7" data-track-index="3">
+        <svg viewBox="0 0 110 128"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6" /><stop offset=".5" stop-color="#e8c27e" /><stop offset="1" stop-color="#b8873a" /></linearGradient></defs>
+          <path id="shp" d="M55 6 L102 22 V60 C102 92 80 112 55 122 C30 112 8 92 8 60 V22 Z" fill="rgba(58,29,18,.25)" stroke="url(#sg)" stroke-width="6" stroke-linejoin="round" stroke-dasharray="360" stroke-dashoffset="360" />
+          <path id="shk" d="M34 64 L50 80 L78 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="70" stroke-dashoffset="70" /></svg>
+        <div class="t1">BOUCLIER CAPILLAIRE</div>
+      </div>
+
+      <!-- 4. la trousse -->
+      <div id="p0" class="shot clip" data-start="8.85" data-duration="1.5" data-track-index="1"><img src="assets/img/m5.png" alt="" /><i class="sweep"></i>
+        <div class="kicker" id="kp" style="top:120px;color:#3a1d12;text-shadow:none">Ta trousse · Ton bouclier</div>
+        <div class="serif" id="hp" style="top:175px;font-size:72px;color:#3a1d12;text-shadow:none">Partout avec toi.</div>
+      </div>
+
+      <!-- 5. bandes empilées -->
+      <div id="stack" class="shot clip" data-start="10.25" data-duration="1.3" data-track-index="1">
+        <div class="band" id="st0" style="top:0"><img src="assets/img/m0.png" alt="" style="top:-260px" /></div>
+        <div class="band" id="st1" style="top:642px"><img src="assets/img/m3.png" alt="" style="top:-170px" /></div>
+        <div class="band" id="st2" style="top:1284px"><img src="assets/img/m7.png" alt="" style="top:-380px" /></div>
+      </div>
+
+      <!-- 6. les 3 ensemble + promesse -->
+      <div id="grp" class="shot clip" data-start="11.45" data-duration="1.6" data-track-index="1"><img src="assets/img/m8.png" alt="" /><i class="sweep"></i><div class="scrimT"></div><div class="scrimB"></div>
+        <div class="kicker" id="kg" style="top:240px">Coiffée une fois</div>
+        <div class="serif" id="hgr" style="top:300px">Impeccable<br /><span class="gold">jusqu'à 72 h*</span></div>
+        <div class="fine" id="fg" style="top:1760px">*Selon le type de cheveux, le coiffage et la météo. Les résultats peuvent varier.</div>
+      </div>
+
+      <!-- 7. elle lance le produit (vidéo Higgsfield) -->
+      <video id="tossv" class="vid clip" src="assets/video/toss.mp4" data-start="12.95" data-duration="2.43" data-track-index="2" muted playsinline></video>
+
+      <!-- 8. logo 3D Blender -->
+      <video id="logov" class="vid clip" src="assets/video/logo3d.mp4" data-start="15.35" data-duration="6.25" data-track-index="2" muted playsinline></video>
+      <div id="endc" class="shot clip" data-start="15.35" data-duration="6.25" data-track-index="5">
+        <div id="endScrim"></div>
+        <div id="endTxt"><div class="q">Tes cheveux ne devraient jamais dépendre de la météo.</div><div class="url">GLOSSBYK.COM</div></div>
+        <div id="endFine">*Tenue jusqu'à 72 h selon le type de cheveux, le coiffage et la météo. Les résultats peuvent varier.</div>
+      </div>
+
+      <div id="flash" class="clip" data-start="1.3" data-duration="14.4" data-track-index="7"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const flash = (t, o = 0.9) => tl.fromTo('#flash', { opacity: 0 }, { opacity: o, duration: 0.06, ease: 'none', immediateRender: false }, t - 0.05)
+        .to('#flash', { opacity: 0, duration: 0.28, ease: 'power2.out' }, t + 0.02);
+
+      // push-in / zoom punch sur chaque plan
+      [['#s0', 0, 1.55], ['#s1', 1.45, 1.2], ['#s2', 2.55, 1.2], ['#b0', 5.25, 1.3], ['#b1', 6.45, 1.3], ['#b2', 7.65, 1.3], ['#p0', 8.85, 1.5], ['#grp', 11.45, 1.6]]
+        .forEach(([s, a, d], i) => {
+          tl.fromTo(s + ' > img', { scale: 1.14, x: i % 2 ? 14 : -14 }, { scale: 1.02, x: 0, duration: 0.4, ease: 'expo.out' }, a)
+            .to(s + ' > img', { scale: 1.1, x: i % 2 ? -10 : 10, duration: d - 0.4, ease: 'none' }, a + 0.4);
+        });
+      [['#s0', 0.5], ['#s2', 2.8], ['#p0', 9.3], ['#grp', 11.9]].forEach(([s, t]) => tl.fromTo(s + ' .sweep', { x: -500 }, { x: 1400, duration: 1.0, ease: 'power1.inOut' }, t));
+
+      // accroche
+      tl.fromTo('#k0', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0.1)
+        .fromTo('#h0', { opacity: 0, y: 30, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'power3.out' }, 0.35)
+        .to(['#k0', '#h0'], { opacity: 0, y: -20, duration: 0.18, ease: 'power2.in' }, 1.3);
+
+      // 2x2
+      ['#g0', '#g1', '#g2', '#g3'].forEach((g, i) => {
+        tl.fromTo(g, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.28, ease: 'expo.out' }, 3.67 + i * 0.13)
+          .fromTo(g + ' img', { scale: 1.15 }, { scale: 1.04, duration: 1.5, ease: 'power2.out' }, 3.67 + i * 0.13);
+      });
+      tl.fromTo('#hg', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 4.3)
+        .to('#hg', { opacity: 0, duration: 0.15 }, 5.15);
+
+      // bouclier
+      tl.to('#shp', { attr: { 'stroke-dashoffset': 0 }, duration: 0.6, ease: 'power2.inOut' }, 5.3)
+        .to('#shk', { attr: { 'stroke-dashoffset': 0 }, duration: 0.3, ease: 'power2.out' }, 5.85)
+        .fromTo('#shieldHud .t1', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 5.45)
+        .fromTo('#shieldHud svg', { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(2)' }, 5.3);
+      [6.45, 7.65].forEach(t => tl.fromTo('#shieldHud svg', { scale: 1.25 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)', immediateRender: false }, t + 0.05));
+      [['#tg0', 5.25], ['#tg1', 6.45], ['#tg2', 7.65]].forEach(([g, t]) => {
+        tl.fromTo(g + ' span', { opacity: 0, y: 40, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(2)' }, t + 0.3)
+          .fromTo(g + ' b', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(3)' }, t + 0.55);
+      });
+      tl.to('#shieldHud', { opacity: 0, duration: 0.15 }, 8.75);
+
+      // trousse
+      tl.fromTo('#kp', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 9.0)
+        .fromTo('#hp', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 9.15);
+
+      // bandes
+      [['#st0', -1080], ['#st1', 1080], ['#st2', -1080]].forEach(([b, x], i) => {
+        tl.fromTo(b, { x }, { x: 0, duration: 0.32, ease: 'expo.out' }, 10.27 + i * 0.12)
+          .fromTo(b + ' img', { scale: 1.12 }, { scale: 1.02, duration: 1.1, ease: 'power2.out' }, 10.27 + i * 0.12);
+      });
+
+      // groupe + promesse
+      tl.fromTo('#kg', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 11.55)
+        .fromTo('#hgr', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 11.7)
+        .fromTo('#fg', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 11.8);
+
+      // logo : texte final
+      tl.fromTo('#endScrim', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 17.5)
+        .fromTo('#endTxt .q', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 17.6)
+        .fromTo('#endTxt .url', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 17.9)
+        .fromTo('#endFine', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 17.6);
+
+      // flashs blancs aux coupes
+      [1.45, 2.55, 3.65, 5.25, 6.45, 7.65, 8.85, 10.25, 11.45, 12.95].forEach(t => flash(t));
+      flash(15.35, 1);
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
