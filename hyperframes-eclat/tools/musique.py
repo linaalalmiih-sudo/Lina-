@@ -103,6 +103,10 @@ add(plink(98, .5), F(81), .06); add(plink(91, .6), F(104), .1)
 for k in range(9): add(plink(88 + [0, 4, 7, 11, 12, 16, 19, 23, 24][k], .8), F(122) + k * .34, .05, pan=rng.uniform(-.7, .7))
 add(shimmer(2.6, 84), F(118), .1)
 add(riser(1.4), F(206) - .4, .1); add(boom(2.4, 40), F(236), .2)
+add(boom(1.4, 52), F(210), .22); add(bloop(.6), F(210), .1)
+for k in range(12): add(plink(rng.integers(90, 100), .3), F(214) + k * .05, .035, pan=rng.uniform(-.8, .8))
+add(shimmer(2.2, 86), F(236), .1)
+for k in range(10): add(plink(rng.integers(86, 96), .4), F(72) + k * .03, .03, pan=rng.uniform(-.7, .7))
 SFX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sfx')
 def real(name):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(SFX, name + '.mp3'), '-f', 's16le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
