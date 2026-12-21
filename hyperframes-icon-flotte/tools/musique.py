@@ -115,7 +115,7 @@ def place(name, peak_at, g, peak_in_file):
     j = min(N, i + len(a)); L[i:j] += a[:j - i, 0] * g; R[i:j] += a[:j - i, 1] * g
 PEAK = {'whoosh-cinematic': 2.5, 'whoosh': .16, 'whoosh-short': .16, 'impact-bass-1': .07, 'impact-bass-2': .12, 'riser': 2.46, 'sparkle': .03, 'chime': .42}
 pk = lambda n, at, g: place(n, at, g, PEAK[n])
-for at in (2.95, 5.55, 8.12, 10.7, 13.3): pk('whoosh', at, .09)
+for at in (3.18, 5.78, 8.33, 10.93, 13.38): pk('whoosh', at, .09)
 pk('impact-bass-1', 14.98, .2); pk('sparkle', 16.0, .07); pk('chime', 16.3, .06)
 mix = np.stack([L, R])
 fade = np.ones(N); nf = int(1.5 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 1.5

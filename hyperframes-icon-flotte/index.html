@@ -13,6 +13,17 @@
       #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #140906; color: #f3e6d3; font-family: 'Montserrat'; }
       .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
 
+      .car { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+      .car img { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 52%; }
+      .car .sweep { position: absolute; top: -20%; left: 0; width: 360px; height: 140%; transform: translateX(-500px) rotate(16deg); mix-blend-mode: screen;
+                    background: linear-gradient(90deg, rgba(255,226,170,0), rgba(255,226,170,.22), rgba(255,240,210,.32), rgba(255,226,170,.22), rgba(255,226,170,0)); }
+      #flash { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; pointer-events: none;
+               background: radial-gradient(circle at 50% 50%, rgba(255,240,205,.95) 0%, rgba(240,200,130,.55) 35%, rgba(42,20,13,0) 75%); mix-blend-mode: screen; }
+      #fleet { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #fleet .fbg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #3a1d12 0%, #1c0b06 70%, #140906 100%); }
+      .tile { position: absolute; top: 900px; left: 390px; width: 300px; height: 533px; border-radius: 26px; overflow: hidden; opacity: 0;
+              border: 2px solid rgba(201,164,92,.75); box-shadow: 0 30px 70px rgba(0,0,0,.6); }
+      .tile img { width: 100%; height: 100%; object-fit: cover; }
       #scrim { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none;
                background: linear-gradient(to bottom, rgba(14,6,4,.72) 0%, rgba(14,6,4,.35) 22%, rgba(14,6,4,0) 40%, rgba(14,6,4,0) 62%, rgba(14,6,4,.4) 80%, rgba(14,6,4,.7) 100%); }
       /* accroche */
@@ -32,7 +43,7 @@
       .dm .bu b { color: #f0d9a2; font-weight: 700; }
 
       /* carte prix */
-      .price { position: absolute; left: 90px; right: 90px; top: 1290px; height: 230px; border-radius: 34px; opacity: 0;
+      .price { position: absolute; left: 90px; right: 90px; top: 1400px; height: 220px; border-radius: 34px; opacity: 0;
                background: linear-gradient(180deg, rgba(42,20,13,.88), rgba(20,9,6,.92)); border: 2px solid rgba(201,164,92,.7);
                box-shadow: 0 30px 80px rgba(0,0,0,.55); }
       .price .nm { position: absolute; left: 50px; top: 42px; font: 500 58px/1 'Playfair'; color: #f3e6d3; }
@@ -46,7 +57,7 @@
 
       /* afflux de messages sur le plan large */
       #flood .dm { width: 720px; }
-      #badge { position: absolute; left: 50%; top: 1360px; width: 560px; margin-left: -280px; height: 104px; border-radius: 52px; opacity: 0;
+      #badge { position: absolute; left: 50%; top: 1520px; width: 560px; margin-left: -280px; height: 104px; border-radius: 52px; opacity: 0;
                background: #f0d9a2; color: #2a140d; font: 700 40px/104px 'Montserrat'; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
       #badge i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #c0392b; margin-right: 18px; vertical-align: 2px; }
 
@@ -71,36 +82,49 @@
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="18" data-width="1080" data-height="1920">
       <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="18" data-track-index="9"></audio>
-      <!-- film 3D rendu avec Blender (Cycles), voir blender/flotte.py : véhicules imaginaires, aucune marque -->
-      <video id="film" class="full clip" src="assets/video/flotte_blender.mp4" muted playsinline data-start="0" data-duration="15.2" data-track-index="1"></video>
+      <!-- 5 photos réalistes générées avec Higgsfield (assets/cars), animées : travelling avant, balayage de lumière, transitions -->
+      <div id="c0" class="car clip" data-start="0" data-duration="3.5" data-track-index="1"><img src="assets/cars/c0.png" alt=""/><i class="sweep"></i></div>
+      <div id="c1" class="car clip" data-start="3.2" data-duration="2.95" data-track-index="1"><img src="assets/cars/c1.png" alt=""/><i class="sweep"></i></div>
+      <div id="c2" class="car clip" data-start="5.8" data-duration="2.9" data-track-index="1"><img src="assets/cars/c2.png" alt=""/><i class="sweep"></i></div>
+      <div id="c3" class="car clip" data-start="8.35" data-duration="2.95" data-track-index="1"><img src="assets/cars/c3.png" alt=""/><i class="sweep"></i></div>
+      <div id="c4" class="car clip" data-start="10.95" data-duration="2.75" data-track-index="1"><img src="assets/cars/c4.png" alt=""/><i class="sweep"></i></div>
+      <div id="flash" class="clip" data-start="3.0" data-duration="10.7" data-track-index="7"></div>
+      <div id="fleet" class="clip" data-start="13.4" data-duration="1.85" data-track-index="1">
+        <div class="fbg"></div>
+        <div class="tile" id="t0"><img src="assets/cars/c0.png" alt=""/></div>
+        <div class="tile" id="t1"><img src="assets/cars/c1.png" alt=""/></div>
+        <div class="tile" id="t2"><img src="assets/cars/c2.png" alt=""/></div>
+        <div class="tile" id="t3"><img src="assets/cars/c3.png" alt=""/></div>
+        <div class="tile" id="t4"><img src="assets/cars/c4.png" alt=""/></div>
+      </div>
 
-      <div id="scrim" class="clip" data-start="0" data-duration="15.2" data-track-index="6"></div>
+      <div id="scrim" class="clip" data-start="0" data-duration="13.4" data-track-index="6"></div>
       <div id="hook" class="clip" data-start="0.1" data-duration="1.3" data-track-index="2">Ce week-end,<br/>tu roules <em>en quoi ?</em></div>
 
       <!-- 5 arrêts : une question en message en haut, la carte prix en bas -->
       <div id="s0" class="clip" data-start="1.0" data-duration="2.1" data-track-index="3">
         <div class="dm"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
           <div class="bu">Le <b>SUV noir</b> est dispo vendredi ?</div></div>
-        <div class="price"><div class="nm">SUV Prestige</div><div class="tg">7 PLACES · 4x4</div>
-          <div class="pr"><div class="from">DÈS</div><div class="val">1 200 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+        <div class="price"><div class="nm">SUV Iconique</div><div class="tg">5 PLACES · 4x4</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">1 500 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
       </div>
       <div id="s1" class="clip" data-start="3.6" data-duration="2.0" data-track-index="3">
         <div class="dm r"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
           <div class="bu">Combien <b>la jaune</b> pour 2 jours ? 😍</div></div>
-        <div class="price"><div class="nm">Supercar</div><div class="tg">2 PLACES · V8</div>
-          <div class="pr"><div class="from">DÈS</div><div class="val">2 500 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+        <div class="price"><div class="nm">Super SUV</div><div class="tg">5 PLACES · SPORT</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">2 000 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
       </div>
       <div id="s2" class="clip" data-start="6.2" data-duration="2.0" data-track-index="3">
         <div class="dm"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
           <div class="bu">La <b>blanche</b> pour un mariage samedi, possible ?</div></div>
-        <div class="price"><div class="nm">Berline Business</div><div class="tg">5 PLACES · CONFORT</div>
-          <div class="pr"><div class="from">DÈS</div><div class="val">650 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+        <div class="price"><div class="nm">Limousine</div><div class="tg">4 PLACES · VIP</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">3 500 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
       </div>
       <div id="s3" class="clip" data-start="8.75" data-duration="2.0" data-track-index="3">
         <div class="dm r"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
-          <div class="bu">La <b>dorée</b>, c'est pour mon anniv 🥂</div></div>
-        <div class="price"><div class="nm">GT Coupé</div><div class="tg">2+2 PLACES · SPORT</div>
-          <div class="pr"><div class="from">DÈS</div><div class="val">1 800 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
+          <div class="bu">La <b>rouge</b>, c'est pour mon anniv 🥂</div></div>
+        <div class="price"><div class="nm">Supercar</div><div class="tg">2 PLACES · SPORT</div>
+          <div class="pr"><div class="from">DÈS</div><div class="val">2 800 AED</div><div class="unit">par jour</div></div><div class="bar"></div></div>
       </div>
       <div id="s4" class="clip" data-start="11.35" data-duration="2.0" data-track-index="3">
         <div class="dm"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5" fill="#2a140d"/><path d="M3 22c1.5-5 5-7 9-7s7.5 2 9 7z" fill="#2a140d"/></svg></div>Nouveau message · à l'instant</div>
@@ -111,10 +135,10 @@
 
       <!-- plan large : tout le monde écrit -->
       <div id="flood" class="clip" data-start="13.4" data-duration="1.85" data-track-index="4">
-        <div class="dm" id="f0" style="top:270px"><div class="bu">Dispo ce soir ? 🙏</div></div>
-        <div class="dm r" id="f1" style="top:430px"><div class="bu">Je réserve <b>la jaune</b> !</div></div>
-        <div class="dm" id="f2" style="top:590px"><div class="bu">C'est combien la semaine ?</div></div>
-        <div class="dm r" id="f3" style="top:750px"><div class="bu">On peut passer voir ? 🔥</div></div>
+        <div class="dm" id="f0" style="top:220px"><div class="bu">Dispo ce soir ? 🙏</div></div>
+        <div class="dm r" id="f1" style="top:360px"><div class="bu">Je réserve <b>la rouge</b> !</div></div>
+        <div class="dm" id="f2" style="top:500px"><div class="bu">C'est combien la semaine ?</div></div>
+        <div class="dm r" id="f3" style="top:640px"><div class="bu">On peut passer voir ? 🔥</div></div>
         <div id="badge"><i></i>+38 messages</div>
       </div>
 
@@ -131,7 +155,7 @@
         </div>
         <div id="cta">Réserve en DM →</div>
         <div id="cta2">Toute la flotte, en un message.</div>
-        <div id="fine">Prix indicatifs « dès », selon dates et disponibilité · scène illustrative</div>
+        <div id="fine">Prix indicatifs « dès », selon dates et disponibilité · messages illustratifs</div>
       </div>
     </div>
     <script>
@@ -139,6 +163,25 @@
       const tl = gsap.timeline({ paused: true });
       tl.fromTo('#hook', { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'power3.out' }, 0.1)
         .to('#hook', { opacity: 0, y: -24, duration: 0.2, ease: 'power2.in' }, 1.2);
+      const segs = [[0, 3.5], [3.2, 2.95], [5.8, 2.9], [8.35, 2.95], [10.95, 2.75]];
+      const drift = [[-20, 10], [20, -14], [-16, 12], [18, -10], [-14, 10]];
+      segs.forEach(([a, d], i) => {
+        const c = '#c' + i;
+        tl.fromTo(c + ' img', { scale: 1.04, x: drift[i][0] }, { scale: 1.17, x: drift[i][1], duration: d, ease: 'none' }, a)
+          .fromTo(c + ' .sweep', { x: -500 }, { x: 1300, duration: 1.4, ease: 'power1.inOut' }, a + 0.55);
+        if (i > 0) tl.fromTo(c, { x: 1080 }, { x: 0, duration: 0.38, ease: 'expo.out' }, a);
+        if (i < 4) tl.to(c, { x: -380, duration: 0.38, ease: 'expo.out' }, segs[i + 1][0]);
+      });
+      [3.2, 5.8, 8.35, 10.95].forEach(t => {
+        tl.fromTo('#flash', { opacity: 0 }, { opacity: 0.85, duration: 0.07, ease: 'none', immediateRender: false }, t - 0.03)
+          .to('#flash', { opacity: 0, duration: 0.3, ease: 'power2.out' }, t + 0.04);
+      });
+      const fan = [[-330, -14, 40], [-165, -7, 12], [0, 0, 0], [165, 7, 12], [330, 14, 40]];
+      fan.forEach(([x, r, y], i) => {
+        tl.fromTo('#t' + i, { opacity: 0, x: 0, y: 260, rotation: 0, scale: 0.7 },
+                  { opacity: 1, x, y, rotation: r, scale: 1, duration: 0.5, ease: 'back.out(1.4)' }, 13.4 + Math.abs(i - 2) * 0.08);
+      });
+      tl.to('#fleet .tile', { y: '-=30', duration: 1.3, ease: 'none' }, 13.95);
       const stops = [1.0, 3.6, 6.2, 8.75, 11.35];
       const dmIn = [1.32, 3.65, 6.25, 8.8, 11.4];
       stops.forEach((t, i) => {
