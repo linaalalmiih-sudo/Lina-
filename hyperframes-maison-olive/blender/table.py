@@ -161,7 +161,7 @@ def place(o, home, rot, f_land, frm, spin=0.0, drop=False):
 for i, (p, rz) in enumerate(PL):
     d = Vector((0, -1, 0)) if i == 0 else Vector((0, 1, 0))
     pl = lathe('PLATE%d' % i, plate_prof, M_plate, 96); plates.append(pl)
-    place(pl, p, rz, 62 + i * 6, p + d * 3.2 + Vector((0, 0, 0.3)), spin=1.4 * (1 if i else -1))
+    place(pl, p, rz, 62 + i * 6, p + Vector((3.4 * (1 if i else -1), 0, 0.3)), spin=1.4 * (1 if i else -1))
     # serviette + fourchette à gauche, couteau à droite (dans le repère du convive)
     side = lambda x, y, rz=rz: p + Vector((x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz), 0))
     nap = box('NAPKIN%d' % i, 0.3, 0.46, 0.022, M_napkin, 0.006)
@@ -239,18 +239,31 @@ for k in range(11):
     ol = sphere('OLIVE%d' % k, 0.03, M_olive if k % 3 else M_oliveB); ol.parent = bowl; ol.scale = (1, 0.75, 0.75)
     ol.location = (math.cos(a) * r, math.sin(a) * r, 0.05 + (0.02 if k > 6 else 0)); ol.rotation_euler = (0, 0.3, a)
 
-# ------------------------------------------------------------------ caméra : dessus → trois quarts
-cd = bpy.data.cameras.new('CAM'); cd.lens = 32; cd.dof.use_dof = True; cd.dof.aperture_fstop = 5.6; cd.dof.focus_distance = 6.0
+# ------------------------------------------------------------------ salle : lumières floues au loin (bokeh)
+M_bulb = pmat('MAT_bokeh', base=(1, 0.7, 0.4), emit=(1.0, 0.62, 0.3), estr=18.0)
+for k in range(46):
+    a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(5.5, 10.0)
+    bl = sphere('BOKEH%d' % k, rnd.uniform(0.05, 0.11), M_bulb, 12, 8)
+    bl.location = (math.cos(a) * r, math.sin(a) * r, rnd.uniform(0.3, 2.8)); bl.visible_shadow = False
+    bl.visible_diffuse = False; bl.visible_glossy = False
+# ------------------------------------------------------------------ caméra immersive : au ras de la table, puis gros plans
+cd = bpy.data.cameras.new('CAM'); cd.lens = 35; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.8
 cam = bpy.data.objects.new('CAM', cd); sc.collection.objects.link(cam); sc.camera = cam
-def look(loc, tgt, roll=0.0):
-    q = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y'); e = q.to_euler(); return e
-def ck(f, loc, rz=None, tgt=None, fd=None):
-    cam.location = loc; cam.keyframe_insert('location', frame=f)
-    cam.rotation_euler = Euler((0, 0, rz)) if rz is not None else look(loc, tgt); cam.keyframe_insert('rotation_euler', frame=f)
-    if fd: cd.dof.focus_distance = fd; cd.dof.keyframe_insert('focus_distance', frame=f)
-ck(1, (0, 0, 6.6), rz=-0.22, fd=6.6)
-ck(200, (0, 0, 6.1), rz=0.0, fd=6.1)
-ck(232, (0, 0, 6.1), rz=0.0, fd=6.1)
-ck(300, (0, -2.75, 1.5), tgt=(0, -0.55, 0.08), fd=2.7)
-ck(FR, (0.1, -2.6, 1.42), tgt=(0, -0.55, 0.08), fd=2.55)
-ease_keys(cam, {1: ('SINE', 'EASE_IN_OUT'), 232: ('SINE', 'EASE_IN_OUT')})
+tgt = bpy.data.objects.new('CAM_target', None); sc.collection.objects.link(tgt); cd.dof.focus_object = tgt
+tr = cam.constraints.new('TRACK_TO'); tr.target = tgt; tr.track_axis = 'TRACK_NEGATIVE_Z'; tr.up_axis = 'UP_Y'
+def ck(f, cl, tl):
+    cam.location = cl; cam.keyframe_insert('location', frame=f); tgt.location = tl; tgt.keyframe_insert('location', frame=f)
+ck(1, (0, -2.3, 0.22), (0, -0.6, 0.05))          # au ras du bois, le chemin de table se déroule
+ck(40, (0, -1.6, 0.3), (0, 0.6, 0.05))
+ck(58, (-0.9, -1.9, 0.55), (0, -0.98, 0.03))     # l'assiette glisse dans le champ
+ck(80, (-1.2, -1.5, 0.45), (-0.72, -0.98, 0.02)) # serviette et fourchette
+ck(102, (0.3, -1.4, 0.32), (0.6, -0.55, 0.18))   # le verre de vin apparaît
+ck(126, (0.42, -1.02, 0.42), (0.55, -0.48, 0.28))
+ck(142, (0.58, -0.78, 0.55), (0.32, -0.06, 0.42)) # la bougie monte puis s'allume
+ck(162, (0.6, -0.6, 0.52), (0.32, -0.06, 0.45))
+ck(188, (0, -2.4, 2.2), (0, -0.1, 0.0))           # vue large : les cloches arrivent
+ck(212, (0.0, -1.95, 0.5), (0, -0.98, 0.12))      # plongée vers l'assiette
+ck(246, (0.15, -1.72, 0.52), (0, -0.98, 0.08))    # la cloche se lève : le plat
+ck(FR, (0.1, -2.6, 1.42), (0, -0.55, 0.08))       # plan final trois quarts
+ease_keys(cam, {k: ('SINE', 'EASE_IN_OUT') for k in (1, 40, 58, 80, 102, 126, 142, 162, 188, 212, 246)})
+ease_keys(tgt, {k: ('SINE', 'EASE_IN_OUT') for k in (1, 40, 58, 80, 102, 126, 142, 162, 188, 212, 246)})

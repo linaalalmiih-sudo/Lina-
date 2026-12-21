@@ -13,14 +13,7 @@
       html, body { width: 1080px; height: 1920px; overflow: hidden; background: #141510; }
       #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #141510; color: #f3ead8; }
       .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
-      #card { position: absolute; left: 110px; top: 150px; width: 860px; height: 330px; border-radius: 30px; background: #f3ead8; color: #2b2a1c;
-              box-shadow: 0 30px 70px rgba(0,0,0,.45); padding: 34px 46px; opacity: 0; }
-      #card h1 { font: 500 26px 'Inter'; letter-spacing: 9px; color: #5b6b2a; }
-      #card h2 { font: italic 400 58px/1.1 'Bodoni'; margin-top: 8px; letter-spacing: -1px; }
-      #grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 22px; }
-      .f { position: relative; height: 56px; border-radius: 16px; background: rgba(91,107,42,.12); font: 500 30px/56px 'Inter'; padding: 0 20px; color: #2b2a1c; }
-      .f span { display: inline-block; opacity: 0; }
-      #ok { position: absolute; right: 40px; top: 34px; padding: 10px 22px; border-radius: 30px; background: #5b6b2a; color: #f3ead8; font: 700 28px 'Inter'; opacity: 0; }
+      #open { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font: italic 400 88px 'Bodoni'; letter-spacing: -1px; opacity: 0; text-shadow: 0 6px 30px rgba(0,0,0,.5); }
       #head { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font: italic 400 96px/1.05 'Bodoni'; letter-spacing: -2px; opacity: 0; }
       #brand { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font: 500 30px 'Inter'; letter-spacing: 12px; color: #c9d28e; opacity: 0; }
       #cta { position: absolute; left: 50%; top: 1560px; width: 620px; margin-left: -310px; height: 128px; border-radius: 64px; background: #f3ead8; color: #2b2a1c;
@@ -33,17 +26,7 @@
       <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="13" data-track-index="5"></audio>
       <!-- film 3D rendu avec Blender (Cycles), voir blender/table.py -->
       <video id="film" class="full clip" src="assets/video/olive_blender.mp4" muted playsinline data-start="0" data-duration="13" data-track-index="1"></video>
-      <div id="card" class="clip" data-start="0" data-duration="10.2" data-track-index="2">
-        <h1>MAISON OLIVE</h1>
-        <h2>Ta réservation</h2>
-        <div id="ok">Confirmée ✓</div>
-        <div id="grid">
-          <div class="f"><span id="v0">Ce soir</span></div>
-          <div class="f"><span id="v1">20 h 30</span></div>
-          <div class="f"><span id="v2">2 personnes</span></div>
-          <div class="f"><span id="v3">Aux chandelles</span></div>
-        </div>
-      </div>
+      <div id="open" class="clip" data-start="0.3" data-duration="3.2" data-track-index="2">Ce soir, 20 h 30.</div>
       <div id="end" class="clip" data-start="10" data-duration="3" data-track-index="3">
         <div id="brand">MAISON OLIVE</div>
         <div id="head">Ta table t'attend.</div>
@@ -54,13 +37,8 @@
     <script>
       const F = f => (f - 1) / 24;
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo('#card', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, .2);
-      // chaque champ se remplit quand l'élément arrive sur la table
-      [[0, F(20)], [1, F(62)], [2, F(118)], [3, F(150)]].forEach(([i, t]) => {
-        tl.fromTo('#v' + i, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .35, ease: 'power2.out' }, t);
-      });
-      tl.fromTo('#ok', { scale: 1.6, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: -4, duration: .35, ease: 'back.out(2)' }, F(220));
-      tl.to('#card', { y: -30, opacity: 0, duration: .45, ease: 'power2.in' }, 9.7);
+      tl.fromTo('#open', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out' }, .4);
+      tl.to('#open', { y: -16, opacity: 0, duration: .5, ease: 'power2.in' }, 2.9);
       tl.fromTo('#brand', { opacity: 0 }, { opacity: 1, duration: .5 }, 10.15);
       tl.fromTo('#head', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out' }, 10.25);
       tl.fromTo('#cta', { y: 30, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.5)' }, 10.45);

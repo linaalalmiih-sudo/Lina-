@@ -142,21 +142,39 @@ key(bead, 92, (0, 0, 0.62), s=1); key(bead, 104, (0, 0, 0.02), s=(1.1, 1.1, 0.8)
 ease_keys(bead, {81: ('QUAD', 'EASE_OUT'), 92: ('QUAD', 'EASE_IN')})
 
 # ------------------------------------------------------------------ ingrédients qui remontent
+def slice_mat():
+    m = pmat('MAT_slice', rough=0.18, coat=0.6)
+    b = m.node_tree.nodes['Principled BSDF']; b.inputs['Subsurface Weight'].default_value = 0.5
+    b.inputs['Subsurface Radius'].default_value = (1, 0.55, 0.2); b.inputs['Subsurface Scale'].default_value = 0.05
+    n, l = m.node_tree.nodes, m.node_tree.links
+    def M(op, a, b=None, v=None):
+        nd = n.new('ShaderNodeMath'); nd.operation = op
+        l.new(a, nd.inputs[0]) if not isinstance(a, (int, float)) else setattr(nd.inputs[0], 'default_value', a)
+        if b is not None:
+            l.new(b, nd.inputs[1]) if not isinstance(b, (int, float)) else setattr(nd.inputs[1], 'default_value', b)
+        return nd.outputs[0]
+    tc = n.new('ShaderNodeTexCoord'); sp = n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Object'], sp.inputs[0])
+    x, y = sp.outputs['X'], sp.outputs['Y']
+    r = M('SQRT', M('ADD', M('MULTIPLY', x, x), M('MULTIPLY', y, y)))
+    ang = M('ARCTAN2', y, x)
+    f = M('FRACT', M('MULTIPLY', ang, 9 / (2 * math.pi)))
+    arc = M('MULTIPLY', M('SUBTRACT', 0.5, M('ABSOLUTE', M('SUBTRACT', f, 0.5))), M('MULTIPLY', r, 2 * math.pi / 9))
+    line = M('LESS_THAN', arc, 0.007)
+    pith = M('MAXIMUM', M('MAXIMUM', line, M('LESS_THAN', r, 0.03)), M('GREATER_THAN', r, 0.25))
+    rind = M('GREATER_THAN', r, 0.275)
+    nz = n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 60; l.new(tc.outputs['Object'], nz.inputs['Vector'])
+    fl = n.new('ShaderNodeValToRGB'); l.new(nz.outputs['Fac'], fl.inputs[0])
+    fl.color_ramp.elements[0].color = (1.0, 0.42, 0.04, 1); fl.color_ramp.elements[1].color = (1.0, 0.66, 0.16, 1)
+    m1 = n.new('ShaderNodeMix'); m1.data_type = 'RGBA'; l.new(pith, m1.inputs['Factor']); l.new(fl.outputs[0], m1.inputs['A']); m1.inputs['B'].default_value = (1.0, 0.92, 0.78, 1)
+    m2 = n.new('ShaderNodeMix'); m2.data_type = 'RGBA'; l.new(rind, m2.inputs['Factor']); l.new(m1.outputs['Result'], m2.inputs['A']); m2.inputs['B'].default_value = (0.95, 0.32, 0.02, 1)
+    l.new(m2.outputs['Result'], b.inputs['Base Color'])
+    bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; l.new(M('MULTIPLY', nz.outputs['Fac'], M('SUBTRACT', 1, pith)), bp.inputs['Height'])
+    l.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+M_slice = slice_mat()
+
 def orange_slice(i):
-    root = bpy.data.objects.new('ORG%d' % i, None); sc.collection.objects.link(root)
-    rind = cyl('ORG%d_rind' % i, 0.3, 0.06, M_rind, bevel=0.015, z0=-0.03); rind.parent = root
-    pith = cyl('ORG%d_pith' % i, 0.28, 0.064, M_pith, z0=-0.032); pith.parent = root
-    def fseg(bm, k):
-        a0 = k * 2 * math.pi / 9 + 0.04; a1 = (k + 1) * 2 * math.pi / 9 - 0.04
-        vs = [bm.verts.new((0.02 * math.cos((a0 + a1) / 2), 0.02 * math.sin((a0 + a1) / 2), 0))]
-        for j in range(9):
-            a = a0 + (a1 - a0) * j / 8; vs.append(bm.verts.new((0.255 * math.cos(a), 0.255 * math.sin(a), 0)))
-        f = bm.faces.new(vs); bmesh.ops.solidify(bm, geom=[f], thickness=0.07)
-        bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, -0.035))
-    for k in range(9):
-        sgm = obj('ORG%d_seg%d' % (i, k), mesh_from(lambda bm, k=k: fseg(bm, k), 'seg'), M_flesh, smooth=False)
-        mb = sgm.modifiers.new('bev', 'BEVEL'); mb.width = 0.01; mb.segments = 2; sgm.parent = root
-    return root
+    return cyl('ORG%d' % i, 0.3, 0.06, M_slice, seg=96, bevel=0.014, z0=-0.03)
 
 def leaf(i):
     def fn(bm):
@@ -185,6 +203,16 @@ for k, (o, kind) in enumerate(items):
     key(o, f0 + 46, p1, Euler(Vector(r0) + spin * 0.6))
     key(o, FR, p2, Euler(Vector(r0) + spin * 1.4))
     ease_keys(o, {f0: ('CUBIC', 'EASE_OUT'), f0 + 46: ('SINE', 'EASE_IN_OUT')})
+
+fg = [(orange_slice(9), Vector((1.0, -0.72, 0.42)), 124), (leaf(9), Vector((1.62, -0.5, 0.78)), 136), (leaf(8), Vector((0.55, -0.85, 0.3)), 116)]
+for k in range(4):
+    bb = sphere('OILFG%d' % k, 0.05 + 0.02 * k, M_serum, 32, 16); noshadow(bb)
+    fg.append((bb, Vector((0.9 + 0.25 * k, -1.1 + 0.18 * k, 0.4 + 0.15 * k)), 126 + 6 * k))
+for o, pf, f0 in fg:
+    r0 = Euler((rnd.uniform(0.5, 1.2), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 6)))
+    key(o, 1, pf - Vector((0, 0, 0.9)), r0); key(o, f0, pf - Vector((0, 0, 0.9)), r0)
+    key(o, f0 + 40, pf, Euler(Vector(r0) + Vector((0.4, 0.2, 0.6)))); key(o, FR, pf + Vector((0.15, 0.1, 0.3)), Euler(Vector(r0) + Vector((0.9, 0.5, 1.4))))
+    ease_keys(o, {f0: ('CUBIC', 'EASE_OUT'), f0 + 40: ('SINE', 'EASE_IN_OUT')})
 
 # ------------------------------------------------------------------ flacon qui émerge
 fB = bpy.data.fonts.load(os.path.join(HERE, 'bodoni-moda-latin-500-normal.ttf'))
@@ -226,7 +254,7 @@ key(BOT, FR, (0, 0, -0.04), Euler((0, 0, 0.12)))
 ease_keys(BOT, {206: ('CUBIC', 'EASE_OUT'), 238: ('SINE', 'EASE_IN_OUT')})
 
 # ------------------------------------------------------------------ caméra
-cd = bpy.data.cameras.new('CAM'); cd.lens = 60; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.4
+cd = bpy.data.cameras.new('CAM'); cd.lens = 50; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.0
 cam = bpy.data.objects.new('CAM', cd); sc.collection.objects.link(cam); sc.camera = cam
 tgt = bpy.data.objects.new('CAM_target', None); sc.collection.objects.link(tgt); cd.dof.focus_object = tgt
 tr = cam.constraints.new('TRACK_TO'); tr.target = tgt; tr.track_axis = 'TRACK_NEGATIVE_Z'; tr.up_axis = 'UP_Y'
@@ -234,9 +262,14 @@ def ck(f, cl, tl):
     cam.location = cl; cam.keyframe_insert('location', frame=f); tgt.location = tl; tgt.keyframe_insert('location', frame=f)
 ck(1, (0, -1.9, 2.28), (0, 0, TIP - 0.02))
 ck(42, (0, -1.85, 2.2), (0, 0, TIP - 0.12))
-ck(70, (0, -2.6, 0.45), (0, 0, 0.05))
-ck(110, (0.35, -3.0, 0.55), (0, 0, 0.08))
-ck(196, (1.3, -4.6, 1.35), (0, 0, 0.55))
-ck(240, (0.4, -5.4, 1.05), (0, 0, 0.62))
-ck(FR, (-0.5, -4.9, 0.95), (0, 0, 0.66))
-ease_keys(cam, {1: ('SINE', 'EASE_IN_OUT'), 42: ('QUAD', 'EASE_IN'), 70: ('SINE', 'EASE_OUT'), 110: ('SINE', 'EASE_IN_OUT'), 196: ('SINE', 'EASE_IN_OUT'), 240: ('SINE', 'EASE_IN_OUT')})
+for f in range(46, 68, 3):   # la caméra accompagne la goutte dans sa chute
+    u = (f - 44) / 26; z = (TIP - 0.14) + (0.06 - (TIP - 0.14)) * u * u
+    ck(f, (0.0, -1.2 + 0.05 * u, z + 0.1 - 0.02 * u), (0, 0, z - 0.05))
+ck(70, (0, -1.15, 0.2), (0, 0, 0.06))          # plongée avec la goutte jusqu'à l'impact
+ck(96, (0.25, -0.95, 0.17), (0, 0, 0.2))        # au ras du bain : jet et gouttelette
+ck(130, (0.7, -1.35, 0.33), (1.2, -0.2, 0.5))   # glisse vers les ingrédients qui remontent
+ck(165, (1.5, -0.95, 0.62), (1.2, 0.9, 0.8))    # traverse les agrumes et les feuilles
+ck(198, (2.0, -1.5, 0.9), (0, 0, 0.6))
+ck(240, (0.6, -3.6, 0.5), (0, 0, 0.62))         # le flacon émerge, caméra au ras de la surface
+ck(FR, (-0.2, -4.3, 0.75), (0, 0, 0.6))
+ease_keys(cam, {1: ('SINE', 'EASE_IN_OUT'), 42: ('QUAD', 'EASE_IN'), 70: ('SINE', 'EASE_OUT'), 96: ('SINE', 'EASE_IN_OUT'), 130: ('SINE', 'EASE_IN_OUT'), 165: ('SINE', 'EASE_IN_OUT'), 198: ('SINE', 'EASE_IN_OUT'), 240: ('SINE', 'EASE_IN_OUT')})
