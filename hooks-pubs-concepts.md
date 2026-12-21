@@ -74,6 +74,23 @@ Variantes :
 
 ---
 
+## 5. ESCALE : « Tout est prêt » (location d'appartements, conciergeries, Airbnb, hôtels)
+
+**La différence :** la pub ne montre pas un appartement vide en photo, elle montre l'arrivée. La clé tourne, la porte s'ouvre, et le logement s'installe pendant qu'on entre : tapis, canapé, lampes qui s'allument, rideaux qui s'ouvrent sur la mer, lit fait avec serviettes et carte d'accueil. On vend la sensation d'être attendu.
+
+**Hook à l'écran :** « Tu arrives. Tout est prêt. »
+
+Variantes :
+- « Tu poses ta valise. On a déjà tout fait. »
+- « Le seul truc que tu as à faire : tourner la clé. »
+- « POV : tu arrives en vacances et rien ne manque. »
+
+**Légende :** Concept pub 3D pour une location saisonnière : l'appartement s'installe pendant que tu entres. Fin sur « Réserver mes dates ». 🔑
+
+**Prospection :** « Les annonces de location se ressemblent toutes : des photos de pièces vides. J'ai fait une pub qui montre l'arrivée. Je peux la refaire avec votre logement, votre déco et votre vue. »
+
+---
+
 ## Ton pitch commun (bio, portfolio, DM)
 
-« Je crée des pubs 3D sans tournage pour la restauration et la beauté. Chaque vidéo raconte une action (commander, réserver, faire un diagnostic), pas seulement un produit. »
+« Je crée des pubs 3D sans tournage pour la restauration, la beauté et la location. Chaque vidéo raconte une action (commander, réserver, faire un diagnostic), pas seulement un produit. »

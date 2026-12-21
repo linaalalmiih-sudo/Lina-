@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-italic.woff2'); font-weight: 400; font-style: italic; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-700-normal.woff2'); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1b1714; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #1b1714; color: #f6efe4; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      #open { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font: italic 400 96px 'Bodoni'; letter-spacing: -1px; opacity: 0; text-shadow: 0 6px 34px rgba(0,0,0,.6); }
+      #mid { position: absolute; left: 0; right: 0; top: 1500px; text-align: center; font: 500 40px 'Inter'; letter-spacing: 2px; opacity: 0; text-shadow: 0 4px 24px rgba(0,0,0,.7); }
+      #scrim { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0;
+               background: linear-gradient(to bottom, rgba(27,23,20,.85) 0%, rgba(27,23,20,.35) 26%, rgba(27,23,20,0) 42%, rgba(27,23,20,0) 62%, rgba(27,23,20,.55) 78%, rgba(27,23,20,.9) 100%); }
+      #brand { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font: 500 30px 'Inter'; letter-spacing: 14px; color: #e9a874; opacity: 0; }
+      #head { position: absolute; left: 0; right: 0; top: 240px; text-align: center; font: italic 400 104px/1.05 'Bodoni'; letter-spacing: -2px; opacity: 0; }
+      #cta { position: absolute; left: 50%; top: 1560px; width: 640px; margin-left: -320px; height: 128px; border-radius: 64px; background: #f6efe4; color: #3a2618;
+             font: 700 44px/128px 'Inter'; text-align: center; opacity: 0; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+      #fine { position: absolute; left: 0; right: 0; top: 1722px; text-align: center; font: 500 28px 'Inter'; color: rgba(246,239,228,.85); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="13" data-track-index="5"></audio>
+      <!-- film 3D rendu avec Blender (Cycles), voir blender/escale.py -->
+      <video id="film" class="full clip" src="assets/video/escale_blender.mp4" muted playsinline data-start="0" data-duration="13" data-track-index="1"></video>
+      <div id="open" class="clip" data-start="0.3" data-duration="2.6" data-track-index="2">Tu arrives.</div>
+      <div id="mid" class="clip" data-start="6.6" data-duration="2.4" data-track-index="2">Vue mer · lit fait · lumière allumée</div>
+      <div id="end" class="clip" data-start="9.9" data-duration="3.1" data-track-index="3">
+        <div id="scrim"></div>
+        <div id="brand">ESCALE</div>
+        <div id="head">Tout est prêt.</div>
+        <div id="cta">Réserver mes dates →</div>
+        <div id="fine">Concept créatif · marque fictive</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#open', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out' }, .4);
+      tl.to('#open', { y: -16, opacity: 0, duration: .5, ease: 'power2.in' }, 2.3);
+      tl.fromTo('#mid', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power2.out' }, 6.7);
+      tl.to('#mid', { opacity: 0, duration: .4, ease: 'power1.in' }, 8.5);
+      tl.fromTo('#scrim', { opacity: 0 }, { opacity: 1, duration: .6, ease: 'sine.out' }, 9.9);
+      tl.fromTo('#brand', { opacity: 0 }, { opacity: 1, duration: .5 }, 10.05);
+      tl.fromTo('#head', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out' }, 10.15);
+      tl.fromTo('#cta', { y: 30, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.5)' }, 10.4);
+      tl.fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: .4 }, 10.55);
+      tl.to('#cta', { scale: 1.035, duration: .55, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 11.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
