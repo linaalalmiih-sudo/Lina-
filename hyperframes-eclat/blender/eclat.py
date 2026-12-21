@@ -10,8 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FR = 336
 sc = reset(FR, fps=24, res=(720, 1280))
 c = sc.cycles
-c.samples = 24; c.adaptive_threshold = 0.03
-c.max_bounces = 10; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 10; c.transparent_max_bounces = 8
+c.samples = 14; c.adaptive_threshold = 0.04
+c.max_bounces = 10; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 6; c.transparent_max_bounces = 6
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.4
 sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -0.55
 rnd = random.Random(2027)
