@@ -149,7 +149,7 @@ key(logo2, 'rotation_euler', [(236, (0, 0, math.radians(50))), (276, (0, 0, 0))]
 text_obj('You dream it,', fCi, .62, (90, 0, 1.0), mat=CREAM, extrude=.01)
 text_obj('I handle the rest.', fCi, .62, (90, 0, .3))
 text_obj('VILLAS  ·  LUXURY CARS  ·  YACHTS  ·  EVENTS', fI, .14, (90, 0, -.45), mat=CREAM, extrude=.005, spacing=1.5)
-cta = text_obj('DM @ICONLUXURYOFFICIEL', fI, .2, (90, 0, -1.25), mat=GOLD, extrude=.02, spacing=1.6)
+cta = text_obj('DM @ICONLUXURYOFFICIEL', fI, .2, (90, 0, -1.25), mat=CREAM, extrude=.02, spacing=1.6)
 key(cta, 'scale', [(256, (0, 0, 0)), (272, (1, 1, 1))])
 
 # ---------- poussière dorée ----------
@@ -183,13 +183,13 @@ cd = bpy.data.cameras.new('Cam'); cd.lens = 50; cd.sensor_fit = 'VERTICAL'; cd.s
 cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 cam.rotation_euler = (math.radians(90), 0, 0)
 key(cam, 'location', [
-    (0, (0, -21, .55)), (78, (0, -14, .55)),
-    (82, (0, -14, .6)), (98, (30, -14.5, 1.0)),
+    (0, (0, -22, .55)), (78, (0, -16.5, .55)),
+    (82, (0, -16.5, .6)), (98, (30, -14.5, 1.0)),
     (178, (30.5, -12.8, 1.0)),
     (182, (30.5, -12.8, .9)), (196, (60, -15, .1)), (234, (60, -11.8, .15)),
     (238, (60, -11.8, .2)), (252, (90, -14, .6)), (287, (90, -12.6, .6)),
 ])
-key(cam, 'rotation_euler', [(0, (math.radians(90), 0, 0)), (78, (math.radians(90), 0, math.radians(2)))])
+key(cam, 'rotation_euler', [(0, (math.radians(90), 0, 0)), (78, (math.radians(90), 0, 0))])
 
 # ---------- rendu ----------
 r = sc.render
