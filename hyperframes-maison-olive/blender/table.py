@@ -9,7 +9,7 @@ from common import reset, pmat, light, ease_keys
 FR = 312
 sc = reset(FR, fps=24, res=(720, 1280))
 c = sc.cycles
-c.samples = 24; c.adaptive_threshold = 0.03
+c.samples = 16; c.adaptive_threshold = 0.04
 c.max_bounces = 8; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 8; c.transparent_max_bounces = 8
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.45
 sc.view_settings.look = 'AgX - Medium High Contrast'
