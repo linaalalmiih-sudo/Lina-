@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-700-normal.woff2'); font-weight: 700; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-800-normal.woff2'); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #2a0303; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #2a0303; color: #fff; font-family: 'Inter'; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      #ui { position: absolute; inset: 0; }
+      #brand { position: absolute; left: 110px; top: 210px; font: 800 40px 'Inter'; letter-spacing: 4px; color: #ffc93c; opacity: 0; }
+      #title { position: absolute; left: 110px; top: 266px; font: 800 82px/1 'Inter'; letter-spacing: -2px; opacity: 0; }
+      #bar { position: absolute; left: 110px; top: 380px; width: 860px; height: 12px; display: flex; gap: 10px; opacity: 0; }
+      #bar i { flex: 1; border-radius: 6px; background: rgba(255,255,255,.22); position: relative; overflow: hidden; }
+      #bar i b { position: absolute; inset: 0; background: #ffc93c; transform-origin: left center; }
+      .card { position: absolute; left: 110px; top: 436px; width: 860px; height: 140px; border-radius: 36px; background: #fff; color: #2a0b05;
+              display: flex; align-items: center; padding: 0 44px; box-shadow: 0 24px 60px rgba(40,0,0,.45); opacity: 0; }
+      .card .ok { width: 64px; height: 64px; border-radius: 50%; background: #e3261b; color: #fff; font: 800 38px/64px 'Inter'; text-align: center; margin-right: 28px; }
+      .card .nm { font: 800 50px 'Inter'; letter-spacing: -1px; flex: 1; }
+      .card .pr { font: 700 40px 'Inter'; color: #b3261b; }
+      #touch { position: absolute; width: 120px; height: 120px; border-radius: 50%; left: 760px; top: 446px; background: rgba(255,255,255,.55);
+               border: 6px solid rgba(255,255,255,.9); opacity: 0; }
+      #dock { position: absolute; left: 90px; top: 1440px; width: 900px; height: 170px; border-radius: 48px; background: rgba(30,4,2,.82);
+              display: flex; align-items: center; padding: 0 30px 0 50px; opacity: 0; }
+      #tot { flex: 1; position: relative; height: 110px; }
+      #tot small { position: absolute; top: 6px; left: 0; font: 500 30px 'Inter'; color: rgba(255,255,255,.75); }
+      #tot span { position: absolute; top: 44px; left: 0; font: 800 58px 'Inter'; opacity: 0; }
+      #go { position: relative; width: 420px; height: 116px; border-radius: 58px; background: #5a3a36; color: rgba(255,255,255,.5); font: 800 44px/116px 'Inter'; text-align: center; }
+      #goOff, #goOn, #goDone { border-radius: 58px; }
+      #goOff { position: absolute; inset: 0; }
+      #goOn { position: absolute; inset: 0; background: #ffc93c; color: #2a0b05; opacity: 0; }
+      #goDone { position: absolute; inset: 0; background: #17723a; color: #fff; opacity: 0; white-space: nowrap; font-size: 38px; }
+      #end { position: absolute; inset: 0; }
+      #shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(25,0,0,.85) 0%, rgba(25,0,0,0) 30%, rgba(25,0,0,0) 74%, rgba(25,0,0,.85) 100%); opacity: 0; }
+      #word { position: absolute; left: 0; right: 0; top: 290px; text-align: center; font: 800 128px/1 'Inter'; letter-spacing: -5px; color: #ffc93c; opacity: 0; }
+      #tag { position: absolute; left: 0; right: 0; top: 440px; text-align: center; font: 700 56px 'Inter'; letter-spacing: -1px; opacity: 0; }
+      #cta { position: absolute; left: 50%; top: 1420px; margin-left: -330px; width: 660px; height: 130px; border-radius: 65px; background: #fff; color: #2a0b05;
+             font: 800 48px/130px 'Inter'; text-align: center; opacity: 0; box-shadow: 0 24px 60px rgba(40,0,0,.5); }
+      #fine { position: absolute; left: 0; right: 0; top: 1580px; text-align: center; font: 500 28px 'Inter'; color: rgba(255,255,255,.7); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="14" data-track-index="4"></audio>
+      <!-- film 3D rendu avec Blender (Cycles), voir blender/smash.py -->
+      <video id="film" class="full clip" src="assets/video/smash_blender.mp4" muted playsinline data-start="0" data-duration="14" data-track-index="1"></video>
+      <div id="ui" class="clip" data-start="0" data-duration="12" data-track-index="2">
+        <div id="brand">SMASH CLUB</div>
+        <div id="title">Compose ton burger.</div>
+        <div id="bar"></div>
+        <div id="cards"></div>
+        <div id="touch"></div>
+        <div id="dock">
+          <div id="tot"><small>Total</small></div>
+          <div id="go"><div id="goOff">Commander</div><div id="goOn">Commander →</div><div id="goDone">Commande reçue ✓</div></div>
+        </div>
+      </div>
+      <div id="end" class="clip" data-start="11.2" data-duration="2.8" data-track-index="3">
+        <div id="shade"></div>
+        <div id="word">SMASH CLUB</div>
+        <div id="tag">Ton burger. Tes règles.</div>
+        <div id="cta">Commande sur l'appli →</div>
+        <div id="fine">Concept créatif · marque fictive</div>
+      </div>
+    </div>
+    <script>
+      const ING = [['Pain brioché', '2,00 €'], ['Steak smashé', '+3,50 €'], ['Cheddar fondu', '+0,80 €'], ['Bacon croustillant', '+1,20 €'],
+                   ['Salade', '+0,30 €'], ['Tomate', '+0,30 €'], ['Oignon rouge', '+0,30 €'], ['Pickles', '+0,30 €'], ['Chapeau brioché', 'offert']];
+      const TOT = ['2,00 €', '5,50 €', '6,30 €', '7,50 €', '7,80 €', '8,10 €', '8,40 €', '8,70 €', '8,70 €'];
+      const LAND = [14, 38, 60, 82, 104, 124, 142, 156, 180].map(f => (f - 1) / 24);
+      const bar = document.getElementById('bar'), cards = document.getElementById('cards'), tot = document.getElementById('tot');
+      ING.forEach(([n, p], i) => {
+        bar.insertAdjacentHTML('beforeend', '<i><b id="b' + i + '"></b></i>');
+        cards.insertAdjacentHTML('beforeend', '<div class="card" id="c' + i + '"><div class="ok">✓</div><div class="nm">' + n + '</div><div class="pr">' + p + '</div></div>');
+        tot.insertAdjacentHTML('beforeend', '<span id="t' + i + '">' + TOT[i] + '</span>');
+      });
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#brand', { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power3.out' }, 0);
+      tl.fromTo('#title', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out' }, .08);
+      tl.fromTo('#bar', { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
+      tl.fromTo('#dock', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out' }, .25);
+      gsap.set('#bar b', { scaleX: 0 });
+      ING.forEach((_, i) => {
+        const tap = Math.max(.12, LAND[i] - .62);
+        // le doigt touche la carte, la carte s'installe, la barre avance, le total change
+        tl.fromTo('#touch', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .1, ease: 'power2.out' }, tap);
+        tl.to('#touch', { scale: 1.5, opacity: 0, duration: .3, ease: 'power2.out' }, tap + .12);
+        tl.fromTo('#c' + i, { x: 140, opacity: 0, scale: .96 }, { x: 0, opacity: 1, scale: 1, duration: .28, ease: 'back.out(1.8)' }, tap);
+        if (i < ING.length - 1) {
+          const nxt = Math.max(.12, LAND[i + 1] - .62);
+          tl.to('#c' + i, { x: -140, opacity: 0, duration: .14, ease: 'power2.in' }, nxt - .16);
+        }
+        tl.fromTo('#b' + i, { scaleX: 0 }, { scaleX: 1, duration: .3, ease: 'power2.out' }, LAND[i]);
+        tl.set('#t' + i, { opacity: 1 }, LAND[i]);
+        if (i) tl.set('#t' + (i - 1), { opacity: 0 }, LAND[i]);
+        tl.fromTo('#t' + i, { scale: 1.15 }, { scale: 1, duration: .25, ease: 'power2.out', transformOrigin: 'left center' }, LAND[i]);
+      });
+      // le bouton s'allume quand le burger est complet, puis le doigt commande
+      tl.to('#goOn', { opacity: 1, duration: .25 }, LAND[8] + .1);
+      tl.set('#goOff', { opacity: 0 }, LAND[8] + .36);
+      tl.fromTo('#go', { scale: 1 }, { scale: 1.06, duration: .35, ease: 'sine.inOut', yoyo: true, repeat: 3 }, LAND[8] + .4);
+      tl.set('#touch', { left: 760, top: 1465 }, 9.7);
+      tl.fromTo('#touch', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .12, ease: 'power2.out', immediateRender: false }, 9.86);
+      tl.to('#touch', { scale: 1.6, opacity: 0, duration: .35, ease: 'power2.out' }, 10.0);
+      tl.to('#go', { scale: .94, duration: .08, ease: 'power2.in' }, 9.96);
+      tl.to('#go', { scale: 1, duration: .25, ease: 'back.out(2)' }, 10.04);
+      tl.to('#goDone', { opacity: 1, duration: .2 }, 10.02);
+      tl.set('#goOn', { opacity: 0 }, 10.23);
+      tl.to('#ui', { opacity: 0, duration: .4, ease: 'power2.in' }, 11.1);
+      // carte de fin
+      tl.fromTo('#shade', { opacity: 0 }, { opacity: 1, duration: .6 }, 11.2);
+      tl.fromTo('#word', { y: 40, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.6)' }, 11.3);
+      tl.fromTo('#tag', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power3.out' }, 11.45);
+      tl.fromTo('#cta', { y: 40, opacity: 0, scale: .92 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.6)' }, 11.6);
+      tl.fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: .4 }, 11.75);
+      tl.to('#cta', { scale: 1.04, duration: .45, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 12.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

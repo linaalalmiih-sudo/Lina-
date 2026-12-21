@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-400-italic.woff2'); font-weight: 400; font-style: italic; }
+      @font-face { font-family: 'Bodoni'; src: url('assets/fonts/bodoni-moda-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-700-normal.woff2'); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #e9c4b4; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #e9c4b4; color: #3d1d18; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      .line { position: absolute; left: 0; right: 0; text-align: center; font: italic 400 92px/1.1 'Bodoni'; letter-spacing: -1px; opacity: 0; }
+      #l1 { top: 300px; } #l2 { top: 1440px; }
+      #chips { position: absolute; left: 0; right: 0; top: 260px; text-align: center; }
+      .chip { display: inline-block; margin: 0 8px 16px; padding: 18px 34px; border-radius: 50px; background: rgba(255,248,244,.86); color: #5a2a20;
+              font: 500 34px 'Inter'; box-shadow: 0 12px 34px rgba(90,40,30,.16); opacity: 0; }
+      #ingT { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font: 700 30px 'Inter'; letter-spacing: 8px; color: #6a3428; opacity: 0; }
+      #l3 { top: 1390px; font-size: 64px; }
+      #cta { position: absolute; left: 50%; top: 1540px; width: 720px; margin-left: -360px; height: 124px; border-radius: 62px; background: #3d1d18; color: #fff4ee;
+             font: 700 42px/124px 'Inter'; text-align: center; opacity: 0; box-shadow: 0 22px 50px rgba(60,20,15,.35); }
+      #sub2 { position: absolute; left: 0; right: 0; top: 1690px; text-align: center; font: 500 30px 'Inter'; color: #4a2620; opacity: 0; }
+      #fine { position: absolute; left: 0; right: 0; top: 1745px; text-align: center; font: 500 28px 'Inter'; color: #4a2620; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="14" data-track-index="9"></audio>
+      <!-- film 3D rendu avec Blender (Cycles), voir blender/eclat.py -->
+      <video id="film" class="full clip" src="assets/video/eclat_blender.mp4" muted playsinline data-start="0" data-duration="14" data-track-index="1"></video>
+      <div id="l1" class="line clip" data-start="0" data-duration="2.7" data-track-index="2">Une goutte.</div>
+      <div id="l2" class="line clip" data-start="2.9" data-duration="2.1" data-track-index="3">Mille reflets.</div>
+      <div id="ingT" class="clip" data-start="4.9" data-duration="3.7" data-track-index="4">CE QU'IL Y A DEDANS</div>
+      <div id="chips" class="clip" data-start="4.9" data-duration="3.7" data-track-index="5">
+        <div class="chip">Vitamine C</div><div class="chip">Extrait d'agrumes</div><br /><div class="chip">Huiles végétales</div><div class="chip">Aloe vera</div>
+      </div>
+      <div id="l3" class="line clip" data-start="9.6" data-duration="4.4" data-track-index="6">Ton sérum, choisi pour ta peau.</div>
+      <div id="cta" class="clip" data-start="10.6" data-duration="3.4" data-track-index="7">Faire mon diagnostic peau →</div>
+      <div id="sub2" class="clip" data-start="10.6" data-duration="3.4" data-track-index="8">2 minutes · gratuit</div>
+      <div id="fine" class="clip" data-start="11" data-duration="3" data-track-index="10">Concept créatif · marque fictive</div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#l1', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out' }, .3);
+      tl.to('#l1', { y: -20, opacity: 0, duration: .4, ease: 'power2.in' }, 2.2);
+      tl.fromTo('#l2', { y: 30, opacity: 0, scale: 1.08 }, { y: 0, opacity: 1, scale: 1, duration: .8, ease: 'power3.out' }, 2.95);
+      tl.to('#l2', { opacity: 0, duration: .4, ease: 'power2.in' }, 4.5);
+      tl.fromTo('#ingT', { opacity: 0 }, { opacity: 1, duration: .4 }, 4.95);
+      tl.fromTo('.chip', { y: 24, opacity: 0, scale: .92 }, { y: 0, opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.6)', stagger: .4 }, 5.1);
+      tl.to(['#ingT', '#chips'], { opacity: 0, y: -16, duration: .4, ease: 'power2.in' }, 8.15);
+      tl.fromTo('#l3', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power2.out' }, 9.65);
+      tl.fromTo('#cta', { y: 30, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.5)' }, 10.65);
+      tl.fromTo('#sub2', { opacity: 0 }, { opacity: 1, duration: .5 }, 10.9);
+      tl.fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: .5 }, 11.05);
+      tl.to('#cta', { scale: 1.035, duration: .6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 11.6);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
