@@ -1,7 +1,7 @@
 """Bande-son originale MIRROR 72H Dubaï (37,6 s) : chaleur, mode hijaz, décollage, poursuite, Burj, écran, packshot."""
 import numpy as np, wave, os
 
-SR = 48000; DUR = 37.6; N = int(DUR * SR)
+SR = 48000; DUR = 30.4; N = int(DUR * SR)
 L = np.zeros(N); R = np.zeros(N)
 rng = np.random.default_rng(2072)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'audio', 'musique.wav')
@@ -79,6 +79,7 @@ def crackle(d, dens=30):
 import subprocess
 
 import subprocess
+
 SFX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sfx')
 def real(name):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(SFX, name + '.mp3'), '-f', 's16le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
@@ -89,50 +90,48 @@ def place(name, peak_at, g, peak_in_file):
     j = min(N, i + len(a)); L[i:j] += a[:j - i, 0] * g; R[i:j] += a[:j - i, 1] * g
 PEAK = {'whoosh-cinematic': 2.5, 'whoosh': .16, 'whoosh-short': .16, 'impact-bass-1': .07, 'impact-bass-2': .12, 'riser': 2.46, 'sparkle': .03, 'chime': .42}
 pk = lambda n, at, g: place(n, at, g, PEAK[n])
-
 import subprocess
-def heat(d):   # grésillement de chaleur + souffle chaud
+def heat(d):   # souffle chaud + grésillement
     s = filt(noise(d), lo=2500, hi=9000) * .25 + filt(noise(d), lo=60, hi=400) * .6
     return s * fades(d, 1.0, 1.5)
 def drone(n, d):
     t = ta(d); f = midi(n)
     s = np.sin(2*np.pi*f*t) + .5*np.sin(2*np.pi*f*2.003*t) + .25*np.sin(2*np.pi*f*3.01*t)
     return filt(s, hi=900) * fades(d, 1.5, 2.0)
-add(heat(26.0), 0, .22); add(drone(38, 26.5), 0, .16); add(drone(45, 26.5), 0, .07, pan=.3)
-HIJ = [62, 63, 66, 67, 69, 70, 72, 74]
-for i, (t0, n) in enumerate([(0.6, 69), (1.4, 70), (2.0, 66), (2.9, 67), (3.6, 63), (4.3, 62)]):
+# 0-7.5 : plan A, Dubaï au crépuscule, chaleur ; le tube arrive (2.3 s) puis décolle vers le Burj (5 s)
+add(heat(18.5), 0, .2); add(drone(38, 18.6), 0, .15); add(drone(45, 18.6), 0, .06, pan=.3)
+for i, (t0, n) in enumerate([(0.4, 69), (1.0, 70), (1.5, 66), (3.9, 67), (4.4, 63), (4.9, 62)]):
     add(pluck(n + 12, 1.2), t0, .07, pan=(-.35 if i % 2 else .35))
-pk('whoosh', 1.85, .16); pk('whoosh-short', 3.75, .14); pk('whoosh-short', 5.3, .1)
-add(shimmer(2.0, 81), 5.0, .07)                                   # le tube apparaît
-add(riser(1.8), 6.1, .2); pk('riser', 7.9, .14)                   # décollage
-B = 60 / 100; T0 = 7.9
-add(boom(2.4, 31), T0, .55); pk('impact-bass-1', T0, .3)
+pk('whoosh', 2.4, .18); add(shimmer(1.8, 81), 3.3, .07)
+add(riser(1.6), 4.1, .16); pk('whoosh-cinematic', 6.0, .16)
+# 7.5-18.5 : plan B, montée le long du Burj, l'écran s'allume (11.3 s), questions, plongée dans l'écran (18.5 s)
+B = 60 / 100; T0 = 7.5
+add(boom(2.4, 31), T0, .5); pk('impact-bass-1', T0, .28)
 prog = [[38, 62, 66, 69], [39, 63, 67, 70], [36, 60, 63, 67], [38, 62, 66, 69]]
 j = 0
-while T0 + j * B < 25.6:
+while T0 + j * B < 17.3:
     t = T0 + j * B; c = prog[(j // 8) % 4]
     if j % 8 == 0: add(pad(c[1:], B * 8.2, hi=1500, a=.4, r=1.0), t, .07)
-    if j % 2 == 0: add(sub(c[0], B * 1.6, 3.5), t, .32)
+    if j % 2 == 0: add(sub(c[0], B * 1.6, 3.5), t, .3)
     add(kick(), t, .3 if j % 2 == 0 else .2)
     if j % 4 == 2: add(filt(noise(.25), lo=1500, hi=7000) * env(.25, .002, .09), t, .16)
     add(hat(), t + B / 2, .04, pan=.25)
-    if j % 2 == 1: add(pluck(HIJ[(j * 3) % 8] + 12, .5), t + B * .25, .045, pan=-.3)
+    if j % 2 == 1: add(pluck([62, 63, 66, 67, 69, 70, 72, 74][(j * 3) % 8] + 12, .5), t + B * .25, .045, pan=-.3)
     j += 1
-pk('whoosh-cinematic', 10.6, .16)                                 # frôlement de la tour de verre
-add(riser(2.4), 11.8, .12); pk('whoosh', 14.2, .14)               # orbite 360°
-pk('whoosh-short', 15.0, .16); add(whoosh(1.2, up=False), 15.0, .2)  # plongée
-add(whoosh(1.0, up=True), 16.9, .22)                              # remontée
-add(boom(3.0, 29), 19.0, .55); add(pad([50, 57, 62, 66, 69], 6.5, hi=1700, a=.5, r=2.0), 19.0, .1)   # le Burj
-for k, t in enumerate([20.4, 21.6, 22.8]): add(tick(True), t, .25); add(sub(38 + k, .5, 6), t, .25)
-add(boom(1.6, 40), 24.0, .4)                                      # NOT TODAY.
-add(riser(1.6), 24.1, .22); pk('whoosh-cinematic', 25.6, .2)
-add(boom(3.2, 30), 25.68, .7); pk('impact-bass-2', 25.68, .35); add(shimmer(2.6, 86), 25.7, .1)   # le tube entre dans l'écran
-add(pad([62, 66, 69, 74, 78], 5.6, hi=2200, a=.6, r=2.0), 25.9, .12); add(sub(38, 5.4, .8), 25.9, .25)   # cheveux au ralenti
-for i, n in enumerate([74, 78, 81]): add(bell(n, 2.6), 27.0 + i * 1.2, .03, pan=(-.3 + i * .3))
-add(riser(1.2), 30.2, .14)
-add(boom(3.6, 29), 31.4, .6); pk('impact-bass-1', 31.4, .3); pk('sparkle', 32.6, .1); pk('chime', 34.2, .07)   # packshot
-add(pad([50, 57, 62, 66, 69, 74], 6.0, hi=1600, a=.4, r=3.0), 31.4, .1)
-for i, n in enumerate([74, 78, 81, 86]): add(bell(n, 2.6), 34.0 + i * .15, .035, pan=(-.3 + i * .2))
+for t in (11.33, 11.45, 11.6): add(tick(True), t, .2)                       # l'écran clignote
+add(shimmer(2.0, 84), 11.4, .07)
+for k, t in enumerate([12.0, 13.15, 14.3]): add(sub(38 + k, .5, 6), t + .55, .25); pk('whoosh-short', t + .55, .1)   # barrés
+add(boom(1.6, 40), 15.5, .4)                                                # NOT TODAY.
+add(riser(2.0), 16.4, .24); pk('whoosh-cinematic', 18.3, .22)
+add(boom(3.2, 30), 18.45, .7); pk('impact-bass-2', 18.45, .35); add(shimmer(2.6, 86), 18.5, .1)
+# 18.5-24 : cheveux au ralenti
+add(pad([62, 66, 69, 74, 78], 5.6, hi=2200, a=.6, r=2.0), 18.6, .12); add(sub(38, 5.4, .8), 18.6, .25)
+for i, n in enumerate([74, 78, 81]): add(bell(n, 2.6), 19.6 + i * 1.2, .03, pan=(-.3 + i * .3))
+add(riser(1.2), 22.8, .14)
+# 24-30.4 : packshot
+add(boom(3.6, 29), 24.05, .6); pk('impact-bass-1', 24.05, .3); pk('sparkle', 25.3, .1); pk('chime', 26.9, .07)
+add(pad([50, 57, 62, 66, 69, 74], 6.0, hi=1600, a=.4, r=3.0), 24.05, .1)
+for i, n in enumerate([74, 78, 81, 86]): add(bell(n, 2.6), 26.7 + i * .15, .035, pan=(-.3 + i * .2))
 mix = np.stack([L, R])
 fade = np.ones(N); nf = int(1.8 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 1.5
 mix *= fade

@@ -46,17 +46,19 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="37.6" data-width="1080" data-height="1920">
-      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="37.6" data-track-index="9"></audio>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30.3" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="30.3" data-track-index="9"></audio>
 
-      <!-- 1-4. le plan continu Blender : Dubaï, le tube, la poursuite FPV, le Burj Khalifa et son écran -->
-      <video id="city" class="vid clip" src="assets/video/dubai.mp4" muted playsinline data-start="0" data-duration="26.0" data-track-index="1"></video>
+      <!-- 1-2. Dubaï au crépuscule (vraie photo) : le tube arrive puis décolle vers le Burj -->
+      <video id="shotA" class="vid clip" src="assets/video/shotA.mp4" muted playsinline data-start="0" data-duration="7.5" data-track-index="1"></video>
+      <!-- 3-4. le Burj Khalifa de nuit (vraie photo) : l'écran LED s'allume, le tube plonge dedans -->
+      <video id="shotB" class="vid clip" src="assets/video/shotB.mp4" muted playsinline data-start="7.5" data-duration="11.0" data-track-index="10"></video>
       <!-- 5. la mannequin, cheveux au ralenti -->
-      <video id="hair" class="vid clip" src="assets/video/hair.mp4" muted playsinline data-start="25.95" data-duration="5.45" data-track-index="2"></video>
+      <video id="hair" class="vid clip" src="assets/video/hair.mp4" muted playsinline data-start="18.45" data-duration="5.6" data-track-index="2"></video>
       <!-- 6. packshot 3D -->
-      <video id="logo" class="vid clip" src="assets/video/logo3d.mp4" muted playsinline data-start="31.35" data-duration="6.25" data-track-index="3"></video>
+      <video id="logo" class="vid clip" src="assets/video/logo3d.mp4" muted playsinline data-start="24.05" data-duration="6.25" data-track-index="3"></video>
 
-      <div id="wx" class="layer clip" data-start="0" data-duration="7.6" data-track-index="4">
+      <div id="wx" class="layer clip" data-start="0" data-duration="7.3" data-track-index="4">
         <div id="hud">
           <div id="hudTag">DUBAI · UAE</div>
           <div id="temp"><b id="tv">38</b><span>°C</span></div>
@@ -75,17 +77,17 @@
           <path d="M40 74 Q50 68 60 74" stroke="#0d3a5c" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="40" rx="5" ry="9" fill="rgba(255,255,255,.6)"/></svg></div>
       </div>
 
-      <div id="qs" class="layer clip" data-start="19.6" data-duration="6.05" data-track-index="5">
+      <div id="qs" class="layer clip" data-start="11.8" data-duration="6.5" data-track-index="5">
         <div class="q" id="q1">HUMIDITY?<i></i></div>
         <div class="q" id="q2">HEAT?<i></i></div>
         <div class="q" id="q3">FRIZZ?<i></i></div>
         <div id="nt">Not today.</div>
       </div>
-      <div id="fx" class="layer clip" data-start="25.4" data-duration="6.3" data-track-index="6">
+      <div id="fx" class="layer clip" data-start="18.0" data-duration="6.4" data-track-index="6">
         <div id="flash"></div>
       </div>
 
-      <div id="hairTxt" class="layer clip" data-start="25.95" data-duration="5.45" data-track-index="7">
+      <div id="hairTxt" class="layer clip" data-start="18.45" data-duration="5.6" data-track-index="7">
         <div id="hairScrim"></div>
         <div id="up">UP TO</div>
         <div id="h72">72 hours*</div>
@@ -94,7 +96,7 @@
         <div id="fine">*Depending on hair type, styling and weather. Results may vary.</div>
       </div>
 
-      <div id="end" class="layer clip" data-start="31.35" data-duration="6.25" data-track-index="8">
+      <div id="end" class="layer clip" data-start="24.05" data-duration="6.25" data-track-index="8">
         <div id="endScrim"></div>
         <div id="brand">MIRROR 72H</div>
         <div id="tag">Your hair.<br>Your rules.</div>
@@ -115,32 +117,32 @@
         .fromTo('#merc', { attr: { y: 46, height: 24 } }, { attr: { y: 16, height: 54 }, duration: 3, ease: 'power2.out' }, 1.4)
         .fromTo('#e1', { y: 0 }, { y: -14, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 1.6)
         .fromTo('#e3', { y: 0 }, { y: 12, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 2.2)
-        .to(['#hud', '#e1', '#e2', '#e3'], { opacity: 0, duration: 0.4, ease: 'power2.in', stagger: 0.06 }, 6.9);
+        .to(['#hud', '#e1', '#e2', '#e3'], { opacity: 0, duration: 0.4, ease: 'power2.in', stagger: 0.06 }, 6.6);
       // questions barrées, puis NOT TODAY.
-      [['#q1', 19.8], ['#q2', 20.95], ['#q3', 22.1]].forEach(([s, t]) => {
+      [['#q1', 12.0], ['#q2', 13.15], ['#q3', 14.3]].forEach(([s, t]) => {
         tl.fromTo(s, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, t)
           .fromTo(s + ' i', { width: 0, x: -180 }, { width: 360, x: -180, duration: 0.3, ease: 'power2.inOut' }, t + 0.55);
       });
-      tl.fromTo('#nt', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' }, 23.6)
-        .to(['#q1', '#q2', '#q3', '#nt'], { opacity: 0, duration: 0.3, ease: 'power2.in' }, 25.25);
+      tl.fromTo('#nt', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' }, 15.5)
+        .to(['#q1', '#q2', '#q3', '#nt'], { opacity: 0, duration: 0.3, ease: 'power2.in' }, 17.9);
       // le tube entre dans l'écran : flash, puis la mannequin plein cadre
-      tl.fromTo('#flash', { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.in' }, 25.62)
-        .to('#flash', { opacity: 0, duration: 0.5, ease: 'power2.out' }, 25.95)
-        .fromTo('#hair', { scale: 1.12 }, { scale: 1.0, duration: 5.45, ease: 'power1.out' }, 25.95)
-        .fromTo('#hairScrim', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 26.2)
-        .fromTo('#up', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 26.4)
-        .fromTo('#h72', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' }, 26.6)
-        .fromTo('#perf', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 26.95)
-        .fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 26.7)
-        .to(['#up', '#h72', '#perf'], { opacity: 0, y: -16, duration: 0.35, ease: 'power2.in' }, 28.75)
-        .fromTo('#heat', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 29.1)
-        .to('#flash', { opacity: 0.9, duration: 0.15, ease: 'power2.in' }, 31.2)
-        .to('#flash', { opacity: 0, duration: 0.4 }, 31.4);
+      tl.fromTo('#flash', { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.in' }, 18.12)
+        .to('#flash', { opacity: 0, duration: 0.5, ease: 'power2.out' }, 18.45)
+        .fromTo('#hair', { scale: 1.12 }, { scale: 1.0, duration: 5.6, ease: 'power1.out' }, 18.45)
+        .fromTo('#hairScrim', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 18.70)
+        .fromTo('#up', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 18.90)
+        .fromTo('#h72', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' }, 19.10)
+        .fromTo('#perf', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 19.45)
+        .fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 19.20)
+        .to(['#up', '#h72', '#perf'], { opacity: 0, y: -16, duration: 0.35, ease: 'power2.in' }, 21.25)
+        .fromTo('#heat', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 21.60)
+        .to('#flash', { opacity: 0.9, duration: 0.15, ease: 'power2.in' }, 23.85)
+        .to('#flash', { opacity: 0, duration: 0.4 }, 24.05);
       // packshot
-      tl.fromTo('#logo', { y: 0 }, { y: -270, duration: 1.1, ease: 'power2.inOut' }, 32.8)
-        .fromTo('#endScrim', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 32.9)
-        .fromTo('#brand', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 33.4)
-        .fromTo('#tag', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 33.8);
+      tl.fromTo('#logo', { y: 0 }, { y: -270, duration: 1.1, ease: 'power2.inOut' }, 25.50)
+        .fromTo('#endScrim', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 25.60)
+        .fromTo('#brand', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 26.10)
+        .fromTo('#tag', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 26.50);
       window.__timelines['main'] = tl;
     </script>
   </body>
