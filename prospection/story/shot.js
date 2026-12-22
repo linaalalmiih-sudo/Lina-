@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: +vw, height: +vh } });
   p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()) });
   p.on('pageerror', e => console.log('PAGEERR', e.message));
-  await p.goto('file://' + require('path').resolve(file));
+  await p.goto(file.startsWith('http')?file:'file://'+require('path').resolve(file));
   await p.waitForTimeout(9000);
   for (const u of units) {
     await p.evaluate(u => scrollTo(0, u * 20 * innerHeight / 900), +u);

@@ -42,7 +42,7 @@ def cfg(row):
     c = dict(PAL[m])
     c.update(title=f'{nom} — {t["sub"]} à {ville}', brand=nom.upper(), brand_sub=t['sub'], giant=t['giant'], s1_over=t['over'].format(ville=ville),
              s1_h1a=t['h1a'], s1_h1b=t['h1b'], cta1='Réserver', cta1_url=book, cta2_url=book,
-             s3_tags=t['s3'], s4_tags=t['s4'], cta3='Réserver mon créneau', cta3_url=book, cta4=t['cta4'], cta4_url=book,
+             s3_tags=t['s3'], s4_tags=t['s4'], cta3='Prendre RDV', cta3_url=book, cta4=t['cta4'], cta4_url=book,
              nav1='Instagram' if ig else 'Appeler', nav1_url=igu if ig else contact, nav2='Réserver', nav2_url=book,
              chat_url=contact, chat_label='Nous contacter',
              menu=[('Réserver', book)] + ([('Instagram', igu)] if ig else []) + ([('Appeler', contact)] if tel else []) + [('Maquette proposée par Lina', '#')],
