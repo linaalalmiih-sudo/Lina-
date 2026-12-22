@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Playfair'; src: url('assets/fonts/PlayfairDisplay-500-italic.woff2'); font-weight: 500; font-style: italic; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-300-normal.woff2'); font-weight: 300; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Montserrat'; src: url('assets/fonts/Montserrat-700-normal.woff2'); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1a0c07; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #1a0c07; color: #f6e7d4; }
+      .vid { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      .layer { position: absolute; inset: 0; }
+      #scrimTop { position: absolute; left: 0; right: 0; top: 0; height: 760px; background: linear-gradient(180deg, rgba(20,10,6,.72), rgba(20,10,6,0)); opacity: 0; }
+      .h1 { position: absolute; left: 0; right: 0; top: 310px; text-align: center; font: 700 54px/1.14 'Montserrat'; letter-spacing: 4px; margin-right: -4px; color: #fff;
+            text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+      .h2 { position: absolute; left: 0; right: 0; top: 480px; text-align: center; font: italic 500 118px/1 'Playfair'; color: #f0cf8e;
+            text-shadow: 0 0 30px rgba(240,190,110,.45), 0 6px 30px rgba(0,0,0,.6); }
+      .w { display: inline-block; }
+      #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #fff6e0 0%, #f0c98a 40%, rgba(240,201,138,0) 80%); opacity: 0; }
+      #scrimBot { position: absolute; left: 0; right: 0; bottom: 0; height: 800px; background: linear-gradient(180deg, rgba(26,12,7,0), rgba(26,12,7,.9) 42%, #1a0c07 62%); opacity: 0; }
+      #claims { position: absolute; left: 0; right: 0; top: 1262px; text-align: center; font: 500 32px 'Montserrat'; letter-spacing: 9px; margin-right: -9px; color: #e3c084; }
+      #tag { position: absolute; left: 0; right: 0; top: 1322px; text-align: center; font: italic 500 70px/1.08 'Playfair'; color: #f6e7d4; }
+      #url { position: absolute; left: 0; right: 0; top: 1790px; text-align: center; font: 700 30px 'Montserrat'; letter-spacing: 8px; margin-right: -8px; color: #e3c084; }
+      #rule { position: absolute; left: 470px; top: 1568px; width: 140px; height: 2px; background: #e3c084; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.8" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="16.8" data-track-index="9"></audio>
+
+      <!-- 1. Times Square sous la pluie : tout le monde sous les parapluies, le panneau GLOSS BY K -->
+      <video id="v0" class="vid clip" src="assets/video/v0.mp4" muted playsinline data-start="0" data-duration="5.1" data-track-index="1"></video>
+      <!-- 2. plan rapproché : elle lève le tube et le lance vers la caméra -->
+      <video id="v1" class="vid clip" src="assets/video/v1.mp4" muted playsinline data-start="4.95" data-duration="5.0" data-track-index="2"></video>
+      <!-- 3. fin 3D Blender : le tube atterrit devant le logo or -->
+      <video id="logo" class="vid clip" src="assets/video/logo3d.mp4" muted playsinline data-start="9.8" data-duration="7.0" data-track-index="3"></video>
+
+      <div id="txt" class="layer clip" data-start="0" data-duration="5.05" data-track-index="4">
+        <div id="scrimTop"></div>
+        <div class="h1" id="h1"><span class="w">FINISHED DEPENDING</span><br><span class="w">ON THE WEATHER?</span></div>
+        <div class="h2" id="h2">Never again.</div>
+      </div>
+      <div id="fx" class="layer clip" data-start="4.9" data-duration="5.3" data-track-index="5">
+        <div id="flash"></div>
+      </div>
+      <div id="end" class="layer clip" data-start="9.8" data-duration="7.0" data-track-index="6">
+        <div id="scrimBot"></div>
+        <div id="claims">ANTI-FRIZZ · ANTI-HUMIDITY</div>
+        <div id="tag">Your hair. Your rules.<br>Every weather.</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // 1. la ville sous la pluie
+      tl.fromTo('#v0', { scale: 1.0 }, { scale: 1.06, duration: 5.1, ease: 'none' }, 0)
+        .fromTo('#scrimTop', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.3)
+        .fromTo('#h1 .w', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.22 }, 0.6)
+        .fromTo('#h2', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' }, 3.05)
+        .to(['#h1', '#h2', '#scrimTop'], { opacity: 0, duration: 0.3, ease: 'power2.in' }, 4.7);
+      // 2. raccord flash vers le gros plan, puis le lancer
+      tl.fromTo('#flash', { opacity: 0 }, { opacity: 0.85, duration: 0.08 }, 4.92)
+        .to('#flash', { opacity: 0, duration: 0.35 }, 5.0)
+        .fromTo('#v1', { scale: 1.08 }, { scale: 1.0, duration: 5.0, ease: 'power1.out' }, 4.95)
+        .to('#flash', { opacity: 1, duration: 0.12, ease: 'power2.in' }, 9.68)
+        .to('#flash', { opacity: 0, duration: 0.3 }, 9.85);
+      // 3. fin : signature de marque
+      tl.fromTo('#logo', { y: 0 }, { y: -270, duration: 1.1, ease: 'power2.inOut' }, 11.2)
+        .fromTo('#scrimBot', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 11.3)
+        .fromTo('#claims', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 11.8)
+        .fromTo('#tag', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 12.3);
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
