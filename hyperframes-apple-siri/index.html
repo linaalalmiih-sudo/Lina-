@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-300-normal.woff2'); font-weight: 300; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-400-normal.woff2'); font-weight: 400; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-500-normal.woff2'); font-weight: 500; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-600-normal.woff2'); font-weight: 600; }
+      @font-face { font-family: 'Inter'; src: url('assets/fonts/inter-latin-700-normal.woff2'); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; background: #000; color: #f5f5f7; font-family: 'Inter', sans-serif; letter-spacing: -0.01em; }
+      .abs { position: absolute; }
+      .c { position: absolute; left: 540px; top: 900px; }   /* point central */
+
+      /* orbe Siri : dégradé multicolore vivant */
+      .orb { border-radius: 50%; background:
+               radial-gradient(circle at 32% 30%, #ffffff 0%, rgba(255,255,255,0) 32%),
+               conic-gradient(from 200deg, #2f7bff, #7a5cff, #e24bd8, #ff6a3d, #ffb340, #34d1ff, #2f7bff); }
+      #spark { width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: 0 0 26px 6px rgba(140,110,255,.65), 0 0 70px 18px rgba(255,90,160,.28); }
+      .ring { width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 14px solid #fff;
+              box-shadow: 0 0 40px rgba(255,255,255,.55), inset 0 0 40px rgba(255,255,255,.45); opacity: 0; }
+
+      /* titre */
+      .title { position: absolute; left: 0; right: 0; top: 858px; height: 90px; display: flex; justify-content: center; align-items: center; gap: 20px; }
+      .title .orb { width: 58px; height: 58px; box-shadow: 0 0 30px 6px rgba(140,110,255,.5); flex: none; }
+      .title .siri { font: 700 76px 'Inter'; color: #fff; letter-spacing: -0.03em; }
+      .title .x { font: 400 56px 'Inter'; color: #8e8e93; margin: 0 4px; }
+      .title .fcp { font: 500 66px 'Inter'; color: #e5e5ea; letter-spacing: -0.02em; }
+      .clipw { overflow: hidden; display: inline-flex; }
+      .sub { position: absolute; left: 0; right: 0; top: 980px; text-align: center; font: 400 38px 'Inter'; color: #a1a1a6; }
+
+      /* iris */
+      #white { position: absolute; inset: 0; background: #f5f5f7; opacity: 0; }
+      #hole { position: absolute; left: 540px; top: 900px; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: #000;
+              box-shadow: 0 0 40px 26px #000, 0 0 90px 40px rgba(60,170,255,.35); }
+
+      /* caméra + carte de saisie */
+      #cam { position: absolute; inset: 0; transform-origin: 540px 960px; }
+      #card { position: absolute; left: 80px; top: 760px; width: 920px; height: 300px; border-radius: 40px;
+              background: linear-gradient(180deg, #232326, #19191b); border: 1.5px solid rgba(255,255,255,.09);
+              box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.5); }
+      #card .hd { position: absolute; left: 34px; top: -64px; display: flex; align-items: center; gap: 14px; font: 500 30px 'Inter'; color: #c7c7cc; }
+      #card .hd .orb { width: 30px; height: 30px; }
+      #card .hd b { color: #fff; font-weight: 600; }
+      #ph, #typed { position: absolute; left: 40px; top: 44px; right: 40px; font: 400 38px 'Inter'; }
+      #ph { color: #6e6e73; }
+      #typed { color: #f5f5f7; white-space: nowrap; }
+      #typed span.ch { display: none; }
+      #caret { display: inline-block; width: 3px; height: 44px; background: #0a84ff; vertical-align: -8px; margin-left: 3px; }
+      .plus { position: absolute; left: 28px; bottom: 28px; width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.16);
+              color: #aeaeb2; font: 300 44px/58px 'Inter'; text-align: center; }
+      #pill { position: absolute; right: 120px; bottom: 32px; height: 56px; padding: 0 26px; border-radius: 28px; background: rgba(255,255,255,.08);
+              border: 1.5px solid rgba(255,255,255,.12); font: 500 26px/53px 'Inter'; color: #d1d1d6; white-space: nowrap; }
+      #pill .v { color: #fff; font-weight: 600; }
+      #pill .w { display: inline-block; position: relative; width: 206px; height: 53px; vertical-align: top; }
+      #pill .w i { font-style: normal; position: absolute; left: 0; top: 0; }
+      .send { position: absolute; right: 28px; bottom: 28px; width: 72px; height: 72px; border-radius: 50%;
+              box-shadow: 0 0 24px rgba(140,110,255,.55); }
+      .arrow { position: absolute; left: 50%; top: 50%; width: 30px; height: 34px; margin: -17px 0 0 -15px; }
+
+      #menu { position: absolute; left: 550px; top: 1060px; width: 320px; padding: 10px; border-radius: 22px; background: rgba(44,44,48,.96);
+              border: 1.5px solid rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.7); transform-origin: 50% 0; opacity: 0; }
+      #menu .it { position: relative; height: 50px; padding: 0 16px; font: 500 22px/50px 'Inter'; color: #e5e5ea; z-index: 1; }
+      #menu .ck { position: absolute; right: 18px; top: 0; color: #fff; font: 600 22px/50px 'Inter'; }
+      #hl { position: absolute; left: 10px; right: 10px; top: 10px; height: 50px; border-radius: 12px; background: linear-gradient(90deg, #5b4bff, #c04bd8); opacity: .9; }
+
+      #cursor { position: absolute; left: 0; top: 0; width: 46px; height: 60px; opacity: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+      #flyBtn { position: absolute; left: 0; top: 0; width: 90px; height: 90px; margin: -45px 0 0 -45px; opacity: 0;
+                box-shadow: 0 0 40px 8px rgba(140,110,255,.6), 0 0 120px 30px rgba(255,90,160,.25); }
+      #flyRing { position: absolute; left: 540px; top: 900px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%;
+                 border: 6px solid rgba(255,255,255,.9); opacity: 0; box-shadow: 0 0 30px rgba(255,255,255,.5); }
+
+      /* émoticône */
+      #smiley { position: absolute; left: 540px; top: 900px; width: 300px; height: 300px; margin: -150px 0 0 -150px; opacity: 0; }
+
+      #bloom { position: absolute; left: 540px; top: 900px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; opacity: 0;
+               background: radial-gradient(circle, #fff 0%, #ffd6a8 18%, #ff8fc2 34%, #9b7bff 52%, #3aa0ff 68%, rgba(58,160,255,0) 72%); }
+
+      /* éditeur vidéo */
+      #editor { position: absolute; left: 60px; top: 430px; width: 960px; height: 1000px; border-radius: 34px; background: #121214;
+                border: 1.5px solid rgba(255,255,255,.1); box-shadow: 0 50px 140px rgba(0,0,0,.8), 0 0 80px rgba(140,110,255,.18); overflow: hidden; opacity: 0; }
+      #editor .bar { position: absolute; left: 0; right: 0; top: 0; height: 64px; border-bottom: 1px solid rgba(255,255,255,.07); }
+      #editor .dot { position: absolute; top: 24px; width: 16px; height: 16px; border-radius: 50%; }
+      #editor .tt { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font: 500 24px 'Inter'; color: #8e8e93; }
+      #pv { position: absolute; left: 40px; top: 96px; width: 880px; height: 495px; border-radius: 18px; overflow: hidden; background: #070611; }
+      #city { position: absolute; inset: -6%; }
+      .bld { position: absolute; bottom: 46%; background: linear-gradient(180deg, #121025, #07060d); }
+      .neon { position: absolute; border-radius: 6px; }
+      #street { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(180deg, #1a0d22, #05040a); }
+      .refl { position: absolute; bottom: 0; width: 26px; border-radius: 12px; opacity: .55; }
+      #neonT { position: absolute; left: 0; right: 0; top: 168px; text-align: center; font: 700 92px 'Inter'; letter-spacing: 0.02em; color: #fff;
+               text-shadow: 0 0 10px #ff3d6e, 0 0 26px #ff3d6e, 0 0 60px #ff2d55, 0 0 110px #bf5af2; }
+      #tl { position: absolute; left: 40px; right: 40px; top: 626px; bottom: 36px; }
+      .trk { position: absolute; left: 0; right: 0; height: 52px; }
+      .trk .lb { position: absolute; left: 0; top: 0; width: 190px; font: 500 22px/52px 'Inter'; color: #8e8e93; }
+      .trk .lb::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #48484a; margin-right: 12px; vertical-align: 2px; }
+      .clipb { position: absolute; top: 9px; height: 34px; border-radius: 10px; transform-origin: 0 50%; }
+      #ph2 { position: absolute; top: -10px; bottom: -6px; width: 3px; background: #ff375f; box-shadow: 0 0 12px #ff375f; }
+
+      #flash { position: absolute; left: 540px; top: 900px; width: 420px; height: 260px; margin: -130px 0 0 -210px; border-radius: 50%;
+               background: radial-gradient(ellipse, #fff 0%, rgba(255,255,255,.85) 25%, rgba(255,255,255,0) 70%); opacity: 0; }
+      #endRing { position: absolute; left: 540px; top: 900px; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%;
+                 border: 16px solid #fff; box-shadow: 0 0 50px rgba(255,255,255,.5), inset 0 0 50px rgba(255,255,255,.4); opacity: 0; }
+      #fine { position: absolute; left: 0; right: 0; bottom: 110px; text-align: center; font: 400 28px 'Inter'; color: #6e6e73; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15.6" data-width="1080" data-height="1920">
+      <audio id="music" src="assets/audio/musique.wav" data-start="0" data-duration="15.6" data-track-index="9"></audio>
+
+      <!-- 1. ouverture : anneaux lumineux + orbe Siri, le nom s'écrit -->
+      <div id="intro" class="clip abs" style="inset:0" data-start="0" data-duration="3.35" data-track-index="1">
+        <div id="ring1" class="ring c"></div>
+        <div id="ring2" class="ring c"></div>
+        <div id="spark" class="orb c"></div>
+        <div id="t1" class="title" style="opacity:0">
+          <div class="orb"></div>
+          <div class="clipw" id="t1w"><span class="siri" id="t1s">Siri</span></div>
+          <span class="x" id="t1x">×</span><span class="fcp" id="t1f">Final&nbsp;Cut&nbsp;Pro</span>
+        </div>
+      </div>
+
+      <!-- 2. iris : flash blanc percé d'un trou noir qui s'ouvre -->
+      <div id="iris" class="clip abs" style="inset:0" data-start="3.2" data-duration="0.8" data-track-index="2">
+        <div id="white"></div><div id="hole"></div>
+      </div>
+
+      <!-- 3. la demande : carte de saisie, frappe, menu d'effet, clic -->
+      <div id="ask" class="clip abs" style="inset:0" data-start="3.95" data-duration="4.15" data-track-index="3">
+        <div id="cam">
+          <div id="card">
+            <div class="hd"><div class="orb"></div><span><b>Siri</b> · dans Final Cut Pro</span></div>
+            <div id="ph" data-layout-ignore>Décris ton montage…</div>
+            <div id="typed"></div>
+            <div class="plus">+</div>
+            <div id="pill">Effet <span class="w"><i class="v" id="pv1">Lueur&nbsp;⌄</i><i class="v" id="pv2" style="opacity:0">Luminescence&nbsp;⌄</i></span></div>
+            <div class="send orb" id="sendBtn"><svg class="arrow" viewBox="0 0 30 34"><path d="M15 31V5M4 15L15 4l11 11" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div id="menu" data-layout-ignore>
+            <div id="hl"></div>
+            <div class="it">Flou directionnel</div>
+            <div class="it">Lueur<span class="ck" id="ck1">✓</span></div>
+            <div class="it">Luminescence<span class="ck" id="ck2" style="opacity:0">✓</span></div>
+          </div>
+        </div>
+        <svg id="cursor" viewBox="0 0 46 60"><path d="M4 3v44l11-10 8 19 7-3-8-18h15z" fill="#fff" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- 4. le bouton s'envole, devient orbe puis émoticône qui réfléchit -->
+      <div id="think" class="clip abs" style="inset:0" data-start="7.5" data-duration="2.95" data-track-index="4">
+        <div id="flyRing"></div>
+        <div id="flyBtn" class="orb"><svg class="arrow" viewBox="0 0 30 34" style="transform:scale(1.25)"><path d="M15 31V5M4 15L15 4l11 11" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <svg id="smiley" viewBox="0 0 180 180">
+          <defs>
+            <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa0ff"/><stop offset=".5" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+            <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g filter="url(#gl)">
+            <g id="sMouth" style="transform-origin:90px 90px"><path d="M45 98 A46 46 0 0 0 135 98" fill="none" stroke="url(#sg)" stroke-width="13" stroke-linecap="round"/></g>
+            <g id="sEyes"><ellipse id="eyeL" cx="66" cy="66" rx="9" ry="12" fill="#fff" style="transform-origin:66px 66px"/><ellipse id="eyeR" cx="114" cy="66" rx="9" ry="12" fill="#fff" style="transform-origin:114px 66px"/></g>
+          </g>
+        </svg>
+        <div id="bloom"></div>
+      </div>
+
+      <!-- 5. résultat : l'éditeur avec le montage néon -->
+      <div id="edit" class="clip abs" style="inset:0" data-start="10.05" data-duration="2.15" data-track-index="5">
+        <div id="editor">
+          <div class="bar"><div class="dot" style="left:26px;background:#ff5f57"></div><div class="dot" style="left:52px;background:#febc2e"></div><div class="dot" style="left:78px;background:#28c840"></div><div class="tt" data-layout-ignore>Neon Nights — Final Cut Pro</div></div>
+          <div id="pv">
+            <div id="city">
+              <div class="bld" style="left:2%;width:15%;height:42%"></div><div class="bld" style="left:19%;width:11%;height:52%"></div>
+              <div class="bld" style="left:68%;width:14%;height:56%"></div><div class="bld" style="left:84%;width:16%;height:40%"></div>
+              <div class="neon" style="left:6%;top:16%;width:6%;height:20%;background:#ff2d55;box-shadow:0 0 20px #ff2d55,0 0 60px #ff2d55"></div>
+              <div class="neon" style="left:22%;top:10%;width:4%;height:28%;background:#64d2ff;box-shadow:0 0 20px #64d2ff,0 0 60px #0a84ff"></div>
+              <div class="neon" style="left:72%;top:12%;width:9%;height:5%;background:#bf5af2;box-shadow:0 0 20px #bf5af2,0 0 60px #bf5af2"></div>
+              <div class="neon" style="left:74%;top:22%;width:3%;height:18%;background:#ff375f;box-shadow:0 0 20px #ff375f,0 0 60px #ff375f"></div>
+              <div class="neon" style="left:88%;top:20%;width:7%;height:7%;background:#ff9f0a;box-shadow:0 0 20px #ff9f0a,0 0 60px #ff9f0a"></div>
+              <div class="neon" style="left:36%;top:30%;width:28%;height:2%;background:#ff2d55;box-shadow:0 0 16px #ff2d55,0 0 50px #ff2d55;opacity:.7"></div>
+              <div id="street">
+                <div class="refl" style="left:7%;height:80%;background:linear-gradient(0deg,rgba(255,45,85,0),#ff2d55)"></div>
+                <div class="refl" style="left:22%;height:90%;background:linear-gradient(0deg,rgba(100,210,255,0),#64d2ff)"></div>
+                <div class="refl" style="left:44%;height:70%;width:12%;background:linear-gradient(0deg,rgba(255,55,95,0),#ff375f)"></div>
+                <div class="refl" style="left:74%;height:85%;background:linear-gradient(0deg,rgba(191,90,242,0),#bf5af2)"></div>
+                <div class="refl" style="left:89%;height:75%;background:linear-gradient(0deg,rgba(255,159,10,0),#ff9f0a)"></div>
+              </div>
+            </div>
+            <div id="neonT">NEON NIGHTS</div>
+          </div>
+          <div id="tl" data-layout-ignore>
+            <div class="trk" style="top:0"><div class="lb">Titre</div><div class="clipb cb" style="left:250px;width:300px;background:#ffd60a"></div></div>
+            <div class="trk" style="top:62px"><div class="lb">Lueur néon</div><div class="clipb cb" style="left:300px;width:450px;background:linear-gradient(90deg,#ff9f0a,#ff6a3d)"></div></div>
+            <div class="trk" style="top:124px"><div class="lb">Couleur</div><div class="clipb cb" style="left:440px;width:400px;background:#30d158"></div></div>
+            <div class="trk" style="top:186px"><div class="lb">Plan B</div><div class="clipb cb" style="left:230px;width:250px;background:#ff375f"></div><div class="clipb cb" style="left:500px;width:290px;background:#bf5af2"></div></div>
+            <div class="trk" style="top:248px"><div class="lb">Musique</div><div class="clipb cb" style="left:210px;width:670px;background:linear-gradient(90deg,#0a84ff,#64d2ff)"></div></div>
+            <div id="ph2" style="left:300px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. fermeture : lumière, anneau, signature -->
+      <div id="end" class="clip abs" style="inset:0" data-start="11.9" data-duration="3.7" data-track-index="6">
+        <div id="flash"></div>
+        <div id="endRing"></div>
+        <div id="t2" class="title">
+          <div class="orb" id="t2o"></div>
+          <span class="siri" id="t2s">Siri</span>
+          <span class="clipw" id="t2w"><span class="x">×</span>&nbsp;<span class="fcp">Final&nbsp;Cut&nbsp;Pro</span></span>
+        </div>
+        <div class="sub" id="t2sub">Décris ton montage. Siri le monte.</div>
+        <div id="fine">Concept créatif — non affilié à Apple</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- 1. anneaux + orbe + nom
+      tl.fromTo('#spark', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(3)' }, 0.55)
+        .fromTo('#ring1', { scale: 0.18, opacity: 0 }, { scale: 0.5, opacity: 1, duration: 0.4, ease: 'power3.out' }, 0.75)
+        .to('#ring1', { scale: 1.9, opacity: 0, duration: 0.9, ease: 'power2.out' }, 1.15)
+        .fromTo('#ring2', { scale: 0.3, opacity: 0 }, { scale: 1.1, opacity: 1, duration: 0.45, ease: 'power3.out' }, 1.05)
+        .to('#ring2', { scale: 1.6, opacity: 0, duration: 0.7, ease: 'power2.in' }, 1.5)
+        .to('#spark', { scale: 0.7, rotation: 180, duration: 0.6, ease: 'power2.inOut' }, 1.6)
+        .to('#spark', { opacity: 0, duration: 0.1 }, 2.45)
+        .set('#t1', { opacity: 1 }, 2.45)
+        .fromTo('#t1 .orb', { scale: 0.6 }, { scale: 1, duration: 0.35, ease: 'back.out(2.4)' }, 2.45)
+        .fromTo('#t1s', { x: -150 }, { x: 0, duration: 0.45, ease: 'power3.out' }, 2.5)
+        .fromTo(['#t1x', '#t1f'], { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power3.out', stagger: 0.06 }, 2.85);
+      // ---------- 2. iris
+      tl.fromTo('#white', { opacity: 0 }, { opacity: 1, duration: 0.07 }, 3.2)
+        .fromTo('#hole', { scale: 0.15 }, { scale: 9, duration: 0.62, ease: 'power3.in' }, 3.27);
+      // ---------- 3. demande
+      tl.fromTo('#cam', { scale: 0.86, opacity: 0, y: 60 }, { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 3.95);
+      const txt = 'Ajoute une lueur néon à mon montage';
+      const typed = document.getElementById('typed');
+      [...txt].forEach((ch, i) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch === ' ' ? '\u00a0' : ch; typed.appendChild(s); });
+      const car = document.createElement('span'); car.id = 'caret'; typed.appendChild(car);
+      tl.set('#ph', { opacity: 0 }, 4.2);
+      typed.querySelectorAll('.ch').forEach((el, i) => tl.set(el, { display: 'inline' }, 4.2 + i * 0.026));
+      tl.fromTo('#caret', { opacity: 1 }, { opacity: 0, duration: 0.01, repeat: 5, yoyo: true, repeatDelay: 0.22 }, 4.2);
+      // plongée caméra vers le sélecteur d'effet
+      tl.to('#cam', { scale: 1.8, x: -522, y: -170, rotation: -3, duration: 0.6, ease: 'power3.inOut' }, 5.2)
+        .fromTo('#menu', { opacity: 0, scaleY: 0.6, y: -20 }, { opacity: 1, scaleY: 1, y: 0, duration: 0.3, ease: 'back.out(1.6)' }, 5.85)
+        .fromTo('#hl', { y: 50, opacity: 0.9 }, { y: 50, duration: 0.01 }, 5.85)
+        .to('#hl', { y: 100, duration: 0.25, ease: 'power3.inOut' }, 6.2)
+        .to('#ck1', { opacity: 0, duration: 0.1 }, 6.3).to('#ck2', { opacity: 1, duration: 0.1 }, 6.32)
+        .to('#pv1', { opacity: 0, y: -20, duration: 0.2 }, 6.35).fromTo('#pv2', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out' }, 6.38)
+        .to('#menu', { opacity: 0, scaleY: 0.7, duration: 0.2, ease: 'power2.in' }, 6.62)
+        .to('#cam', { scale: 1.25, x: -200, y: 75, rotation: 0, duration: 0.55, ease: 'power3.inOut' }, 6.7);
+      // curseur -> clic sur envoyer
+      tl.fromTo('#cursor', { x: 620, y: 1500, opacity: 0 }, { x: 840, y: 1088, opacity: 1, duration: 0.5, ease: 'power3.out' }, 6.9)
+        .to('#cursor', { scale: 0.85, duration: 0.07, yoyo: true, repeat: 1 }, 7.42)
+        .to('#sendBtn', { scale: 0.86, duration: 0.07, yoyo: true, repeat: 1 }, 7.42)
+        .set('#sendBtn', { opacity: 0 }, 7.56)
+        .to('#cursor', { opacity: 0, y: 1160, duration: 0.25 }, 7.6)
+        .to('#cam', { y: 600, rotation: 6, opacity: 0, duration: 0.5, ease: 'power3.in' }, 7.6);
+      // ---------- 4. envol, orbe, émoticône
+      tl.fromTo('#flyBtn', { x: 835, y: 1080, opacity: 1, scale: 1 }, { x: 640, y: 560, opacity: 1, duration: 0.42, ease: 'power3.out' }, 7.56)
+        .to('#flyBtn', { x: 540, y: 900, duration: 0.38, ease: 'power3.inOut' }, 7.98)
+        .to('#flyBtn', { scale: 2.1, duration: 0.3, ease: 'back.out(2)' }, 8.32)
+        .fromTo('#flyRing', { scale: 0.7, opacity: 0 }, { scale: 1.1, opacity: 1, duration: 0.25, ease: 'power3.out' }, 8.36)
+        .to('#flyRing', { scale: 1.9, opacity: 0, duration: 0.5, ease: 'power2.out' }, 8.62)
+        .to('#flyBtn', { scale: 0.2, duration: 0.3, ease: 'power3.in' }, 8.72)
+        .set('#flyBtn', { opacity: 0 }, 9.02)
+        .fromTo('#smiley', { scale: 0.2, opacity: 0, rotation: -90 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.42, ease: 'back.out(2.2)' }, 9.0)
+        .fromTo('#sMouth', { rotation: -200 }, { rotation: 0, duration: 0.55, ease: 'power3.out' }, 9.0)
+        .to('#sEyes', { y: -6, duration: 0.18, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 9.45)
+        .to('#eyeR', { scaleY: 0.12, duration: 0.08, yoyo: true, repeat: 1 }, 9.6)           // clin d'œil
+        .to('#smiley', { scaleX: 1.25, scaleY: 0.8, duration: 0.12, ease: 'power2.out' }, 9.85)
+        .to('#smiley', { scale: 0, opacity: 0, duration: 0.15, ease: 'power3.in' }, 9.97)
+        .fromTo('#bloom', { opacity: 0 }, { opacity: 1, duration: 0.02 }, 9.98)
+        .fromTo('#bloom', { scale: 0.05 }, { scale: 3.4, duration: 0.3, ease: 'power3.in' }, 10.0)
+        .to('#bloom', { opacity: 0, duration: 0.15 }, 10.3);
+      // ---------- 5. éditeur
+      tl.fromTo('#editor', { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }, 10.25)
+        .fromTo('#city', { scale: 1.25 }, { scale: 1.0, duration: 1.7, ease: 'power2.out' }, 10.1)
+        .fromTo('#neonT', { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 10.35)
+        .to('#neonT', { opacity: 0.75, duration: 0.05, yoyo: true, repeat: 3 }, 10.8)
+        .fromTo('.cb', { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: 'power3.out', stagger: 0.07 }, 10.45)
+        .fromTo('#ph2', { x: 0 }, { x: 420, duration: 1.4, ease: 'none' }, 10.5)
+        .to('#editor', { scale: 0.55, y: -40, duration: 0.45, ease: 'power3.in' }, 11.55)
+        .to('#editor', { scaleY: 0.02, scaleX: 0.3, opacity: 0, duration: 0.2, ease: 'power3.in' }, 11.98);
+      // ---------- 6. fermeture
+      tl.fromTo('#flash', { scale: 0.2, opacity: 0 }, { scale: 1.5, opacity: 1, duration: 0.2, ease: 'power2.out' }, 11.95)
+        .to('#flash', { scale: 0.2, opacity: 0, duration: 0.3, ease: 'power3.in' }, 12.15)
+        .fromTo('#endRing', { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out' }, 12.3)
+        .to('#endRing', { scale: 1.5, opacity: 0, duration: 0.7, ease: 'power2.in' }, 12.7)
+        .fromTo('#t2o', { scale: 0 }, { scale: 1, duration: 0.4, ease: 'back.out(2.6)' }, 12.32)
+        .fromTo('#t2s', { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power3.out' }, 12.36)
+        .fromTo('#t2w', { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out' }, 12.7)
+        .fromTo('#t2', { x: 196 }, { x: 0, duration: 0.5, ease: 'power3.inOut' }, 12.65)
+        .fromTo('#t2sub', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 12.95)
+        .fromTo('#fine', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 13.2)
+        .to('#t2o', { rotation: 360, duration: 2.4, ease: 'none' }, 12.6);
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
